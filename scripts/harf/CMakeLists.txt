@@ -1,0 +1,12 @@
+# Harf kulağı: ONNX Runtime'ın hazır, resmî Windows dosyalarıyla derlenen küçük program.
+cmake_minimum_required(VERSION 3.20)
+project(harf CXX)
+set(ORT "" CACHE PATH "Açılmış onnxruntime klasörü")
+add_executable(harf harf.cpp)
+target_compile_features(harf PRIVATE cxx_std_17)
+target_include_directories(harf PRIVATE ${ORT}/include)
+target_link_directories(harf PRIVATE ${ORT}/lib)
+target_link_libraries(harf PRIVATE onnxruntime)
+if(MSVC)
+  target_compile_options(harf PRIVATE /O2 /W3 /utf-8 /EHsc)
+endif()

@@ -1,0 +1,36 @@
+name: Hızlı denetim
+
+# Rust kodu Windows için derleniyor mu? Kurulum çıkarmaz; Linux makinede birkaç dakika sürer.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: denetim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Komut izinleri
+        run: python3 scripts/izinler.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          prefix-key: denetim
+      - name: Denetle
+        run: |
+          # Kuruluma giren motorlar burada yok; yerlerine boş dosya yeter.
+          for d in motor mp3 harf; do mkdir -p src-tauri/vendor/$d; touch src-tauri/vendor/$d/bos.txt; done
+          for bin in /usr/lib/llvm-*/bin; do export PATH="$bin:$PATH"; done
+          cd src-tauri
+          cargo clippy --target x86_64-pc-windows-msvc --message-format short 2>&1 | tail -150
+          exit ${PIPESTATUS[0]}

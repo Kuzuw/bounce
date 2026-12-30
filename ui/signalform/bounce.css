@@ -1,0 +1,16 @@
+/* Bounce already has a title bar, its own video files and no network outputs. */
+.topbar .brand, #outBtn, #ecBtn { display: none; }
+.app.perform .stage-wrap { background: transparent; }
+.app.perform .statusbar { display: none; }
+.app.perform .stage { border-radius: 10px; overflow: hidden; }
+html, body { background: var(--bg); }
+/* The desk is narrower here than in its own window. */
+.track-card, .track-card > *, .track-card button { min-width: 0; max-width: 100%; }
+.track-card #exportBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-card #exportBtn { font-size: 11.5px; }
+.timeline { min-width: 0; overflow: hidden; }
+@media (max-width: 1240px) {
+  .app { grid-template-columns: 232px minmax(0, 1fr) 280px; }
+  .app.perform { grid-template-columns: 0 1fr 0; }
+  .tl-zoom { display: none; }
+}

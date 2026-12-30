@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Bounce",
+  "version": "2.3.0",
+  "identifier": "io.github.kuzuw.bounce",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://asset.localhost https://commons.wikimedia.org; img-src 'self' blob: data: http://asset.localhost https://upload.wikimedia.org https://thumb.wikimedia.org https://images.pexels.com https://cdn.pixabay.com https://*.sndcdn.com https://*.ggpht.com https://*.googleusercontent.com; frame-src 'self' http://montaj.localhost; media-src 'self' blob: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Sade tarayıcı ve müzik stüdyosu",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "kanca.nsh",
+        "languages": [
+          "Turkish",
+          "English"
+        ]
+      }
+    },
+    "resources": {
+      "vendor/motor/*": "motor/",
+      "vendor/mp3/*": "motor/",
+      "vendor/harf/*": "motor/",
+      "../LICENSE": "LICENSE.txt",
+      "../LICENSES.txt": "LICENSES.txt",
+      "../THIRD-PARTY.md": "THIRD-PARTY.txt"
+    }
+  }
+}

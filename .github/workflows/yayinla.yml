@@ -1,0 +1,35 @@
+name: Hazır kurulumu yayınla
+
+# Denemelerini geçmiş bir derlemenin kurulumunu yeniden derlemeden yayınlar.
+on:
+  workflow_dispatch:
+    inputs:
+      kosu:
+        description: Kurulumu alınacak derlemenin numarası
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: Bounce-kurulum
+          path: kurulum
+          run-id: ${{ inputs.kosu }}
+          github-token: ${{ github.token }}
+      - name: Yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          surum=$(basename kurulum/*-setup.exe | sed -E 's/^[^_]+_([0-9.]+)_.*/\1/')
+          kaynak=$(gh run view "${{ inputs.kosu }}" --json headSha --jq .headSha)
+          if gh release view "v$surum" > /dev/null 2>&1; then echo "v$surum zaten yayında"; exit 0; fi
+          awk -v baslik="## $surum" '$0 == baslik { acik = 1; next } /^## / { acik = 0 } acik' YENILIKLER.md > notlar.md
+          grep -q '[^[:space:]]' notlar.md
+          gh release create "v$surum" kurulum/*_"$surum"_*-setup.exe --target "$kaynak" --title "Bounce $surum" --notes-file notlar.md --latest

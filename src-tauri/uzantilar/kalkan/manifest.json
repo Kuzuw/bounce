@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Bounce Kalkan",
+  "version": "1.1.0",
+  "description": "Bilinen reklam ve takip adreslerine giden istekleri durdurur, bağlantılardaki takip eklerini siler.",
+  "permissions": ["declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "exclude_matches": ["*://*.localhost/*"], "js": ["istek.js"], "run_at": "document_start", "all_frames": true, "world": "MAIN" }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "kurallar", "enabled": true, "path": "kurallar.json" },
+      { "id": "gizlilik", "enabled": true, "path": "gizlilik.json" },
+      { "id": "izinli", "enabled": true, "path": "izinli.json" }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bounce</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="browser.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body data-front="own">
+    <header class="tabline" id="strip">
+      <button class="mark" id="studio" role="tab" title="Stüdyo (Ctrl + Shift + B)" aria-label="Stüdyo">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <rect x="118" y="104" width="76" height="304" rx="38" />
+          <circle cx="318" cy="306" r="102" />
+        </svg>
+      </button>
+      <div class="web-tabs" id="web-tabs" role="tablist" aria-label="Sekmeler"></div>
+    </header>
+    <header class="tools-bar" id="tools" hidden></header>
+    <nav class="fav-bar" id="favbar" aria-label="Favoriler çubuğu" hidden></nav>
+    <aside class="side-tabs" id="side-tabs" hidden></aside>
+    <nav class="rail" id="rail" aria-label="Stüdyo menüsü">
+      <button class="brand" id="fold" title="Menüyü daralt ya da genişlet" aria-label="Menüyü daralt ya da genişlet">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM8 4v12" /></svg>
+        <span>Stüdyo</span>
+      </button>
+      <div class="tabs" id="tabs"></div>
+      <div id="jobs" role="status" aria-label="Süren işler"></div>
+      <div id="update" role="status"></div>
+      <div class="tabs" id="rail-end"></div>
+    </nav>
+    <main id="view"></main>
+    <section class="own" id="own" hidden></section>
+    <section id="montage" aria-label="Montaj masası" hidden></section>
+    <footer class="player" id="player" hidden></footer>
+    <div id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

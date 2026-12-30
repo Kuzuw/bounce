@@ -1,0 +1,170 @@
+name: Windows derlemesi
+
+# Her gönderimde değil, istenince çalışır: Windows dakikası ücretsiz haktan düşer.
+on:
+  workflow_dispatch:
+    inputs:
+      adimlar:
+        description: Yalnızca bu sınama adımları (virgülle); boşsa hepsi
+        default: ''
+      soz:
+        description: Büyük söz modeli de denensin (uzun sürer)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  WHISPER: v1.9.6
+  STEMS: ca26fa9f61be1a747d5534abb53c2f8344bde26c
+  VULKAN: 1.4.350.0
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Ses motorunu ve adres kurallarını test et
+        run: |
+          mkdir out | Out-Null
+          cargo test --release --manifest-path core/Cargo.toml 2>&1 | Tee-Object out/motor-testi.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustc --edition 2021 --test src-tauri/src/policy.rs -o policy_test.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./policy_test.exe
+
+      # Söz motoru ve vokal ayırıcı sabit sürümden derlenir, kuruluma girer; değişmedikçe önbellekten gelir.
+      - uses: actions/cache/restore@v5
+        id: motor
+        with:
+          path: src-tauri/vendor
+          key: motor-${{ env.WHISPER }}-${{ env.STEMS }}-${{ hashFiles('scripts/build-engines.ps1') }}
+      - name: Motorları derle
+        if: steps.motor.outputs.cache-hit != 'true'
+        run: ./scripts/build-engines.ps1 -Whisper $env:WHISPER -Stems $env:STEMS -Vulkan $env:VULKAN
+      # Derlemesi 20 dakika sürüyor; sonraki sınama kalsa da saklansın.
+      - uses: actions/cache/save@v5
+        if: steps.motor.outputs.cache-hit != 'true'
+        with:
+          path: src-tauri/vendor
+          key: ${{ steps.motor.outputs.cache-primary-key }}
+
+      # MP3 motoru küçük, kendi önbelleği var.
+      - uses: actions/cache@v5
+        id: mp3
+        with:
+          path: src-tauri/vendor/mp3
+          key: mp3-${{ hashFiles('scripts/lame/**') }}
+      - name: MP3 motorunu derle
+        if: steps.mp3.outputs.cache-hit != 'true'
+        run: ./scripts/lame/build.ps1
+
+      # Kelimeleri sese oturtan küçük program, kendi önbelleği var.
+      - uses: actions/cache@v5
+        id: harf
+        with:
+          path: src-tauri/vendor/harf
+          key: harf-${{ hashFiles('scripts/harf/**') }}
+      - name: Harf kulağını derle
+        if: steps.harf.outputs.cache-hit != 'true'
+        run: ./scripts/harf/build.ps1
+
+      - name: Derle
+        run: |
+          npx --yes "@tauri-apps/cli@2" build 2>&1 | Tee-Object out/derleme.txt
+          $code = $LASTEXITCODE
+          Copy-Item src-tauri/Cargo.lock out/ -ErrorAction SilentlyContinue
+          exit $code
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bounce-kurulum
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Kur
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          if (!(Test-Path "$env:LOCALAPPDATA/Bounce/bounce.exe")) { throw 'Kurulum dosyayı bırakmadı' }
+
+      - name: Kurulu uygulamayı dene ve ölç
+        env:
+          SOZ: ${{ inputs.soz && '1' || '' }}
+          ADIMLAR: ${{ inputs.adimlar }}
+        run: |
+          # Sayfanın içini okuyabilmek için, yalnızca bu test makinesinde.
+          $key = 'HKLM:/Software/Policies/Microsoft/Edge/WebView2/AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          New-ItemProperty $key -Name 'bounce.exe' -Value '--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-fake-ui-for-media-stream --host-resolver-rules="MAP 05086715f4.com 127.0.0.1"' -Force | Out-Null
+          pip install --quiet websocket-client psutil pillow soundfile
+          python scripts/e2e.py "$env:LOCALAPPDATA/Bounce/bounce.exe" out
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-sonuclari
+          path: out
+          # Aynısı test-sonuclari dalına da yazılır; depolama kotasını doldurmasın.
+          retention-days: 1
+
+  # Sonuçları okunabilir bir dala koyar. Yazma izni yalnızca bu adımdadır.
+  sonuclar:
+    needs: windows
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-sonuclari
+          path: sonuc
+      - name: test-sonuclari dalını güncelle
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd sonuc
+          git init -q -b test-sonuclari
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -qm "Derleme ${{ github.run_number }} sonuçları (${{ github.sha }})"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" test-sonuclari
+
+  # Bütün denemeler geçtiyse kurulumu yayınlar; Bounce yeni sürümü buradan alır.
+  yayin:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && inputs.adimlar == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: Bounce-kurulum
+          path: kurulum
+      - name: Yeni sürümü yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          surum=$(jq -r .version src-tauri/tauri.conf.json)
+          if gh release view "v$surum" > /dev/null 2>&1; then echo "v$surum zaten yayında"; exit 0; fi
+          awk -v baslik="## $surum" '$0 == baslik { acik = 1; next } /^## / { acik = 0 } acik' YENILIKLER.md > notlar.md
+          grep -q '[^[:space:]]' notlar.md
+          gh release create "v$surum" kurulum/*_"$surum"_*-setup.exe --target "$GITHUB_SHA" --title "Bounce $surum" --notes-file notlar.md --latest

@@ -1,0 +1,80 @@
+/** Hazır paketlerin listesi. Görüntüler burada değil; kullanıcı seçince kaynağından iner. */
+
+/**
+ * Telifi bitmiş ya da serbest lisanslı filmler (Wikimedia Commons).
+ * `files`: ilk bulunan kullanılır; `all` ise hepsi. `calm`: durgun görüntü de işe yarar.
+ */
+export const FILMS = [
+  { id: 'souls', name: 'Ruhların Karnavalı', mood: '1962, siyah beyaz korku', files: ['Carnival of Souls (1962) by Herk Harvey.webm'] },
+  { id: 'dead', name: 'Yaşayan Ölüler', mood: '1968, zombi', files: ['Night of the Living Dead (1968).webm'] },
+  { id: 'nosferatu', name: 'Nosferatu', mood: '1922, gotik', files: ['Nosferatu (1922).webm', 'Nosferatu (1922) 1995 restoration.webm', 'Nosferatu (1922, English titles 1947).webm'] },
+  { id: 'caligari', name: 'Dr. Caligari', mood: '1920, çarpık', files: ['The Cabinet of Dr. Caligari (1920).webm', 'The Cabinet of Dr. Caligari.webm', 'Das Cabinet des Dr. Caligari.webm'] },
+  { id: 'vertov', name: 'Kameralı Adam', mood: '1929, şehir ve tren', files: ['Man with a Movie Camera (1929) by Dziga Vertov.webm', 'Man With A Movie Camera (Dziga Vertov, 1929).webm'] },
+  { id: 'charge', name: 'Charge', mood: 'Blender, aksiyon', files: ['Charge - Blender Open Movie-full movie.webm'] },
+  { id: 'steel', name: 'Tears of Steel', mood: 'Blender, robotlar', files: ['Tears of Steel 1080p.webm', 'Tears of Steel in 4k - Official Blender Foundation release.webm'] },
+  { id: 'singularity', name: 'Singularity', mood: 'Blender filmi', files: ['SINGULARITY - Blender Open Movie-full movie.webm'] },
+  { id: 'sintel', name: 'Sintel', mood: 'Blender, fantastik', files: ['Sintel movie 4K.webm'] },
+  { id: 'spring', name: 'Spring', mood: 'Blender, masal', files: ['Spring - Blender Open Movie.webm'] },
+  { id: 'hero', name: 'Hero', mood: 'Blender, çizim', files: ['HERO - Blender Open Movie-full movie.webm'] },
+  { id: 'elephants', name: 'Elephants Dream', mood: 'Blender, makineler', files: ['Elephants Dream (2006) 1080p24.webm', 'Elephants Dream (2006).webm'] },
+  { id: 'wingit', name: 'Wing It', mood: 'Blender, çizgi film', files: ['WING IT! - Blender Open Movie-full movie.webm'] },
+  { id: 'coffee', name: 'Coffee Run', mood: 'Blender, koşu', files: ['Coffee Run - Blender Open Movie-full movie.webm'] },
+  { id: 'gunes', name: 'Güneş', mood: 'NASA, patlamalar', all: true, calm: true, files: [
+    'Sun Emits X1 5 Flare on May 10, 2022 (SVS14160 - 20220510 FlareX15 131A 4k ProRes).webm', 'Sun Emits X1 5 Flare on May 10, 2022 (SVS14160 - 20220510 FlareX15 304A 4k ProRes).webm',
+    'Largest Flare yet from Solar Cycle 25 (SVS14592 - 20240514 AR13664X87 171A 4k).webm', 'Largest Flare yet from Solar Cycle 25 (SVS14592 - 20240514 AR13664X87 304A 4k).webm',
+    'Sun Produces Sparkling Flare on May 19, 2022 (SVS14163 - 20220519 AR13017M56 131 4k).webm', 'Strong Solar Flare Erupts from Sun on April 30, 2022 (SVS14152).webm',
+  ] },
+  { id: 'derin', name: 'Derin Deniz', mood: 'Denizanaları', all: true, calm: true, files: [
+    'Jellyfish- 2016 Deepwater Exploration of the Marianas.webm', 'Jellyfish Species- Hidden Ocean 2016- Chukchi Borderlands.webm', 'VIDEO Warty comb jelly Aquarium of the Pacific (July 2023).webm',
+    "VIDEO Lion's mane jelly Aquarium of the Pacific July 2023.webm", 'Okeanos Explorer PR and USVI Dive 8- Psychedelic Medusa-NOAA-1280x720.webm',
+  ] },
+  { id: 'shibuya', name: 'Shibuya', mood: 'Tokyo, kalabalık', all: true, calm: true, files: [
+    'Shibuya Crossing, Tokyo, Japan (video).webm', 'Shibuya crossing time-lapse 2019-01-05.webm', 'Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm',
+  ] },
+];
+
+/** Stok video sitesinde aranacak temalar: [kimlik, ad, hava, aramalar, durgun mu]. */
+export const THEMES = [
+  ['soyut', 'Soyut', 'Avangart', ['black and white silhouette', 'surreal portrait', 'avant garde fashion', 'shadow dance']],
+  ['kamera', 'El Kamerası', 'Samimi', ['friends flash night', 'girls laughing night', 'friends having fun city', 'vintage camcorder']],
+  ['dus', 'Gündüz Düşü', 'Hülyalı', ['sunlight through leaves', 'dreamy woman field', 'soft light curtain', 'sun flare water'], true],
+  ['yeralti', 'Yeraltı', 'Kirli', ['dark alley man', 'punk concert', 'rapper dark', 'smoke dark portrait']],
+  ['kalabalik', 'Kalabalıkta', 'Parti', ['party crowd', 'festival crowd', 'friends dancing party', 'confetti party']],
+  ['gecehayati', 'Gece Hayatı', 'Işıltılı', ['nightclub', 'woman neon light', 'bar night', 'city nightlife']],
+  ['sentetik', 'Sentetik', 'Hipnotik', ['neon abstract', 'kaleidoscope', 'liquid colors', 'psychedelic']],
+  ['kirlikaset', 'Kirli Kaset', 'Grenli', ['green light portrait', 'strobe light face', 'dark room woman', 'red light portrait']],
+  ['sinema', 'Sinema', 'Hüzünlü', ['cinematic portrait', 'lonely man night', 'woman car window rain', 'couple silhouette']],
+  ['parazit', 'Parazit', 'Bozuk', ['tv static', 'glitch effect', 'light trails dark', 'sparks dark']],
+  ['liminal', 'Liminal', 'Tuhaf boşluk', ['empty corridor', 'empty subway', 'parking garage empty', 'escalator empty'], true],
+  ['cayir', 'Çayır', 'Rüya gibi', ['woman dress field', 'running through meadow', 'wildflowers wind', 'grass sunset'], true],
+  ['anilar', 'Dijital Anılar', 'Geri sar', ['friends beach sunset', 'couple hugging', 'road trip friends', 'birthday party']],
+  ['siber', 'Siber Uzay', 'Retro gelecek', ['hacker computer screens', 'retro computer', 'virtual reality neon', 'server room']],
+  ['simli', 'Simli', 'Pırıltılı', ['glitter', 'disco ball', 'sequin dress', 'sparkle bokeh']],
+  ['sdkart', 'SD Kart', 'Flaşlı', ['selfie friends night', 'streetwear', 'couple flash photo', 'hip hop dance']],
+  ['kaset', 'Geri Sarma', 'Eski usul', ['retro car street', 'basketball street', 'roller skating', 'boombox']],
+  ['dunya', 'Dijital Dünya', 'Fütüristik', ['eye macro', 'earth from space', 'hologram', 'particles technology']],
+  ['kaykay', 'Kaykay', 'Sokak', ['skateboarding', 'skate park', 'bmx', 'skateboard night']],
+  ['araba', 'Araba', 'Turbo', ['sports car night', 'car interior night', 'car wheels', 'luxury car driving']],
+  ['gotik', 'Gotik', 'Karanlık', ['candles dark', 'gothic church', 'raven', 'cemetery fog'], true],
+  ['cicek', 'Çiçek', 'Açan', ['flower blooming', 'daisies wind', 'roses dark', 'tulips field'], true],
+  ['drift', 'Drift', 'Lastik dumanı', ['car drift smoke', 'burnout tires', 'race track car', 'motorsport']],
+  ['moda', 'Moda', 'Podyum', ['fashion show runway', 'fashion model studio', 'high fashion portrait', 'photoshoot model']],
+  ['hiper', 'Süper Araba', 'Egzotik', ['lamborghini', 'ferrari', 'supercar', 'porsche']],
+  ['gece', 'Gece', 'Neon', ['night city aesthetic', 'neon signs', 'night street walking', 'city lights rain']],
+  ['surus', 'Sürüş', 'Gece yolu', ['driving at night', 'highway night', 'tunnel driving', 'road pov']],
+  ['kulup', 'DJ ve Kulüp', 'Yoğun', ['dj mixing', 'laser lights club', 'concert lights', 'rave']],
+  ['isik', 'Işık', 'Parlak', ['light leaks', 'bokeh lights', 'abstract light', 'prism light'], true],
+  ['newyork', 'New York', 'Elektrikli', ['new york city night', 'times square', 'brooklyn bridge', 'nyc subway']],
+  ['kar', 'Kar', 'Sessiz', ['snow falling', 'snow forest', 'snowstorm', 'winter street night'], true],
+  ['gok', 'Gökyüzü', 'Ferah', ['clouds timelapse', 'sunset sky', 'lightning storm', 'sky birds'], true],
+  ['luks', 'Lüks', 'Gösterişli', ['luxury watch', 'yacht', 'champagne', 'money counting']],
+  ['studyo', 'Stüdyo', 'Analog', ['recording studio', 'synthesizer', 'vinyl record', 'singer microphone']],
+  ['ucus', 'Uçuş', 'Ağırlıksız', ['airplane window', 'airplane takeoff', 'flying over clouds', 'paragliding'], true],
+  ['uzay', 'Uzay', 'Kozmik', ['galaxy', 'astronaut', 'stars timelapse', 'moon'], true],
+  ['mahalle', 'Mahalle', 'Nostaljik', ['suburb street sunset', 'kids playing street', 'old neighborhood', 'bicycle street']],
+  ['tokyo', 'Tokyo', 'Neon', ['tokyo night', 'japan street', 'tokyo train', 'shinjuku']],
+  ['orman', 'Orman', 'Toprak', ['forest fog', 'forest sunlight', 'waterfall forest', 'deer forest'], true],
+  ['tarla', 'Tarla', 'Altın', ['wheat field', 'golden hour field', 'sunflower field', 'horse running field'], true],
+  ['okyanus', 'Okyanus', 'Uçsuz', ['ocean waves', 'underwater', 'surfing', 'jellyfish'], true],
+  ['tropik', 'Tropik', 'Yeşil', ['palm trees', 'tropical beach', 'jungle', 'tropical rain'], true],
+].map(([id, name, mood, words, calm = false]) => ({ id, name, mood, words, calm }));

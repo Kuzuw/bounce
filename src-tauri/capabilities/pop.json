@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "pop",
+  "description": "Sekmenin üstünde açılan menü kutusu: yalnızca neyi göstereceğini sorar ve seçileni söyler.",
+  "webviews": [
+    "pop"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-pop-now",
+    "allow-pop-pick"
+  ]
+}

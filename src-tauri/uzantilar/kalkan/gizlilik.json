@@ -1,0 +1,93 @@
+[
+ {
+  "id": 1,
+  "priority": 3,
+  "action": {
+   "type": "redirect",
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "utm_source",
+       "utm_medium",
+       "utm_campaign",
+       "utm_term",
+       "utm_content",
+       "utm_id",
+       "utm_name",
+       "utm_reader",
+       "utm_social",
+       "utm_brand",
+       "fbclid",
+       "gclid",
+       "gclsrc",
+       "dclid",
+       "gbraid",
+       "wbraid",
+       "msclkid",
+       "yclid",
+       "ysclid",
+       "twclid",
+       "ttclid",
+       "igshid",
+       "igsh",
+       "mc_cid",
+       "mc_eid",
+       "_hsenc",
+       "_hsmi",
+       "mkt_tok",
+       "vero_id",
+       "oly_anon_id",
+       "oly_enc_id",
+       "s_cid",
+       "srsltid",
+       "ml_subscriber",
+       "ml_subscriber_hash",
+       "rb_clickid",
+       "_openstat",
+       "wickedid",
+       "__s"
+      ]
+     }
+    }
+   }
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "priority": 3,
+  "action": {
+   "type": "modifyHeaders",
+   "requestHeaders": [
+    {
+     "header": "sec-gpc",
+     "operation": "set",
+     "value": "1"
+    }
+   ]
+  },
+  "condition": {
+   "excludedRequestDomains": [
+    "localhost"
+   ],
+   "resourceTypes": [
+    "main_frame",
+    "sub_frame",
+    "script",
+    "xmlhttprequest",
+    "image",
+    "ping",
+    "media",
+    "font",
+    "stylesheet",
+    "websocket",
+    "other"
+   ]
+  }
+ }
+]

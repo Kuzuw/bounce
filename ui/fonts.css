@@ -1,0 +1,46 @@
+/* Uygulamayla gelen yazı tipleri; kullanılmayan dosya hiç açılmaz. Liste js/typefaces.js ile aynıdır. */
+@font-face { font-family: "Instrument Sans"; src: url("fonts/InstrumentSans.ttf"); font-weight: 400 700; font-stretch: 75% 100%; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter.ttf"); }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Manrope"; src: url("fonts/Manrope.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Outfit"; src: url("fonts/Outfit.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora.ttf"); font-weight: 400 700; }
+@font-face { font-family: "DM Sans"; src: url("fonts/DMSans.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins.ttf"); }
+@font-face { font-family: "Syne"; src: url("fonts/Syne.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/BricolageGrotesque.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Archivo Narrow"; src: url("fonts/ArchivoNarrow.ttf"); }
+@font-face { font-family: "Unbounded"; src: url("fonts/Unbounded.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Anton"; src: url("fonts/Anton.ttf"); }
+@font-face { font-family: "League Gothic"; src: url("fonts/LeagueGothic.ttf"); }
+@font-face { font-family: "Six Caps"; src: url("fonts/SixCaps.ttf"); }
+@font-face { font-family: "Bebas Neue"; src: url("fonts/BebasNeue.ttf"); }
+@font-face { font-family: "Oswald"; src: url("fonts/Oswald.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Teko"; src: url("fonts/Teko.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Staatliches"; src: url("fonts/Staatliches.ttf"); }
+@font-face { font-family: "Bungee"; src: url("fonts/Bungee.ttf"); }
+@font-face { font-family: "Righteous"; src: url("fonts/Righteous.ttf"); }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif.ttf"); }
+@font-face { font-family: "Fraunces"; src: url("fonts/Fraunces.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Young Serif"; src: url("fonts/YoungSerif.ttf"); }
+@font-face { font-family: "Gloock"; src: url("fonts/Gloock.ttf"); }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond.ttf"); font-weight: 400 700; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Space Mono"; src: url("fonts/SpaceMono.ttf"); }
+@font-face { font-family: "Major Mono Display"; src: url("fonts/MajorMonoDisplay.ttf"); }
+@font-face { font-family: "VT323"; src: url("fonts/VT323.ttf"); }
+@font-face { font-family: "Press Start 2P"; src: url("fonts/PressStart2P.ttf"); }
+@font-face { font-family: "Handjet"; src: url("fonts/Handjet.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Michroma"; src: url("fonts/Michroma.ttf"); }
+@font-face { font-family: "Chakra Petch"; src: url("fonts/ChakraPetch.ttf"); }
+@font-face { font-family: "Tektur"; src: url("fonts/Tektur.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Audiowide"; src: url("fonts/Audiowide.ttf"); }
+@font-face { font-family: "Monoton"; src: url("fonts/Monoton.ttf"); }
+@font-face { font-family: "Caveat"; src: url("fonts/Caveat.ttf"); }
+@font-face { font-family: "Shadows Into Light"; src: url("fonts/ShadowsIntoLight.ttf"); }
+@font-face { font-family: "Pacifico"; src: url("fonts/Pacifico.ttf"); }
+@font-face { font-family: "Pirata One"; src: url("fonts/PirataOne.ttf"); }
+@font-face { font-family: "Grenze Gotisch"; src: url("fonts/GrenzeGotisch.ttf"); font-weight: 400 700; }
+@font-face { font-family: "Rubik Glitch"; src: url("fonts/RubikGlitch.ttf"); }
+@font-face { font-family: "Rubik Wet Paint"; src: url("fonts/RubikWetPaint.ttf"); }
+@font-face { font-family: "Nosifer"; src: url("fonts/Nosifer.ttf"); }

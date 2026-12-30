@@ -1,0 +1,13 @@
+/src-tauri/target/
+/src-tauri/gen/
+*.exe
+*.pdb
+smoke.png
+__pycache__/
+/src-tauri/vendor/
+/core/target/
+/core/Cargo.lock
+whisper-src/
+whisper-build/
+scripts/okuyucu/mediabunny/
+_metadata/
