@@ -1,4 +1,4 @@
-//! Bounce Studio'tan yeni tarayıcıya taşınma. Kimsenin profiline yazılmaz: küçük bir Chromium
+//! Eski Bounce'tan yeni tarayıcıya taşınma. Kimsenin profiline yazılmaz: küçük bir Chromium
 //! profili gibi duran ayrı bir klasör hazırlanır, yeni tarayıcı onu kendi "içe aktar"
 //! penceresinden, kullanıcı isteyince okur. Aynı favoriler her tarayıcının anladığı HTML
 //! dosyası olarak da çıkar. Şifreler burada hiç geçmez.
