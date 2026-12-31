@@ -1,0 +1,14 @@
+diff --git a/toolkit/components/nimbus/ExperimentAPI.sys.mjs b/toolkit/components/nimbus/ExperimentAPI.sys.mjs
+index 0e0324b8..4d88d33d 100644
+--- a/toolkit/components/nimbus/ExperimentAPI.sys.mjs
++++ b/toolkit/components/nimbus/ExperimentAPI.sys.mjs
+@@ -512,7 +512,8 @@ export const ExperimentAPI = new (class {
+   }
+ 
+   get labsEnabled() {
+-    return Services.policies.isAllowed("FirefoxLabs");
++    // Bounce: these experiments are Mozilla's and come from Mozilla's server.
++    return false;
+   }
+ 
+   get rolloutsEnabled() {

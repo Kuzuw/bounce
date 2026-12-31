@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from look import cut, look, swap
+from pictures import pictures
 from studio import studio
 
 HERE = Path(__file__).resolve().parent
@@ -145,6 +146,7 @@ def main():
     buttons(zen)
     look(zen)
     studio(zen)
+    pictures(zen)
     servers(zen)
     print('Bounce Gecko tree is ready.')
 

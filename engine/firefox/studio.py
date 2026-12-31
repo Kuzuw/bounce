@@ -34,8 +34,9 @@ def button(zen):
 '''))
     # The bars of a waveform, from our own hand.
     (zen / 'src/zen/images/bounce-studio.svg').write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="context-fill" '
-        'stroke-opacity="context-fill-opacity" stroke-width="1.5" stroke-linecap="round"><path d="M2.75 7.5v3M5.875 5v8M9 2.75v12.5M12.125 5.75v6.5M15.25 7.75v2.5"/></svg>\n',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="context-fill" fill-opacity="context-fill-opacity" viewBox="0 0 18 18">'
+        + ''.join(f'<rect x="{x}" y="{9 - tall / 2:g}" width="1.5" height="{tall}" rx=".75"/>' for x, tall in ((1.5, 4.5), (4.875, 9.5), (8.25, 14), (11.625, 8), (15, 4)))
+        + '</svg>\n',
         encoding='utf-8', newline='\n')
     append(zen / 'src/zen/images/jar.inc.mn', '        content/browser/zen-images/bounce-studio.svg                            (../../zen/images/bounce-studio.svg)\n')
     append(zen / 'src/browser/themes/shared/zen-icons/icons.css', '''

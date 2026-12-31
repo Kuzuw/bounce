@@ -44,6 +44,10 @@ def prefs(zen):
     swap(folder / 'zen/view.yaml', ('- name: zen.view.window.scheme\n  value: 2', '- name: zen.view.window.scheme\n  value: 0'))
     # The previews poll Google, Notion and Figma every minute. Whoever wants them turns them on.
     swap(folder / 'zen/integrations.yaml', ('- name: zen.integrations.enabled\n  value: true', '- name: zen.integrations.enabled\n  value: false'))
+    # Mozilla's experiments and the new tab's pictures come from Mozilla's server.
+    swap(folder / 'firefox/browser.yaml', ('- name: browser.preferences.experimental\n  value: true', '- name: browser.preferences.experimental\n  value: false'))
+    swap(folder / 'firefox/newtab.yaml', *((f'- name: {name}\n  value: true', f'- name: {name}\n  value: false') for name in (
+        'browser.newtabpage.activity-stream.newtabWallpapers.enabled', 'browser.newtabpage.activity-stream.newtabWallpapers.v2.enabled')))
     names = lambda path: re.findall(r'^- name: (\S+)', path.read_text(encoding='utf-8'), re.M)
     ours = folder / 'zen/bounce.yaml'
     taken = {name for path in folder.rglob('*.yaml') if path != ours for name in names(path)} & set(names(ours))
@@ -293,6 +297,8 @@ def updates(zen):
     ask = 'Services.prefs.getBoolPref("bounce.updates.enabled", false)'
     swap(zen / 'src/zen/about/zen-about.js', ('    if (!lazy.AppConstants.MOZ_UPDATER) {', f'    if (!lazy.AppConstants.MOZ_UPDATER || !{ask}) {{'))
     swap(zen / 'src/zen/settings/sections/ZenSettingsGeneral.mjs', ('      !lazy.AppConstants.MOZ_UPDATER ||\n', f'      !lazy.AppConstants.MOZ_UPDATER ||\n      !{ask} ||\n'))
+    # "Update complete" is no news on the very first start.
+    swap(zen / 'src/zen/common/modules/ZenUpdates.mjs', ('    version === lastVersion ||\n', '    !lastVersion ||\n    version === lastVersion ||\n'))
 
 
 def look(zen):
@@ -302,6 +308,9 @@ def look(zen):
             target = zen / path.relative_to(HERE / 'tree')
             if target.suffix == '.webp' and not target.is_file():
                 sys.exit(f'{target}: Zen has no such picture any more')
+            if target.suffix == '.patch' and target.is_file():
+                sys.exit(f'{target}: Zen changes this file too now')
+            target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(path, target)
     prefs(zen)
     colours(zen)
