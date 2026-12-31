@@ -10,7 +10,7 @@ only reads the registry and starts programs.
 |---|---|---|
 | Program | `%LOCALAPPDATA%\Kuzuw\Bounce\Application\chrome.exe`, or the same under `%ProgramFiles%` | `%ProgramFiles%\Bounce Gecko\bouncegecko.exe`, the user may pick another folder |
 | Registry | `Software\Clients\StartMenuInternet\Bounce.<suffix>` (no suffix when system-wide) | `StartMenuInternet\Firefox-<hash>`, `App Paths\bouncegecko.exe` |
-| Profile | `%LOCALAPPDATA%\Kuzuw\Bounce\User Data` | `%APPDATA%\<MOZ_APP_PROFILE>`. Zen's default is `zen`, so `prepare.py` must change it |
+| Profile | `%LOCALAPPDATA%\Kuzuw\Bounce\User Data` | `%APPDATA%\bouncegecko` (`MOZ_APP_PROFILE`, set by `prepare.py`) |
 | Called with | `<url>`, `--incognito` | `-osint -url <url>`, `-private-window` |
 
 - Detection (`core/src/engines.rs`, `browsers.rs`): every `StartMenuInternet` command, then the known folders. A program counts only if its path on a local drive ends as above and the file exists. Keys are never matched by name, because Zen's installer still says "Firefox".
@@ -32,7 +32,7 @@ the new browser reads the folder when the user asks it to.
 | `bounce.json` | `engine`, `engines` and `words` (`{id: {name, url}}`, `%s` marks the query), `suggest` |
 
 - History comes from our own `history.json`, not from WebView2's `History` file: that one still holds pages the user deleted one by one. `core/src/sqlite.rs` writes the database.
-- Chromium edition: `moving()` in `engine/chromium/prepare.py` adds "Eski Bounce" to the importer list Helium took from Brave.
+- Chromium edition: `moving()` in `engine/chromium/prepare.py` adds "Eski Bounce" to the importer list Helium took from Brave, so it also shows up on the browser's first-run page. Prepare the folder before that.
 - Firefox edition: favourites through the HTML file today. For history, add a `BounceProfileMigrator extends ChromeProfileMigrator` in `ChromeProfileMigrator.sys.mjs`, its entry in `MigrationUtils.sys.mjs`, and `Bounce: [["LocalAppData", "io.github.kuzuw.bounce", "tasinma"]]` in the `win` table of `ChromeMigrationUtils.sys.mjs`. Not written yet.
 - Passwords are never read, moved or written. The Chromium edition does not save passwords (Helium's policy), so the way is Bitwarden. The Firefox edition also has its own CSV import in `about:logins`. WebView2 offers no export; the built-in browser keeps filling the old ones.
 - The folder holds history. It goes with "Dosyaları sil", with "Geçmişi sil", or by itself after a week.

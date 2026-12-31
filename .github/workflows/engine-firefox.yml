@@ -1,9 +1,13 @@
 name: Engine (Firefox)
 # The Firefox edition, compiled from source on free GitHub runners.
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "Only try the packages of this earlier run (number in its address). Empty: build.", required: false, default: "" }
 permissions: { contents: read }
 jobs:
   first:
+    if: inputs.run == ''
     uses: ./.github/workflows/engine-firefox-try.yml
   second:
     needs: first
@@ -15,15 +19,15 @@ jobs:
     uses: ./.github/workflows/engine-firefox-try.yml
   try-it:
     needs: [first, second, third]
-    if: ${{ !cancelled() && !failure() && contains(join(needs.*.outputs.finished, ','), 'true') }}
+    if: ${{ !cancelled() && !failure() && (inputs.run != '' || contains(join(needs.*.outputs.finished, ','), 'true')) }}
     runs-on: windows-latest
-    permissions: { contents: write }
+    permissions: { contents: write, actions: read }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
-        with: { name: bounce-gecko, path: paket }
+        with: { name: bounce-gecko, path: paket, run-id: "${{ inputs.run || github.run_id }}", github-token: "${{ github.token }}" }
       - run: pip install pillow marionette_driver
       - run: python engine/firefox/try_it.py paket sonuc
       - name: Keep the results
@@ -32,3 +36,9 @@ jobs:
         run: |
           cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "engine ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/engine-results-firefox
+  not-finished:
+    needs: [first, second, third]
+    if: ${{ !cancelled() && inputs.run == '' && !contains(join(needs.*.outputs.finished, ','), 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "No attempt finished. The compiler cache is kept, start it again." && exit 1

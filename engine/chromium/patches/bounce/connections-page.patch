@@ -1,0 +1,138 @@
+# Texts for the settings page about what Bounce may download by itself. The page is in chromium/,
+# the Turkish texts are in strings.json, where the English ones have to be the same.
+
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -3189,7 +3189,7 @@ are declared in tools/grit/grit_args.gni.
+       </message>
+       <message name="IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_HELIUM_SERVICES_DISABLED"
+                desc="Subpage summary text for a extension download item that was interrupted because Helium services are disabled.">
+-        Extension downloads are disabled. Enable this feature in Helium services settings and try again.
++        Extension downloads are off. Turn them on in the Connections settings, then try again.
+       </message>
+       <message name="IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_PATH_TOO_LONG"
+                desc="Subpage summary text for a download item that was interrupted because the file path name is too long.">
+@@ -6805,7 +6805,7 @@ Keep your key file in a safe place. You will need it to create new versions of y
+         Update error
+       </message>
+       <message name="IDS_COMPONENTS_SVC_STATUS_ERROR_HELIUM_SERVICES" desc="Service Status">
+-        Component updates are disabled. See Helium services in settings.
++        Bounce doesn't update components separately.
+       </message>
+       <message name="IDS_COMPONENTS_UNKNOWN" desc="Service Status">
+         Unknown
+@@ -6836,10 +6836,10 @@ By installing Widevine, you agree to Google's terms of use. Helium is unable to
+         Couldn't install Widevine.
+       </message>
+       <message name="IDS_HELIUM_DRM_SERVICES_DISABLED" desc="Shown in the Widevine prompt when Widevine can't be downloaded because component updates are turned off">
+-        Widevine can't be installed while component updates are turned off. Turn them on in Helium services, then reload this page.
++        Bounce can't install Widevine yet, so this video can't play here.
+       </message>
+       <message name="IDS_HELIUM_DRM_OPEN_SETTINGS" desc="Button in the Widevine prompt that opens the Helium services settings page, where component updates can be turned on">
+-        Open Helium services
++        Open settings
+       </message>
+       <message name="IDS_HELIUM_DRM_RELAUNCH_MESSAGE" desc="Shown in the Widevine prompt when the browser has to relaunch before it can use the installed Widevine">
+         Relaunch Helium to finish installing Widevine.
+--- a/chrome/app/settings_strings.grdp
++++ b/chrome/app/settings_strings.grdp
+@@ -1501,7 +1501,7 @@
+           Please check with your network administrator to make sure that the firewall is not blocking downloads from Google servers.
+         </message>
+         <message name="IDS_SETTINGS_LANGUAGES_DICTIONARY_DOWNLOAD_FAILED_HELP_HELIUM" desc="Error message when spell dictionary download fails more than once possibly due to a network policy or configuration.">
+-          Please check that Helium services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Helium servers.
++          Turn on dictionary downloads in the Connections settings, then try again.
+         </message>
+       </if>
+     </if>
+@@ -1752,10 +1752,10 @@
+ 
+     <!-- Helium Services Privacy Settings (helium://settings/privacy/services) -->
+     <message name="IDS_SETTINGS_HELIUM_SERVICES" desc="Name of the page which controls connectivity to Helium services">
+-      Helium services
++      Connections
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_DESCRIPTION" desc="Description of the controls available on the Helium services settings page">
+-      Manage what Helium services are allowed in your browser
++      Choose what Bounce may download by itself
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_CRASH_REPORTING_TITLE" desc="Title of the setting that controls crash reporting">
+       Crash reporting
+@@ -1794,10 +1794,10 @@
+       When enabled, Helium will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE" desc="Toggle for enabling/disabling of downloading and proxying extensions">
+-      Proxy extension downloads and updates
++      Install and update extensions from the Chrome Web Store
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION" desc="Description of the toggle for enabling/disabling of downloading and proxying extensions">
+-      When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.
++      Connects to Google when you install an extension, and regularly to check the ones you installed for updates.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE" desc="Toggle for enabling/disabling of downloading bangs">
+       Allow downloading the !bangs list
+@@ -1806,17 +1806,17 @@
+       Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE" desc="Toggle for enabling/disabling of downloading spellcheck files">
+-      Allow downloading dictionary files for spell checking
++      Download dictionaries for spell checking
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE_DESCRIPTION" desc="Description of the for enabling/disabling of downloading spellcheck files">
+-      Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.
++      Downloads missing dictionaries from Google. When off, languages without a dictionary aren't checked.
+     </message>
+     <if expr="not is_linux">
+       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE" desc="Toggle for automatic update downloads">
+-        Allow automatic browser updates
++        Update Bounce automatically
+       </message>
+       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
+-        Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
++        Checks GitHub for a new version and installs it. Keep this on to get security fixes.
+       </message>
+     </if>
+     <if expr="is_linux">
+@@ -1828,10 +1828,10 @@
+       </message>
+     </if>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_UBO" desc="Description of the toggle for uBO filter lists">
+-      Allow downloading filter lists for uBlock Origin
++      Update the ad blocker's filter lists
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
+-      Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.
++      uBlock Origin downloads its lists from their authors' own addresses. When off, it uses the lists that came with Bounce and only downloads optional ones.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_WEB_PUSH" desc="Toggle for receiving web push notifications">
+       Allow receiving push notifications
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -231,6 +231,7 @@ source_set("impl") {
+     "//chrome/browser:browser_features",
+     "//chrome/browser:browser_process",
+     "//chrome/browser:browser_process_platform_part",
++    "//chrome/browser:buildflags",
+     "//chrome/browser:chrome_content_browser_client",
+     "//chrome/browser:global_features",
+     "//chrome/browser:primitives",
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/browser_process_platform_part.h"
++#include "chrome/browser/buildflags.h"
+ #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+ #include "chrome/browser/contextual_cueing/features.h"
+ #include "chrome/browser/enterprise/browser_management/management_identity.h"
+@@ -3033,6 +3034,9 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+       "heliumNoiseAvailable",
+       base::FeatureList::IsEnabled(blink::features::kHeliumNoise));
+ 
++  html_source->AddBoolean("bounceUpdatesAvailable",
++                          BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
++
+   html_source->AddBoolean(
+       "heliumWebPushAvailable",
+       base::FeatureList::IsEnabled(features::kHeliumWebPush));
