@@ -11,7 +11,8 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 | Second edition | Firefox (Gecko), compiled from source, a separate download |
 | Chromium base | [Helium](https://github.com/imputnet/helium) (GPL-3.0) on top of [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium) (BSD) |
 | Why that base | It keeps full uBlock Origin alive, removes Google's services, already has vertical tabs, a compact and a Zen-like mode, containers and split view, and its build can pause every six hours, so it fits free runners. Security fixes arrive by moving one commit. |
-| Our layer | `engine/chromium/prepare.py` (name, icon, identifiers, no Helium servers) and `engine/chromium/patches/bounce/` |
+| Firefox base | [Zen](https://github.com/zen-browser/desktop) (MPL-2.0): spaces, compact mode, glance and split view are already there |
+| Our layer | `engine/chromium/prepare.py` (name, icon, identifiers, no Helium servers) and `engine/chromium/patches/bounce/`; `engine/firefox/prepare.py` for the Firefox edition |
 | Inspiration for the look | Helium for the calm, small chrome. [Zen](https://github.com/zen-browser/desktop) (MPL-2.0) for side tabs, spaces, compact mode and glance |
 | The studio | Stays the Rust program it is today. The browser opens it, and it opens links in the browser |
 | After Windows | macOS, from the same patches |
@@ -41,3 +42,11 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 
 A partial clone of `chromium/chromium` at the tag in `chromium_version.txt`, sparse-checked-out to the files the
 patches touch, is enough to apply everything (about 170 MB). Files from sub-repositories (V8, DevTools, BoringSSL, Skia) are missing there; those 15 patches are only proven by a real build.
+
+## Firefox edition: still to do
+
+- Updates are off on purpose. Builds embed a throwaway signing key, never Zen's. A real key belongs to the owner of this repository.
+- The mods marketplace and tab sharing depend on Zen's servers. They point nowhere now; the buttons must be hidden or get our own answer.
+- "Donate" links lead to our repository; hide them.
+- The About page must name Zen and Firefox.
+- `Assets.car` (macOS icon) was dropped because it held Zen's logo.

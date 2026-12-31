@@ -67,7 +67,7 @@ Seninki de burada dursun: [skin eklemek](CONTRIBUTING.md#skin-eklemek).
 - Bakmadığın sekme uyur. Chrome, Edge, Brave, Opera, Vivaldi ve Yandex'teki favorilerin gelir.
 
 > [!NOTE]
-> Sayfaları Windows'un içindeki WebView2 (Chromium) açar. Onun güncellemesini ve Windows'un tanılama verisini Bounce yönetemez.
+> Bugün sayfaları Windows'un içindeki WebView2 (Chromium) açar. Onun güncellemesini ve Windows'un tanılama verisini Bounce yönetemez. [Kendi derlediğimiz motorlara](docs/engine/PLAN.md) geçiyoruz: biri Chromium, biri Firefox.
 
 ## Stüdyo
 
@@ -198,13 +198,19 @@ Bounce bu insanların işinin üstünde duruyor. Hiçbiri Bounce'u yapmadı, des
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="https://github.com/serde-rs/serde"><img src="https://github.com/serde-rs.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/serde-rs/serde">Serde</a></b><br><a href="https://github.com/serde-rs">@serde-rs</a><br><sub>Kayıt biçimi<br>MIT / Apache-2.0</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/imputnet/helium"><img src="https://github.com/imputnet.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/imputnet/helium">Helium</a></b><br><a href="https://github.com/imputnet">@imputnet</a><br><sub>Kendi motorumuzun temeli (hazırlanıyor)<br>GPL-3.0</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/ungoogled-software/ungoogled-chromium"><img src="https://github.com/ungoogled-software.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/ungoogled-software/ungoogled-chromium">ungoogled-chromium</a></b><br><a href="https://github.com/ungoogled-software">@ungoogled-software</a><br><sub>Google’sız Chromium (hazırlanıyor)<br>BSD-3-Clause</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/zen-browser/desktop"><img src="https://github.com/zen-browser.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/zen-browser/desktop">Zen</a></b><br><a href="https://github.com/zen-browser">@zen-browser</a><br><sub>Firefox sürümünün temeli (hazırlanıyor)<br>MPL-2.0</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="https://github.com/mozilla-firefox/firefox"><img src="https://github.com/mozilla-firefox.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/mozilla-firefox/firefox">Firefox</a></b><br><a href="https://github.com/mozilla-firefox">@mozilla-firefox</a><br><sub>Gecko motoru (hazırlanıyor)<br>MPL-2.0</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/Kuzuw/signalform"><img src="https://github.com/Kuzuw.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/Kuzuw/signalform">Signalform</a></b><br><a href="https://github.com/Kuzuw">@Kuzuw</a><br><sub>Visualizer<br>MIT</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/Kuzuw/scam"><img src="https://github.com/Kuzuw.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/Kuzuw/scam">scam (Bounce’taki hâli)</a></b><br><a href="https://github.com/Kuzuw">@Kuzuw</a><br><sub>SoundCloud hesap değiştirici<br>MIT</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/google/fonts"><img src="https://github.com/google.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/google/fonts">Google Fonts</a></b><br><a href="https://github.com/google">@google</a><br><sub>45 yazı tipi<br>OFL-1.1</sub></td>
 </tr>
 </table>
 
-Ayrıca: MP3 için [LAME](https://lame.sourceforge.io) (LGPL, ayrı program), arayüzün yazısı [Instrument Sans](https://github.com/Instrument/instrument-sans), karşılama ekranının ilhamı [Helium](https://github.com/imputnet/helium).
+Ayrıca: MP3 için [LAME](https://lame.sourceforge.io) (LGPL, ayrı program), arayüzün yazısı [Instrument Sans](https://github.com/Instrument/instrument-sans). Helium karşılama ekranımıza da ilham verdi.
 
 Hangi işin nerede durduğu [THIRD-PARTY.md](THIRD-PARTY.md) içinde, lisans metinlerinin tamamı (264 Rust kasasıyla birlikte) [LICENSES.txt](LICENSES.txt) içinde.
 

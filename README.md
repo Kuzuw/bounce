@@ -69,7 +69,7 @@ Yours belongs here too: [adding a skin](CONTRIBUTING.md#adding-a-skin).
 - Tabs you are not looking at go to sleep. Favourites come over from Chrome, Edge, Brave, Opera, Vivaldi and Yandex.
 
 > [!NOTE]
-> Pages are rendered by WebView2, the Chromium engine inside Windows. Bounce cannot control its updates or Windows' own diagnostics.
+> Today pages are rendered by WebView2, the Chromium engine inside Windows. Bounce cannot control its updates or Windows' own diagnostics. We are moving to [engines we compile ourselves](docs/engine/PLAN.md), a Chromium one and a Firefox one.
 
 ## The studio
 
@@ -195,13 +195,19 @@ None of these people made, sponsored or endorsed Bounce. They left their work op
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="https://github.com/serde-rs/serde"><img src="https://github.com/serde-rs.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/serde-rs/serde">Serde</a></b><br><a href="https://github.com/serde-rs">@serde-rs</a><br><sub>Serialization<br>MIT / Apache-2.0</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/imputnet/helium"><img src="https://github.com/imputnet.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/imputnet/helium">Helium</a></b><br><a href="https://github.com/imputnet">@imputnet</a><br><sub>Base of our own engine (in the works)<br>GPL-3.0</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/ungoogled-software/ungoogled-chromium"><img src="https://github.com/ungoogled-software.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/ungoogled-software/ungoogled-chromium">ungoogled-chromium</a></b><br><a href="https://github.com/ungoogled-software">@ungoogled-software</a><br><sub>Chromium without Google (in the works)<br>BSD-3-Clause</sub></td>
+<td align="center" valign="top" width="25%"><a href="https://github.com/zen-browser/desktop"><img src="https://github.com/zen-browser.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/zen-browser/desktop">Zen</a></b><br><a href="https://github.com/zen-browser">@zen-browser</a><br><sub>Base of the Firefox edition (in the works)<br>MPL-2.0</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="https://github.com/mozilla-firefox/firefox"><img src="https://github.com/mozilla-firefox.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/mozilla-firefox/firefox">Firefox</a></b><br><a href="https://github.com/mozilla-firefox">@mozilla-firefox</a><br><sub>The Gecko engine (in the works)<br>MPL-2.0</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/Kuzuw/signalform"><img src="https://github.com/Kuzuw.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/Kuzuw/signalform">Signalform</a></b><br><a href="https://github.com/Kuzuw">@Kuzuw</a><br><sub>Visualizer<br>MIT</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/Kuzuw/scam"><img src="https://github.com/Kuzuw.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/Kuzuw/scam">scam (as used in Bounce)</a></b><br><a href="https://github.com/Kuzuw">@Kuzuw</a><br><sub>SoundCloud account switcher<br>MIT</sub></td>
 <td align="center" valign="top" width="25%"><a href="https://github.com/google/fonts"><img src="https://github.com/google.png?size=120" width="60" height="60" alt=""></a><br><b><a href="https://github.com/google/fonts">Google Fonts</a></b><br><a href="https://github.com/google">@google</a><br><sub>45 typefaces<br>OFL-1.1</sub></td>
 </tr>
 </table>
 
-Also [LAME](https://lame.sourceforge.io) (LGPL, a separate program), [Instrument Sans](https://github.com/Instrument/instrument-sans) for the interface, and [Helium](https://github.com/imputnet/helium), which inspired the welcome screen. Notices: [THIRD-PARTY.md](THIRD-PARTY.md), full texts including 264 Rust crates: [LICENSES.txt](LICENSES.txt).
+Also [LAME](https://lame.sourceforge.io) (LGPL, a separate program), [Instrument Sans](https://github.com/Instrument/instrument-sans) for the interface. Helium also inspired our welcome screen. Notices: [THIRD-PARTY.md](THIRD-PARTY.md), full texts including 264 Rust crates: [LICENSES.txt](LICENSES.txt).
 
 ## License
 

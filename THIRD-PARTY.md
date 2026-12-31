@@ -29,6 +29,10 @@ Bounce is licensed under [GPL-3.0](LICENSE). The works below keep their own lice
 | [Symphonia](https://github.com/pdeljanov/Symphonia) | [@pdeljanov](https://github.com/pdeljanov) | Audio decoder | MPL-2.0 |
 | [notify](https://github.com/notify-rs/notify) | [@notify-rs](https://github.com/notify-rs) | Folder watching | CC0-1.0 |
 | [Serde](https://github.com/serde-rs/serde) | [@serde-rs](https://github.com/serde-rs) | Serialization | MIT / Apache-2.0 |
+| [Helium](https://github.com/imputnet/helium) | [@imputnet](https://github.com/imputnet) | Base of our own engine (in the works) | GPL-3.0 |
+| [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium) | [@ungoogled-software](https://github.com/ungoogled-software) | Chromium without Google (in the works) | BSD-3-Clause |
+| [Zen](https://github.com/zen-browser/desktop) | [@zen-browser](https://github.com/zen-browser) | Base of the Firefox edition (in the works) | MPL-2.0 |
+| [Firefox](https://github.com/mozilla-firefox/firefox) | [@mozilla-firefox](https://github.com/mozilla-firefox) | The Gecko engine (in the works) | MPL-2.0 |
 | [Signalform](https://github.com/Kuzuw/signalform) | [@Kuzuw](https://github.com/Kuzuw) | Visualizer | MIT |
 | [scam (as used in Bounce)](https://github.com/Kuzuw/scam) | [@Kuzuw](https://github.com/Kuzuw) | SoundCloud account switcher | MIT |
 | [Google Fonts](https://github.com/google/fonts) | [@google](https://github.com/google) | 45 typefaces | OFL-1.1 |
