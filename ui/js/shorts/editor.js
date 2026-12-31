@@ -1,4 +1,5 @@
 /** Tek videonun editörü: solda görüntü, sağda yazı, altta zaman çizelgesi. */
+import { tx } from '../words.js';
 import { attempt, el, icon, iconButton, time, toast } from '../dom.js';
 import { isFull, modeSwitch } from '../mode.js';
 import { openTap } from '../tap.js';
@@ -14,7 +15,7 @@ const STILL = { x: 0, y: 0, zoom: 1, turn: 0, split: 0, slide: 0, flash: 0 };
 const MOST_UNDO = 120;
 /** Uygulamaların videonun üstüne koyduğu düğme ve yazıların yaklaşık yeri; 1080 x 1920 üzerinden. */
 const APPS = {
-  yok: ['Yok'],
+  yok: [tx('Yok')],
   tiktok: ['TikTok', { top: 160, right: 150, bottom: 400, buttons: 5, from: 880 }],
   reels: ['Instagram', { top: 210, right: 140, bottom: 390, buttons: 5, from: 1010 }],
   shorts: ['YouTube', { top: 170, right: 160, bottom: 330, buttons: 5, from: 930 }],
@@ -25,7 +26,7 @@ const open = { video: 'goruntu', text: 'soz', app: 'yok', focus: false };
 
 /** Videonun havasını veren, kesimlerden bağımsız ayarlar. */
 const STYLE = ['caption', 'look', 'framing', 'edit', 'back', 'zoom', 'tune', 'fx', 'font', 'color', 'caps', 'reveal', 'size', 'height', 'side', 'hook', 'layout', 'card', 'count', 'progress', 'wave'];
-const KEYS = [['Boşluk', 'Çal, durdur'], ['S', 'İmlecin olduğu yerden kes'], ['T', 'Sözleri boşlukla oturt'], ['Delete', 'Seçili kesimi ya da kelimeyi sil'], ['Sol, sağ ok', 'Bir kare geri, ileri'], ['Shift + ok', 'Bir saniye geri, ileri'], ['Ctrl + Z, Ctrl + Y', 'Geri al, yinele'], ['Ctrl + D', 'Videoyu çoğalt'], ['Ctrl + tekerlek', 'Zaman çizelgesine yakınlaş'], ['Alt basılı sürükle', 'Vuruşa yapışmadan taşı'], ['Çift tık', 'Kelimeyi yaz; kesim noktasını sil; sürgüyü sıfırla']];
+const KEYS = [[tx('Boşluk'), tx('Çal, durdur')], ['S', tx('İmlecin olduğu yerden kes')], ['T', tx('Sözleri boşlukla oturt')], ['Delete', tx('Seçili kesimi ya da kelimeyi sil')], [tx('Sol, sağ ok'), tx('Bir kare geri, ileri')], [tx('Shift + ok'), tx('Bir saniye geri, ileri')], ['Ctrl + Z, Ctrl + Y', tx('Geri al, yinele')], ['Ctrl + D', tx('Videoyu çoğalt')], ['Ctrl + tekerlek', tx('Zaman çizelgesine yakınlaş')], [tx('Alt basılı sürükle'), tx('Vuruşa yapışmadan taşı')], [tx('Çift tık'), tx('Kelimeyi yaz; kesim noktasını sil; sürgüyü sıfırla')]];
 
 /**
  * host: { stage, get(), update(version), lines(), setLines(lines), scene(), analysis, part, pools(), poolOf(version), clips(),
@@ -119,9 +120,9 @@ export function openEditor(host) {
   const percent = (value) => Math.round(value * 100);
   const section = (name, ...children) => [el('h2', {}, name), ...children];
   const swatches = (value, list, onpick) => el('div.row.wrap.swatches', {},
-    list.map(([id, name]) => { const button = el(`button.swatch${id === 'ters' ? '.inverse' : ''}`, { title: name, ariaLabel: name, ariaPressed: value === id, onclick: () => onpick(id) }, id ? '' : 'Oto'); if (/^#/.test(id)) button.style.background = id; return button; }),
-    el('input', { type: 'color', title: 'Kendi rengin', ariaLabel: 'Kendi rengin', value: /^#/.test(value) ? value : '#ffffff', oninput() { onpick(this.value, 'renk'); } }));
-  const NAMES = ['Beyaz', 'Siyah', 'Sarı', 'Turuncu', 'Kırmızı', 'Pembe', 'Yeşil', 'Mavi', 'Mor'];
+    list.map(([id, name]) => { const button = el(`button.swatch${id === 'ters' ? '.inverse' : ''}`, { title: name, ariaLabel: name, ariaPressed: value === id, onclick: () => onpick(id) }, id ? '' : tx('Oto')); if (/^#/.test(id)) button.style.background = id; return button; }),
+    el('input', { type: 'color', title: tx('Kendi rengin'), ariaLabel: tx('Kendi rengin'), value: /^#/.test(value) ? value : '#ffffff', oninput() { onpick(this.value, 'renk'); } }));
+  const NAMES = [tx('Beyaz'), tx('Siyah'), tx('Sarı'), tx('Turuncu'), tx('Kırmızı'), tx('Pembe'), tx('Yeşil'), tx('Mavi'), tx('Mor')];
   const colors = INKS.map((color, i) => [color, NAMES[i]]);
   const tabbed = (key, tabs) => el('div.row.panel-tabs', { role: 'tablist' }, Object.entries(tabs).map(([id, [name]]) => el('button.quiet', { role: 'tab', ariaSelected: open[key] === id, ariaPressed: open[key] === id, onclick: () => { open[key] = id; key === 'video' ? drawVideo() : drawText(); } }, name)));
 
@@ -129,7 +130,7 @@ export function openEditor(host) {
   function replaceCut(index, shot) {
     const { cuts } = version();
     const clip = clipOf(shot.clip);
-    if (clip && !covers(clip, cuts[index].at, cuts[index + 1]?.at ?? length)) return toast('Bu çekim şarkının o anını kapsamıyor');
+    if (clip && !covers(clip, cuts[index].at, cuts[index + 1]?.at ?? length)) return toast(tx('Bu çekim şarkının o anını kapsamıyor'));
     change({ cuts: cuts.map((cut, i) => (i === index ? { ...cut, ...shot, shift: 0, flip: cut.flip && !clip?.span } : cut)) });
     lanes.refresh();
     if (isFull() && open.video === 'goruntu') drawVideo();
@@ -141,7 +142,7 @@ export function openEditor(host) {
     paint(0);
     let timer;
     const clip = clipOf(shot.clip);
-    const button = el('button', { title: `${clip?.name ?? ''}. Tıkla: seçili kesime koy. Sürükle: istediğin kesime.`, ariaLabel: clip?.name ?? 'Görüntü' }, canvas, clip?.span && el('span.tag', {}, 'şarkıyla'));
+    const button = el('button', { title: tx`${clip?.name ?? ''}. Tıkla: seçili kesime koy. Sürükle: istediğin kesime.`, ariaLabel: clip?.name ?? tx('Görüntü') }, canvas, clip?.span && el('span.tag', {}, tx('şarkıyla')));
     button.onpointerenter = () => { const began = performance.now(); clearInterval(timer); timer = setInterval(() => (button.isConnected ? paint((performance.now() - began) / 1000) : clearInterval(timer)), 90); };
     button.onpointerleave = () => { clearInterval(timer); paint(0); };
     button.onpointerdown = (event) => {
@@ -193,65 +194,65 @@ export function openEditor(host) {
       return el('button', { ariaPressed: version().look === id, title: hint, onclick: () => set('look')(id) }, canvas, el('span', {}, name));
     }));
   };
-  const reset = (key) => el('button', { onclick: () => { change({ [key]: {} }); drawVideo(); } }, 'Sıfırla');
+  const reset = (key) => el('button', { onclick: () => { change({ [key]: {} }); drawVideo(); } }, tx('Sıfırla'));
 
   const VIDEO = {
-    goruntu: ['Görüntü', () => {
+    goruntu: [tx('Görüntü'), () => {
       const { cuts } = version();
       const index = lanes.picked?.kind === 'cut' ? lanes.picked.index : -1;
       const cut = cuts[index];
       const clip = cut && clipOf(cut.clip);
       return [
         cut && el('div.card', {},
-          el('div.row', {}, el('h2.grow', {}, `${index + 1}. kesim`), el('span.dim', {}, `${((cuts[index + 1]?.at ?? length) - cut.at).toFixed(2)} sn`)),
+          el('div.row', {}, el('h2.grow', {}, tx`${index + 1}. kesim`), el('span.dim', {}, tx`${((cuts[index + 1]?.at ?? length) - cut.at).toFixed(2)} sn`)),
           el('div.row.wrap', {},
-            el('button', { onclick: () => replaceCut(index, another(cut)), disabled: own().length < 2 }, 'Başka görüntü'),
-            el('button', { ariaPressed: Boolean(cut.flip), onclick: () => { change({ cuts: cuts.map((one, i) => (i === index ? { ...one, flip: !one.flip } : one)) }); drawVideo(); } }, 'Aynala')),
+            el('button', { onclick: () => replaceCut(index, another(cut)), disabled: own().length < 2 }, tx('Başka görüntü')),
+            el('button', { ariaPressed: Boolean(cut.flip), onclick: () => { change({ cuts: cuts.map((one, i) => (i === index ? { ...one, flip: !one.flip } : one)) }); drawVideo(); } }, tx('Aynala'))),
           clip && !clip.still && !clip.span && slideShot(index, clip.scene ? 20 : 3),
           clip?.span && lipShift(clip)),
-        ...section('Klipler', el('p.dim.small', {}, cut ? 'Tıkladığın görüntü seçili kesime girer.' : 'Tıkla: imlecin olduğu kesime girer. Şeride de sürükleyebilirsin.'),
+        ...section('Klipler', el('p.dim.small', {}, cut ? tx('Tıkladığın görüntü seçili kesime girer.') : tx('Tıkla: imlecin olduğu kesime girer. Şeride de sürükleyebilirsin.')),
           el('div.shots', {}, shots().map(shotButton))),
-        ...section('Paket', packs()),
-        ...section('Kesim hızı', pace()),
+        ...section(tx('Paket'), packs()),
+        ...section(tx('Kesim hızı'), pace()),
       ];
     }],
-    kadraj: ['Kadraj', () => [
-      ...section('Oran', framings()),
-      ...section('Ekranı böl', pressed(LAYOUTS, version().layout ?? '', set('layout'))),
-      ...section('Boş kalan yer', pressed(BACKS, version().back ?? 'siyah', set('back'))),
-      ...section('Yakınlık', slider('Boy', ['zoom'], 0.5, 2.5, 0.05, { base: 1, show: percent })),
+    kadraj: [tx('Kadraj'), () => [
+      ...section(tx('Oran'), framings()),
+      ...section(tx('Ekranı böl'), pressed(LAYOUTS, version().layout ?? '', set('layout'))),
+      ...section(tx('Boş kalan yer'), pressed(BACKS, version().back ?? 'siyah', set('back'))),
+      ...section(tx('Yakınlık'), slider(tx('Boy'), ['zoom'], 0.5, 2.5, 0.05, { base: 1, show: percent })),
     ]],
-    renk: ['Renk', () => [
-      ...section('Hazır görünüm', looks()),
-      ...section('Kendi ayarın', slider('Işık', ['tune', 'exposure'], -100, 100, 1), slider('Kontrast', ['tune', 'contrast'], -100, 100, 1), slider('Doygunluk', ['tune', 'saturation'], -100, 100, 1), slider('Sıcaklık', ['tune', 'warmth'], -100, 100, 1), slider('Renk tonu', ['tune', 'hue'], -100, 100, 1), reset('tune')),
+    renk: [tx('Renk'), () => [
+      ...section(tx('Hazır görünüm'), looks()),
+      ...section(tx('Kendi ayarın'), slider(tx('Işık'), ['tune', 'exposure'], -100, 100, 1), slider(tx('Kontrast'), ['tune', 'contrast'], -100, 100, 1), slider(tx('Doygunluk'), ['tune', 'saturation'], -100, 100, 1), slider(tx('Sıcaklık'), ['tune', 'warmth'], -100, 100, 1), slider(tx('Renk tonu'), ['tune', 'hue'], -100, 100, 1), reset('tune')),
     ]],
-    efekt: ['Efekt', () => [
-      ...section('Kurgu tarzı', pressed(EDITS, version().edit, set('edit'))),
-      ...section('Doku', slider('Gren', ['tune', 'grain'], 0, 100, 1), slider('Işık taşması', ['tune', 'glow'], 0, 100, 1), slider('Yumuşatma', ['tune', 'soften'], 0, 100, 1), slider('Kenar karartma', ['tune', 'vignette'], 0, 100, 1), slider('Ekran çizgisi', ['tune', 'lines'], 0, 100, 1), reset('tune')),
-      ...section('Vuruşla hareket', slider('Yaklaşma', ['fx', 'pulse'], 0, 100, 1), slider('Titreme', ['fx', 'shake'], 0, 100, 1), slider('Renk ayrılması', ['fx', 'split'], 0, 100, 1), slider('Kesmede flaş', ['fx', 'flash'], 0, 100, 1), reset('fx')),
+    efekt: [tx('Efekt'), () => [
+      ...section(tx('Kurgu tarzı'), pressed(EDITS, version().edit, set('edit'))),
+      ...section(tx('Doku'), slider(tx('Gren'), ['tune', 'grain'], 0, 100, 1), slider(tx('Işık taşması'), ['tune', 'glow'], 0, 100, 1), slider(tx('Yumuşatma'), ['tune', 'soften'], 0, 100, 1), slider(tx('Kenar karartma'), ['tune', 'vignette'], 0, 100, 1), slider(tx('Ekran çizgisi'), ['tune', 'lines'], 0, 100, 1), reset('tune')),
+      ...section(tx('Vuruşla hareket'), slider(tx('Yaklaşma'), ['fx', 'pulse'], 0, 100, 1), slider(tx('Titreme'), ['fx', 'shake'], 0, 100, 1), slider(tx('Renk ayrılması'), ['fx', 'split'], 0, 100, 1), slider(tx('Kesmede flaş'), ['fx', 'flash'], 0, 100, 1), reset('fx')),
     ]],
   };
-  VIDEO.ekler = ['Ekler', () => {
+  VIDEO.ekler = [tx('Ekler'), () => {
     const card = version().card ?? {}, wave = { ...WAVE, ...version().wave };
     const tick = (on, name, onchange, title = '') => el('label.row', { title }, el('input', { type: 'checkbox', checked: on, onchange() { onchange(this.checked); } }), name);
     const put = (values, tag) => { change({ card: { ...version().card, ...values } }, tag); if (tag === undefined) drawVideo(); };
     return [
-      ...section('Müzik kartı', tick(Boolean(card.on), 'Kapak, ad ve ilerleme çizgisi göster', (on) => put({ on })),
-        card.on && el('input', { value: card.title ?? '', placeholder: host.scene().song?.title ?? 'Şarkının adı', ariaLabel: 'Karttaki şarkı adı', maxLength: 60, oninput() { put({ title: this.value }, 'kart adı'); } }),
-        card.on && el('input', { value: card.artist ?? '', placeholder: host.scene().song?.artist || 'Sanatçı', ariaLabel: 'Karttaki sanatçı', maxLength: 60, oninput() { put({ artist: this.value }, 'kart sanatçı'); } }),
-        card.on && slider('Boy', ['card', 'size'], 0.6, 1.2, 0.02, { base: 1, show: percent }), card.on && slider('Yukarı aşağı', ['card', 'y'], 0.08, 0.92, 0.01, { base: 0.76, show: percent }),
+      ...section(tx('Müzik kartı'), tick(Boolean(card.on), tx('Kapak, ad ve ilerleme çizgisi göster'), (on) => put({ on })),
+        card.on && el('input', { value: card.title ?? '', placeholder: host.scene().song?.title ?? tx('Şarkının adı'), ariaLabel: tx('Karttaki şarkı adı'), maxLength: 60, oninput() { put({ title: this.value }, tx('kart adı')); } }),
+        card.on && el('input', { value: card.artist ?? '', placeholder: host.scene().song?.artist || tx('Sanatçı'), ariaLabel: tx('Karttaki sanatçı'), maxLength: 60, oninput() { put({ artist: this.value }, tx('kart sanatçı')); } }),
+        card.on && slider(tx('Boy'), ['card', 'size'], 0.6, 1.2, 0.02, { base: 1, show: percent }), card.on && slider(tx('Yukarı aşağı'), ['card', 'y'], 0.08, 0.92, 0.01, { base: 0.76, show: percent }),
         card.on && swatches(card.color ?? '#ffffff', colors, (color, tag) => put({ color }, tag))),
-      ...section('Drop’a geri sayım', tick(Boolean(version().count), host.scene().drop ? `${host.scene().drop.toFixed(1)}. saniyeye kadar say, sonra patlat` : 'Bu bölümde belirgin bir drop bulamadım', (on) => { change({ count: on }); drawVideo(); }),
-        version().count && el('input', { value: version().countText ?? '', placeholder: 'drop’a', ariaLabel: 'Sayacın üstündeki yazı', maxLength: 24, oninput() { change({ countText: this.value || undefined }, 'sayaç'); } })),
-      ...section('İlerleme çizgisi', pressed([['', 'Yok'], ['ust', 'Üstte'], ['alt', 'Altta']], version().progress ?? '', set('progress'))),
-      ...section('Ses dalgası', pressed(WAVES, wave.kind, (kind) => { change({ wave: { ...wave, kind } }); drawVideo(); }),
-        wave.kind && slider('Boy', ['wave', 'size'], 0.3, 2.5, 0.05, { base: 1, show: percent }), wave.kind && slider('Yukarı aşağı', ['wave', 'y'], 0.05, 0.98, 0.01, { base: 0.82, show: percent }),
+      ...section(tx('Drop’a geri sayım'), tick(Boolean(version().count), host.scene().drop ? tx`${host.scene().drop.toFixed(1)}. saniyeye kadar say, sonra patlat` : tx('Bu bölümde belirgin bir drop bulamadım'), (on) => { change({ count: on }); drawVideo(); }),
+        version().count && el('input', { value: version().countText ?? '', placeholder: 'drop’a', ariaLabel: tx('Sayacın üstündeki yazı'), maxLength: 24, oninput() { change({ countText: this.value || undefined }, tx('sayaç')); } })),
+      ...section(tx('İlerleme çizgisi'), pressed([['', tx('Yok')], ['ust', tx('Üstte')], ['alt', tx('Altta')]], version().progress ?? '', set('progress'))),
+      ...section(tx('Ses dalgası'), pressed(WAVES, wave.kind, (kind) => { change({ wave: { ...wave, kind } }); drawVideo(); }),
+        wave.kind && slider(tx('Boy'), ['wave', 'size'], 0.3, 2.5, 0.05, { base: 1, show: percent }), wave.kind && slider(tx('Yukarı aşağı'), ['wave', 'y'], 0.05, 0.98, 0.01, { base: 0.82, show: percent }),
         wave.kind && swatches(wave.color, colors, (color, tag) => { change({ wave: { ...wave, color } }, tag); if (tag === undefined) drawVideo(); })),
     ];
   }];
   function slideShot(index, most) {
     const out = el('output', {}, (version().cuts[index].shift ?? 0).toFixed(1));
-    return el('label.slider', {}, 'Klibin neresi', el('input', { type: 'range', min: 0, max: most, step: 0.1, value: version().cuts[index].shift ?? 0, oninput() {
+    return el('label.slider', {}, tx('Klibin neresi'), el('input', { type: 'range', min: 0, max: most, step: 0.1, value: version().cuts[index].shift ?? 0, oninput() {
       out.textContent = Number(this.value).toFixed(1);
       change({ cuts: version().cuts.map((cut, i) => (i === index ? { ...cut, shift: Number(this.value) } : cut)) }, `shift${index}`);
     } }), out);
@@ -261,7 +262,7 @@ export function openEditor(host) {
   function lipShift(clip) {
     const show = (value) => `${value > 0 ? '+' : ''}${Math.round(value * 1000)} ms`;
     const out = el('output', {}, show(host.nudge(clip)));
-    return el('label.slider', { title: 'Dudaklar geç kalıyorsa sola, erken geliyorsa sağa' }, 'Dudak kayması', el('input', { type: 'range', min: -0.4, max: 0.4, step: 0.01, value: host.nudge(clip), oninput() { out.textContent = show(Number(this.value)); host.nudge(clip, Number(this.value)); } }), out);
+    return el('label.slider', { title: tx('Dudaklar geç kalıyorsa sola, erken geliyorsa sağa') }, tx('Dudak kayması'), el('input', { type: 'range', min: -0.4, max: 0.4, step: 0.01, value: host.nudge(clip), oninput() { out.textContent = show(Number(this.value)); host.nudge(clip, Number(this.value)); } }), out);
   }
 
   // --- Yazı tarafı ---
@@ -270,14 +271,14 @@ export function openEditor(host) {
     if (styleFont(id)) button.style.fontFamily = `"${styleFont(id)}"`;
     return button;
   }));
-  const fontField = (value, onpick) => fontSelect(value ?? '', onpick, { none: 'Stilin kendi yazısı' });
+  const fontField = (value, onpick) => fontSelect(value ?? '', onpick, { none: tx('Stilin kendi yazısı') });
   const caps = (value, onpick) => pressed(CASES, value ?? '', (id) => onpick(value === id ? '' : id));
   const fonts = () => [
     fontField(version().font, set('font', drawText)),
     el('div.row.wrap', {},
       fontAdd(set('font', drawText)),
-      el('button', { onclick: () => host.drawFont(version().font) }, 'Kendin çiz'),
-      myFonts().includes(version().font) && el('button', { onclick: () => attempt(async () => { await removeFont(version().font); set('font', drawText)(''); }) }, 'Bu yazıyı kaldır')),
+      el('button', { onclick: () => host.drawFont(version().font) }, tx('Kendin çiz')),
+      myFonts().includes(version().font) && el('button', { onclick: () => attempt(async () => { await removeFont(version().font); set('font', drawText)(''); }) }, tx('Bu yazıyı kaldır'))),
   ];
   function wordCard() {
     if (lanes.picked?.kind !== 'word') return null;
@@ -287,22 +288,22 @@ export function openEditor(host) {
     if (!word) return null;
     const put = (next, tag) => { note(tag); host.setLines(next); lanes.refresh(); drawTools(); };
     return el('div.card', {},
-      el('div.row', {}, el('h2.grow', {}, 'Seçili kelime'), el('span.dim', {}, `${time(word.start, 2)}`)),
-      el('input', { value: word.text, ariaLabel: 'Kelime', oninput() { if (this.value.trim()) put(lines.map((line, i) => (i === l ? line.map((one, k) => (k === w ? { ...one, text: this.value.trim() } : one)) : line)), `yazı${l}.${w}`); } }),
+      el('div.row', {}, el('h2.grow', {}, tx('Seçili kelime')), el('span.dim', {}, `${time(word.start, 2)}`)),
+      el('input', { value: word.text, ariaLabel: tx('Kelime'), oninput() { if (this.value.trim()) put(lines.map((line, i) => (i === l ? line.map((one, k) => (k === w ? { ...one, text: this.value.trim() } : one)) : line)), tx`yazı${l}.${w}`); } }),
       el('div.row.wrap', {},
-        w > 0 ? el('button', { onclick: () => { put(lines.flatMap((line, i) => (i === l ? [line.slice(0, w), line.slice(w)] : [line]))); lanes.unpick(); drawText(); } }, 'Satırı buradan böl')
-          : l > 0 && el('button', { onclick: () => { put([...lines.slice(0, l - 1), [...lines[l - 1], ...lines[l]], ...lines.slice(l + 1)]); lanes.unpick(); drawText(); } }, 'Önceki satıra ekle'),
-        el('button', { onclick: lanes.removePicked }, 'Sil')));
+        w > 0 ? el('button', { onclick: () => { put(lines.flatMap((line, i) => (i === l ? [line.slice(0, w), line.slice(w)] : [line]))); lanes.unpick(); drawText(); } }, tx('Satırı buradan böl'))
+          : l > 0 && el('button', { onclick: () => { put([...lines.slice(0, l - 1), [...lines[l - 1], ...lines[l]], ...lines.slice(l + 1)]); lanes.unpick(); drawText(); } }, tx('Önceki satıra ekle')),
+        el('button', { onclick: lanes.removePicked }, tx('Sil'))));
   }
   const words = () => el('div.row.wrap', {},
-    el('button', { onclick: () => { if (!lanes.addWord('kelime')) return toast('Burada yer yok, imleci boş bir yere getir'); const { l, w } = lanes.picked; lanes.rewrite(l, w); } }, 'Kelime ekle'),
-    el('button', { onclick: host.lyrics }, host.scene().sung ? 'Bütün sözler' : 'Sözleri şarkıdan çıkar'));
+    el('button', { onclick: () => { if (!lanes.addWord('kelime')) return toast(tx('Burada yer yok, imleci boş bir yere getir')); const { l, w } = lanes.picked; lanes.rewrite(l, w); } }, tx('Kelime ekle')),
+    el('button', { onclick: host.lyrics }, host.scene().sung ? tx('Bütün sözler') : tx('Sözleri şarkıdan çıkar')));
 
   // --- Boşlukla oturtma: video yavaş akar, her sözde boşluğa basılır ---
   let tap = null;
   function openTapping() {
     if (tap) return;
-    if (!host.scene().buffer) return toast('Şarkı daha açılmadı, birazdan dene');
+    if (!host.scene().buffer) return toast(tx('Şarkı daha açılmadı, birazdan dene'));
     lanes.unpick();
     const { sung } = host.scene();
     // Vuruşlara dağıtılmış deneme yazısının zamanları söz sayılmaz.
@@ -312,45 +313,45 @@ export function openEditor(host) {
     tap = openTap({
       player: host.slow, before, text, live: host.live, snap: host.snap, close: leave,
       done(lines) {
-        if (!sung) { tap.close(); tap = null; host.adopt(lines); return toast('Sözler oturdu, bu şarkının bütün videolarında geçerli'); }
+        if (!sung) { tap.close(); tap = null; host.adopt(lines); return toast(tx('Sözler oturdu, bu şarkının bütün videolarında geçerli')); }
         note();
         host.setLines(lines);
         leave();
-        toast('Sözler oturdu, bu şarkının bütün videolarında geçerli', { action: 'Geri al', run: () => step(past, future) });
+        toast(tx('Sözler oturdu, bu şarkının bütün videolarında geçerli'), { action: tx('Geri al'), run: () => step(past, future) });
       },
     });
     studio.classList.add('tapping');
     lower.replaceChildren(tap.element);
   }
   const TEXT = {
-    soz: ['Söz', () => [
+    soz: [tx('Söz'), () => [
       wordCard(),
-      ...section('Nasıl çıksın', el('div.chips', {}, REVEALS.map(([id, name, hint]) => el('button', { title: hint, ariaPressed: revealOf(version()) === id, disabled: onlySingle(version().caption) && id !== 'tek', onclick: () => set('reveal', drawText)(id) }, name)))),
-      ...section('Stil', captions()),
-      ...section('Renk', swatches(version().color, [['', 'Stilin rengi'], ['ters', 'Görüntüyü ters çevirir'], ...colors], set('color', drawText))),
-      ...section('Harfler', caps(version().caps, set('caps', drawText)), ...fonts()),
-      ...section('Yer ve boy', slider('Boy', ['size'], 0.4, 2, 0.05, { base: 1, show: percent }), slider('Yukarı aşağı', ['height'], 0.05, 0.95, 0.01, { base: 0.5, show: percent }), slider('Sağa sola', ['side'], -0.4, 0.4, 0.01, { show: percent })),
-      ...section('Kelimeler', el('p.dim.small', {}, 'Aşağıdaki şeritte kelimeyi sürükle, kenarından uzat, çift tıklayıp yaz.'), words()),
+      ...section(tx('Nasıl çıksın'), el('div.chips', {}, REVEALS.map(([id, name, hint]) => el('button', { title: hint, ariaPressed: revealOf(version()) === id, disabled: onlySingle(version().caption) && id !== 'tek', onclick: () => set('reveal', drawText)(id) }, name)))),
+      ...section(tx('Stil'), captions()),
+      ...section(tx('Renk'), swatches(version().color, [['', tx('Stilin rengi')], ['ters', tx('Görüntüyü ters çevirir')], ...colors], set('color', drawText))),
+      ...section(tx('Harfler'), caps(version().caps, set('caps', drawText)), ...fonts()),
+      ...section(tx('Yer ve boy'), slider(tx('Boy'), ['size'], 0.4, 2, 0.05, { base: 1, show: percent }), slider(tx('Yukarı aşağı'), ['height'], 0.05, 0.95, 0.01, { base: 0.5, show: percent }), slider(tx('Sağa sola'), ['side'], -0.4, 0.4, 0.01, { show: percent })),
+      ...section(tx('Kelimeler'), el('p.dim.small', {}, tx('Aşağıdaki şeritte kelimeyi sürükle, kenarından uzat, çift tıklayıp yaz.')), words()),
     ]],
-    ust: ['Üst yazı', () => {
+    ust: [tx('Üst yazı'), () => {
       const hook = version().hook ?? {};
       const put = (values, tag) => { change({ hook: { ...version().hook, ...values } }, tag); if (tag === undefined) drawText(); };
       return [
-        el('p.dim.small', {}, 'Video boyunca duran cümle. İnsanı ilk saniyede durduran şey çoğu zaman budur.'),
-        el('textarea', { rows: 3, value: hook.text ?? host.scene().label ?? '', placeholder: 'mesela: şarkıyı duyan ilk 100 kişidensin', ariaLabel: 'Üst yazı', oninput() { put({ text: this.value }, 'üst yazı'); } }),
-        el('button', { onclick: () => put({ text: hookText(Math.random, host.scene().song?.title) }) }, 'Bana bir cümle bul'),
-        ...section('Renk', swatches(hook.color ?? '#ffffff', colors, (color, tag) => put({ color }, tag))),
-        ...section('Harfler', caps(hook.caps, (id) => put({ caps: id })), fontField(hook.font, (font) => put({ font }))),
-        ...section('Yer ve boy', slider('Boy', ['hook', 'size'], 0.5, 2.5, 0.05, { base: 1, show: percent }), slider('Yukarı aşağı', ['hook', 'y'], 0.05, 0.95, 0.01, { base: 0.2, show: percent }),
-          el('button', { onclick: () => { const { y, ...rest } = version().hook ?? {}; change({ hook: rest }); drawText(); } }, 'Yerini Bounce seçsin')),
+        el('p.dim.small', {}, tx('Video boyunca duran cümle. İnsanı ilk saniyede durduran şey çoğu zaman budur.')),
+        el('textarea', { rows: 3, value: hook.text ?? host.scene().label ?? '', placeholder: tx('mesela: şarkıyı duyan ilk 100 kişidensin'), ariaLabel: tx('Üst yazı'), oninput() { put({ text: this.value }, tx('üst yazı')); } }),
+        el('button', { onclick: () => put({ text: hookText(Math.random, host.scene().song?.title) }) }, tx('Bana bir cümle bul')),
+        ...section(tx('Renk'), swatches(hook.color ?? '#ffffff', colors, (color, tag) => put({ color }, tag))),
+        ...section(tx('Harfler'), caps(hook.caps, (id) => put({ caps: id })), fontField(hook.font, (font) => put({ font }))),
+        ...section(tx('Yer ve boy'), slider(tx('Boy'), ['hook', 'size'], 0.5, 2.5, 0.05, { base: 1, show: percent }), slider(tx('Yukarı aşağı'), ['hook', 'y'], 0.05, 0.95, 0.01, { base: 0.2, show: percent }),
+          el('button', { onclick: () => { const { y, ...rest } = version().hook ?? {}; change({ hook: rest }); drawText(); } }, tx('Yerini Bounce seçsin'))),
       ];
     }],
   };
   /** Basit kip: yalnızca videonun havasını değiştiren seçimler. */
   const SIMPLE = {
-    video: () => [...section('Görünüm', looks()), ...section('Kadraj', framings()), ...section('Ekranı böl', pressed(LAYOUTS, version().layout ?? '', set('layout'))), ...section('Kurgu tarzı', pressed(EDITS, version().edit, set('edit'))), ...section('Görüntüler', packs()), ...section('Kesim hızı', pace())],
-    text: () => [wordCard(), ...section('Söz stili', captions()), ...section('Renk', swatches(version().color, [['', 'Stilin rengi'], ['ters', 'Görüntüyü ters çevirir'], ...colors], set('color', drawText))),
-      ...section('Üst yazı', el('textarea', { rows: 2, value: version().hook?.text ?? host.scene().label ?? '', ariaLabel: 'Üst yazı', oninput() { change({ hook: { ...version().hook, text: this.value } }, 'üst yazı'); } })), ...section('Kelimeler', words())],
+    video: () => [...section(tx('Görünüm'), looks()), ...section(tx('Kadraj'), framings()), ...section(tx('Ekranı böl'), pressed(LAYOUTS, version().layout ?? '', set('layout'))), ...section(tx('Kurgu tarzı'), pressed(EDITS, version().edit, set('edit'))), ...section(tx('Görüntüler'), packs()), ...section(tx('Kesim hızı'), pace())],
+    text: () => [wordCard(), ...section(tx('Söz stili'), captions()), ...section(tx('Renk'), swatches(version().color, [['', tx('Stilin rengi')], ['ters', tx('Görüntüyü ters çevirir')], ...colors], set('color', drawText))),
+      ...section(tx('Üst yazı'), el('textarea', { rows: 2, value: version().hook?.text ?? host.scene().label ?? '', ariaLabel: tx('Üst yazı'), oninput() { change({ hook: { ...version().hook, text: this.value } }, tx('üst yazı')); } })), ...section(tx('Kelimeler'), words())],
   };
 
   const left = el('div.studio-panel'), right = el('div.studio-panel');
@@ -384,22 +385,22 @@ export function openEditor(host) {
     put(40, 2020 - shape.bottom, 640, 28);
     put(40, 2070 - shape.bottom, 520, 28);
   }
-  const title = el('input.title', { value: version().name ?? '', placeholder: 'Videonun adı', ariaLabel: 'Videonun adı', maxLength: 80, oninput() { change({ name: this.value }, 'ad'); } });
+  const title = el('input.title', { value: version().name ?? '', placeholder: tx('Videonun adı'), ariaLabel: tx('Videonun adı'), maxLength: 80, oninput() { change({ name: this.value }, 'ad'); } });
   const undo = iconButton('undo', 'Geri al (Ctrl+Z)', () => step(past, future)), redo = iconButton('redo', 'Yinele (Ctrl+Y)', () => step(future, past));
-  const trash = iconButton('trash', 'Seçileni sil (Delete)', () => lanes.removePicked());
+  const trash = iconButton('trash', tx('Seçileni sil (Delete)'), () => lanes.removePicked());
   const clock = el('span.clock');
-  const zoom = el('input', { type: 'range', min: 0, max: 3, step: 0.1, value: 0, ariaLabel: 'Zaman çizelgesi yakınlığı', oninput() { lanes.setZoom(2 ** Number(this.value)); } });
+  const zoom = el('input', { type: 'range', min: 0, max: 3, step: 0.1, value: 0, ariaLabel: tx('Zaman çizelgesi yakınlığı'), oninput() { lanes.setZoom(2 ** Number(this.value)); } });
   function drawTools() {
     undo.disabled = !past.length;
     redo.disabled = !future.length;
     trash.disabled = !(lanes.picked?.kind === 'word' || lanes.picked?.index > 0);
   }
   const mode = modeSwitch(host.reopen);
-  const apps = el('select', { ariaLabel: 'Uygulama görünümü', title: 'O uygulamanın düğmeleri videonun neresini kapatıyor? Kaydedilen dosyaya girmez.', onchange() { open.app = this.value; drawCover(); } }, Object.entries(APPS).map(([id, [name]]) => el('option', { value: id, selected: id === open.app }, id === 'yok' ? 'Uygulama görünümü yok' : `${name} üstünde`)));
+  const apps = el('select', { ariaLabel: tx('Uygulama görünümü'), title: tx('O uygulamanın düğmeleri videonun neresini kapatıyor? Kaydedilen dosyaya girmez.'), onchange() { open.app = this.value; drawCover(); } }, Object.entries(APPS).map(([id, [name]]) => el('option', { value: id, selected: id === open.app }, id === 'yok' ? tx('Uygulama görünümü yok') : tx`${name} üstünde`)));
 
   function showHelp() {
     const box = el('dialog.pick', { onclose: () => box.remove(), onclick(event) { if (event.target === box) box.close(); } },
-      el('h2', {}, 'Kısayollar'), el('dl.pairs', {}, KEYS.flatMap(([key, what]) => [el('dt', {}, key), el('dd', {}, what)])), el('div.row', {}, el('span.grow'), el('button.main', { onclick: () => box.close() }, 'Tamam')));
+      el('h2', {}, tx('Kısayollar')), el('dl.pairs', {}, KEYS.flatMap(([key, what]) => [el('dt', {}, key), el('dd', {}, what)])), el('div.row', {}, el('span.grow'), el('button.main', { onclick: () => box.close() }, tx('Tamam'))));
     document.body.append(box);
     box.showModal();
   }
@@ -408,18 +409,18 @@ export function openEditor(host) {
     host.all(Object.fromEntries(STYLE.map((key) => [key, structuredClone(own[key])])));
   }
   const table = [
-    el('div.row', {}, host.playButton, clock, el('button', { onclick: openTapping, title: 'Sözler uymuyorsa: video ağır akarken her yeni sözde boşluğa bas (T)' }, 'Sözleri boşlukla oturt'), el('span.grow'), undo, redo, el('span.gap'),
-      iconButton('split', 'İmlecin olduğu yerden kes (S)', () => lanes.splitAt(host.now())), trash, iconButton('dice', 'Görüntüleri karıştır', () => reshuffle()),
-      isFull() && el('label.row', { title: 'Sürüklerken vuruşlara oturur; Alt basılıyken oturmaz' }, el('input', { type: 'checkbox', checked: true, onchange() { lanes.snap = this.checked; } }), 'Vuruşa yapış'), isFull() && zoom),
+    el('div.row', {}, host.playButton, clock, el('button', { onclick: openTapping, title: tx('Sözler uymuyorsa: video ağır akarken her yeni sözde boşluğa bas (T)') }, tx('Sözleri boşlukla oturt')), el('span.grow'), undo, redo, el('span.gap'),
+      iconButton('split', tx('İmlecin olduğu yerden kes (S)'), () => lanes.splitAt(host.now())), trash, iconButton('dice', tx('Görüntüleri karıştır'), () => reshuffle()),
+      isFull() && el('label.row', { title: tx('Sürüklerken vuruşlara oturur; Alt basılıyken oturmaz') }, el('input', { type: 'checkbox', checked: true, onchange() { lanes.snap = this.checked; } }), tx('Vuruşa yapış')), isFull() && zoom),
     lanes.element,
   ];
   const lower = el('div.studio-lanes', {}, table);
   const studio = el(`div.studio${open.focus ? '.focus' : ''}`, {},
-    el('div.row.studio-top', {}, el('button', { onclick: host.close }, 'Bütün videolar'), title, el('span.grow'),
-      iconButton('help', 'Kısayollar', showHelp), iconButton('panels', 'Panelleri gizle ya da göster', () => { open.focus = studio.classList.toggle('focus'); }), mode,
-      el('button', { onclick: shareStyle, title: 'Yazı, renk, kadraj ve efektler bütün videolara geçer; kesimler ve görüntüler aynı kalır' }, 'Görünümü hepsine ver'), el('button', { onclick: host.duplicate, title: 'Aynısından bir tane daha (Ctrl+D)' }, 'Çoğalt'), el('button', { onclick: host.montage, title: 'Kesimler, şarkı ve sözler ayrı ayrı montaj masasına dizilir' }, 'Montaja gönder'), el('button.main', { onclick: host.save }, 'Videoyu kaydet')),
+    el('div.row.studio-top', {}, el('button', { onclick: host.close }, tx('Bütün videolar')), title, el('span.grow'),
+      iconButton('help', tx('Kısayollar'), showHelp), iconButton('panels', tx('Panelleri gizle ya da göster'), () => { open.focus = studio.classList.toggle('focus'); }), mode,
+      el('button', { onclick: shareStyle, title: tx('Yazı, renk, kadraj ve efektler bütün videolara geçer; kesimler ve görüntüler aynı kalır') }, tx('Görünümü hepsine ver')), el('button', { onclick: host.duplicate, title: tx('Aynısından bir tane daha (Ctrl+D)') }, tx('Çoğalt')), el('button', { onclick: host.montage, title: tx('Kesimler, şarkı ve sözler ayrı ayrı montaj masasına dizilir') }, tx('Montaja gönder')), el('button.main', { onclick: host.save }, tx('Videoyu kaydet'))),
     left,
-    el('div.studio-middle', {}, phone, el('div.row', {}, apps, iconButton('full', 'Tam ekran', () => attempt(() => (document.fullscreenElement ? document.exitFullscreen() : phone.requestFullscreen()))))),
+    el('div.studio-middle', {}, phone, el('div.row', {}, apps, iconButton('full', tx('Tam ekran'), () => attempt(() => (document.fullscreenElement ? document.exitFullscreen() : phone.requestFullscreen()))))),
     right,
     lower);
   host.stage.replaceChildren(studio);

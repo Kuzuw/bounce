@@ -1,3 +1,4 @@
+import { tx } from './words.js';
 import { context, load, release, takeOver } from './audio.js';
 import { attempt, bpmName, drawOverview, el, icon, keyName, lufsName, time } from './dom.js';
 import * as player from './player.js';
@@ -74,9 +75,9 @@ export function show(view, tracks) {
     el('span.key', {}, i + 1),
     el('span', {}, el('span', {}, track.name), el('canvas')),
     el('span.dim.num.version-facts', {}, [`${bpmName(track.analysis?.tempo)} BPM`, keyName(track.analysis?.key), `${lufsName(track.analysis?.loudness)} LUFS`, time(track.analysis?.seconds)].map((one) => el('span', {}, one)))));
-  const button = el('button.play', { onclick: toggle, ariaLabel: 'Çal veya duraklat', disabled: true }, icon('play'));
+  const button = el('button.play', { onclick: toggle, ariaLabel: tx('Çal veya duraklat'), disabled: true }, icon('play'));
   const clock = el('span');
-  const slider = el('input.grow', { type: 'range', min: 0, max: length(), step: 0.01, value: 0, ariaLabel: 'Konum', oninput() {
+  const slider = el('input.grow', { type: 'range', min: 0, max: length(), step: 0.01, value: 0, ariaLabel: tx('Konum'), oninput() {
     const was = playing;
     if (was) pause();
     position = Number(slider.value);
@@ -91,10 +92,10 @@ export function show(view, tracks) {
   document.addEventListener('keydown', keys);
 
   view.replaceChildren(el('section.page', {},
-    el('div.head', {}, el('h1', {}, 'Karşılaştır'), el('span.dim', {}, `Çalarken 1-${tracks.length} tuşlarıyla geç`)),
+    el('div.head', {}, el('h1', {}, tx('Karşılaştır')), el('span.dim', {}, tx`Çalarken 1-${tracks.length} tuşlarıyla geç`)),
     el('div.row', {}, button, clock, slider),
     el('div.versions.scroll', {}, rows),
-    el('div.row', {}, el('label.row', {}, equal, 'Ses yüksekliğini eşitle'), el('label.row', {}, align, 'Baştaki boşlukları hizala'))));
+    el('div.row', {}, el('label.row', {}, equal, tx('Ses yüksekliğini eşitle')), el('label.row', {}, align, tx('Baştaki boşlukları hizala')))));
   const resize = new ResizeObserver(() => paint());
   resize.observe(view);
   attempt(async () => {

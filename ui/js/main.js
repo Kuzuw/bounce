@@ -1,3 +1,4 @@
+import { tx, lang } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen } from './backend.js';
 import * as diary from './diary.js';
@@ -28,15 +29,15 @@ const kept = {};
 
 /** Sayfalar ilk açıldıklarında yüklenir; Bounce açılırken yalnızca kütüphane okunur. */
 const PAGES = {
-  library: ['Kütüphane', () => library.show(view)],
-  ideas: ['Fikirler', async () => { const { ideas: wanted } = kept; delete kept.ideas; const ideas = await import('./ideas.js'); return () => ideas.show(view, navigate, wanted); }],
+  library: [tx('Kütüphane'), () => library.show(view)],
+  ideas: [tx('Fikirler'), async () => { const { ideas: wanted } = kept; delete kept.ideas; const ideas = await import('./ideas.js'); return () => ideas.show(view, navigate, wanted); }],
   shorts: ['Shorts', async () => { const shorts = await import('./shorts.js'); return () => shorts.show(view, kept.shorts, navigate); }],
   beat: ['Beat', async () => { const { beat: wanted } = kept; delete kept.beat; const beat = await import('./beat.js'); return () => beat.show(view, visit, wanted, navigate); }],
   visual: ['Visualizer', async () => { const visual = await import('./visual.js'); return () => visual.show(view, navigate); }],
-  cover: ['Kapak', async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked); }],
-  montage: ['Montaj', async () => { const montage = await import('./montage.js'); return () => montage.show(view); }],
-  download: ['İndirici', async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
-  tools: ['Araçlar', async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
+  cover: [tx('Kapak'), async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked); }],
+  montage: [tx('Montaj'), async () => { const montage = await import('./montage.js'); return () => montage.show(view); }],
+  download: [tx('İndirici'), async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
+  tools: [tx('Araçlar'), async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
 /** Kendi başına açılmayan sayfalar: bir şarkıyla gelir, iş bitene kadar menüde kütüphanenin altında durur. */
@@ -45,7 +46,7 @@ const WORK = {
     const track = kept.editor, editor = await import('./editor.js');
     return () => editor.show(view, library.find(track.path) ?? track);
   }],
-  compare: [(tracks) => `${tracks.length} sürüm`, async () => { const compare = await import('./compare.js'); return () => compare.show(view, kept.compare); }],
+  compare: [(tracks) => tx`${tracks.length} sürüm`, async () => { const compare = await import('./compare.js'); return () => compare.show(view, kept.compare); }],
 };
 
 const arranged = () => { const { order, hidden } = theme.arrange(Object.keys(PAGES)); return [order.filter((id) => !hidden.includes(id)), order.filter((id) => hidden.includes(id))]; };
@@ -62,10 +63,10 @@ function drawTabs() {
   const pageTab = (id) => tab(PAGES[id][0], id, page === id, () => navigate(id));
   const wide = localStorage.getItem('daha') === '1' || rest.includes(page);
   const works = Object.keys(WORK).filter((id) => kept[id]).map(workTab);
-  const more = el('button.more-pages', { title: 'Daha fazla', ariaExpanded: String(wide), onclick() { localStorage.setItem('daha', wide ? '0' : '1'); if (wide && rest.includes(page)) navigate('library'); else drawTabs(); } }, icon(wide ? 'up' : 'down'), el('span', {}, wide ? 'Daha az' : 'Daha fazla'));
+  const more = el('button.more-pages', { title: tx('Daha fazla'), ariaExpanded: String(wide), onclick() { localStorage.setItem('daha', wide ? '0' : '1'); if (wide && rest.includes(page)) navigate('library'); else drawTabs(); } }, icon(wide ? 'up' : 'down'), el('span', {}, wide ? tx('Daha az') : tx('Daha fazla')));
   menuBox.replaceChildren(
-    el('div.tab-group', { role: 'group', ariaLabel: 'Sayfalar' }, visible.flatMap((id) => (id === 'library' ? [pageTab(id), ...works] : [pageTab(id)])), !visible.includes('library') && works, rest.length > 0 && [wide && rest.map(pageTab), more].flat()));
-  document.getElementById('rail-end').replaceChildren(tab('Ayarlar', 'settings', page === 'gorunum', () => navigate('gorunum'), { id: 'look' }), iconButton('flag', 'Sorun bildir', () => diary.openReport()));
+    el('div.tab-group', { role: 'group', ariaLabel: tx('Sayfalar') }, visible.flatMap((id) => (id === 'library' ? [pageTab(id), ...works] : [pageTab(id)])), !visible.includes('library') && works, rest.length > 0 && [wide && rest.map(pageTab), more].flat()));
+  document.getElementById('rail-end').replaceChildren(tab(tx('Ayarlar'), 'settings', page === 'gorunum', () => navigate('gorunum'), { id: 'look' }), iconButton('flag', tx('Sorun bildir'), () => diary.openReport()));
 }
 
 // --- Stüdyonun sol menüsü: dar ya da geniş ---
@@ -81,7 +82,7 @@ document.getElementById('fold').onclick = () => {
 narrow.onchange = foldRail;
 
 // --- Site öndeyken: görünüm paneli ve yükleme yardımcısı sitenin yanında durur ---
-const helperButton = el('button', { hidden: true, onclick: () => (helperButton.ariaPressed === 'true' ? closePanel?.() : openHelper()) }, 'Yükleme yardımcısı');
+const helperButton = el('button', { hidden: true, onclick: () => (helperButton.ariaPressed === 'true' ? closePanel?.() : openHelper()) }, tx('Yükleme yardımcısı'));
 let closePanel = null, parcel = null;
 const panelShut = () => { closePanel = null; helperButton.ariaPressed = 'false'; };
 async function openSkin() {
@@ -195,15 +196,15 @@ function shortcut(name) {
 listen('tab-key', shortcut);
 /** Google, gömülü tarayıcı motorunda bazı hesapların girişini kabul etmiyor. Atlatılmaz; öbür yol söylenir. */
 web.onpage.add((tab) => {
-  if (/^https:\/\/accounts\.google\.com\/.*(signin\/rejected|disallowed_useragent)/.test(tab.url)) toast('Google bu girişi Bounce’ta kabul etmedi', { error: true, action: 'Öbür tarayıcında aç', run: () => attempt(() => call('tab_outside', { url: 'https://accounts.google.com/' })) });
+  if (/^https:\/\/accounts\.google\.com\/.*(signin\/rejected|disallowed_useragent)/.test(tab.url)) toast(tx('Google bu girişi Bounce’ta kabul etmedi'), { error: true, action: tx('Öbür tarayıcında aç'), run: () => attempt(() => call('tab_outside', { url: 'https://accounts.google.com/' })) });
 });
 listen('open-link', (url) => web.open(url));
 /** Yeni tarayıcıdan "Stüdyoya gönder" ile gelenler. Hiçbiri sorulmadan bir yere konmaz. */
 function receive(things) {
   const songs = things.filter((one) => one.kind === 'song').map(files.arrived), picture = things.findLast((one) => one.kind === 'picture'), links = things.filter((one) => one.kind === 'link').map((one) => one.place);
-  if (songs.length) return toast(songs.length === 1 ? `${files.fileName(songs[0])} geldi` : `${songs.length} şarkı geldi`, { action: 'Kütüphaneye al', run: async () => { for (const one of songs) await files.keepSong(one); studio('library'); } });
-  if (picture) return toast('Görsel geldi', { action: 'Kapak yap', run: () => attempt(async () => { const name = picture.place.split('\\').pop(); studio('cover', new File([await call('file_read', { path: picture.place })], name)); }) });
-  if (links.length) toast(links.length === 1 ? `${hostOf(links[0])} bağlantısı geldi` : `${links.length} bağlantı geldi`, { action: 'İndir', run: () => studio('download', links.join(' ')) });
+  if (songs.length) return toast(songs.length === 1 ? tx`${files.fileName(songs[0])} geldi` : tx`${songs.length} şarkı geldi`, { action: tx('Kütüphaneye al'), run: async () => { for (const one of songs) await files.keepSong(one); studio('library'); } });
+  if (picture) return toast(tx('Görsel geldi'), { action: tx('Kapak yap'), run: () => attempt(async () => { const name = picture.place.split('\\').pop(); studio('cover', new File([await call('file_read', { path: picture.place })], name)); }) });
+  if (links.length) toast(links.length === 1 ? tx`${hostOf(links[0])} bağlantısı geldi` : tx`${links.length} bağlantı geldi`, { action: tx('İndir'), run: () => studio('download', links.join(' ')) });
 }
 listen('things', receive);
 // Arayüz öndeyken aynı kısayollar buradan yürür; WebView'in kendi yenileme ve arama kısayolları burada anlamsız.
@@ -227,7 +228,7 @@ document.addEventListener('contextmenu', (event) => {
 document.addEventListener('paste', (event) => {
   if (page === 'cover' || event.target.closest?.('input, textarea, [contenteditable]')) return;
   const image = [...event.clipboardData.items].find((item) => item.type.startsWith('image/'))?.getAsFile();
-  if (image) toast('Panodaki görseli aldım', { action: 'Kapak yap', run: () => studio('cover', image) });
+  if (image) toast(tx('Panodaki görseli aldım'), { action: tx('Kapak yap'), run: () => studio('cover', image) });
 });
 
 foldRail();
@@ -250,6 +251,7 @@ async function keepStream() {
   localStorage.setItem('sc-bakildi', '1');
   if (me.connected) { theme.reveal('stream'); drawTabs(); }
 }
+call('language_set', { language: lang }).catch(() => {});
 theme.start().then(async () => {
   await shape.ready;
   shape.wear();

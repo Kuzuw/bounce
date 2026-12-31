@@ -1,20 +1,21 @@
 /** Ekran kartında renk işleme: hazır sahneyi ya da klibi alır, istenen görünümle tek kare döndürür. */
+import { tx } from '../words.js';
 import { sceneSource } from './scenes.js';
 
 /** Sıra önemli: gölgelendiricideki `look` bu sıradaki numaradır. */
 export const LOOKS = [
-  ['dv', 'El kamerası', 'Eski dijital kamera, patlak ışık, canlı renk'],
-  ['gumus', 'Siyah beyaz', 'Sert kontrast, iri gren'],
-  ['termal', 'Termal', 'Isı kamerası renkleri'],
-  ['yesil', 'Gece görüşü', 'Yeşil, karlı, parlak'],
-  ['soguk', 'Soğuk', 'Mavi gölgeler, solgun ten'],
-  ['kan', 'Kırmızı', 'Siyah ve kırmızı'],
-  ['film', 'Sıcak film', 'Işık taşması, gren, sıcak ton'],
-  ['negatif', 'Negatif', 'Ters çevrilmiş, soğuk'],
-  ['sade', 'Sade', 'Görüntünün kendi rengi'],
-  ['canli', 'Canlı', 'Renkler biraz daha dolu'],
-  ['vurucu', 'Vurucu', 'Sert kontrast, dolu gölgeler'],
-  ['sicak', 'Sıcak', 'Güneş tonu, temiz görüntü'],
+  ['dv', tx('El kamerası'), tx('Eski dijital kamera, patlak ışık, canlı renk')],
+  ['gumus', tx('Siyah beyaz'), tx('Sert kontrast, iri gren')],
+  ['termal', tx('Termal'), tx('Isı kamerası renkleri')],
+  ['yesil', tx('Gece görüşü'), tx('Yeşil, karlı, parlak')],
+  ['soguk', tx('Soğuk'), tx('Mavi gölgeler, solgun ten')],
+  ['kan', tx('Kırmızı'), tx('Siyah ve kırmızı')],
+  ['film', tx('Sıcak film'), tx('Işık taşması, gren, sıcak ton')],
+  ['negatif', tx('Negatif'), tx('Ters çevrilmiş, soğuk')],
+  ['sade', tx('Sade'), tx('Görüntünün kendi rengi')],
+  ['canli', tx('Canlı'), tx('Renkler biraz daha dolu')],
+  ['vurucu', tx('Vurucu'), tx('Sert kontrast, dolu gölgeler')],
+  ['sicak', tx('Sıcak'), tx('Güneş tonu, temiz görüntü')],
 ];
 /** Renk ve efekt ayarları, hepsi -100..100 ya da 0..100; 0 hiçbir şey yapmaz. */
 export const TUNE = { exposure: 0, contrast: 0, saturation: 0, hue: 0, warmth: 0, grain: 0, glow: 0, vignette: 0, lines: 0, soften: 0 };

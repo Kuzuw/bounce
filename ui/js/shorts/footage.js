@@ -1,4 +1,5 @@
 /** Klipler: önizleme için küçük videolar, dışa aktarma için asıl dosyanın kareleri. */
+import { tx } from '../words.js';
 import { mediaUrl } from '../backend.js';
 import { withFilm } from './film.js';
 import { flow } from './plan.js';
@@ -15,7 +16,7 @@ export const LANES = 3;
 async function openImage(path) {
   const image = new Image();
   image.crossOrigin = 'anonymous';
-  await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject('Bu görsel açılamadı'); image.src = mediaUrl(path); });
+  await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(tx('Bu görsel açılamadı')); image.src = mediaUrl(path); });
   return image;
 }
 const shrink = (source, width, height) => { const [resizeWidth, resizeHeight] = reel.evenSize(width, height); return createImageBitmap(source, { resizeWidth, resizeHeight, resizeQuality: 'medium' }); };

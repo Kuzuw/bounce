@@ -1,3 +1,4 @@
+import { tx, locale } from './words.js';
 import { context, heard, load, release, takeOver } from './audio.js';
 import { call, listen, writeFile } from './backend.js';
 import { accent, attempt, baseName, clearToast, drawOverview, el, icon, iconButton, time, toast } from './dom.js';
@@ -25,7 +26,7 @@ import { playSlow } from './stretch.js';
 import { loadFonts } from './typefaces.js';
 
 const GROUPS = [
-  ['captions', 'Söz stili', CAPTIONS], ['looks', 'Görünüm', LOOKS], ['framings', 'Kadraj', FRAMINGS], ['edits', 'Kurgu', EDITS], ['paces', 'Kesim hızı', PACES],
+  ['captions', tx('Söz stili'), CAPTIONS], ['looks', tx('Görünüm'), LOOKS], ['framings', tx('Kadraj'), FRAMINGS], ['edits', tx('Kurgu'), EDITS], ['paces', tx('Kesim hızı'), PACES],
 ];
 const DEFAULTS = {
   captions: ['karaoke', 'kutu', 'zipla', 'damga', 'uzun', 'satir', 'yayik'], looks: ['dv', 'gumus', 'termal', 'soguk', 'film', 'vurucu'],
@@ -232,7 +233,7 @@ export function show(view, picked, navigate = () => {}) {
     }
     frame = requestAnimationFrame(tick);
   }
-  const playButton = el('button.play', { onclick: toggle, ariaLabel: 'Çal veya duraklat' });
+  const playButton = el('button.play', { onclick: toggle, ariaLabel: tx('Çal veya duraklat') });
   /** Seçilen bölümü, daha video üretmeden de dinletir. */
   const listenButton = el('button.play.small', { onclick: toggle });
   const needle = el('i.needle', { hidden: true });
@@ -243,7 +244,7 @@ export function show(view, picked, navigate = () => {}) {
   const drawToggle = () => {
     playButton.replaceChildren(icon(playing ? 'pause' : 'play'));
     listenButton.replaceChildren(icon(playing ? 'pause' : 'play'));
-    listenButton.title = listenButton.ariaLabel = playing ? 'Durdur' : 'Seçtiğin yeri dinle';
+    listenButton.title = listenButton.ariaLabel = playing ? tx('Durdur') : tx('Seçtiğin yeri dinle');
     listenButton.disabled = !buffer;
     drawNeedle();
   };
@@ -280,7 +281,7 @@ export function show(view, picked, navigate = () => {}) {
   // Duran önizlemede kareler sonradan açılınca doğru an çizilir; çalarken zaten sürekli çizilir.
   const unlisten = reel.listen(() => { if (!playing && !closed) { clearTimeout(drawAll.later); drawAll.later = setTimeout(drawAll, 30); } });
   function preview(version, width) {
-    const canvas = el('canvas', { width, height: (width * 16) / 9, ariaLabel: 'Video önizlemesi' });
+    const canvas = el('canvas', { width, height: (width * 16) / 9, ariaLabel: tx('Video önizlemesi') });
     cards.set(version.id, canvas);
     watch.observe(canvas);
     return canvas;
@@ -320,7 +321,7 @@ export function show(view, picked, navigate = () => {}) {
       const song = track.path;
       if (closed) break;
       if (store.syncOf(song, clip.path) === undefined) {
-        status.textContent = `${clip.name} bu şarkıyla mı çekilmiş, bakıyorum`;
+        status.textContent = tx`${clip.name} bu şarkıyla mı çekilmiş, bakıyorum`;
         const at = await call('take_sync', { path: clip.path, song }).catch(() => null);
         if (track.path !== song) { job.again = true; break; }
         store.setSync(song, clip.path, typeof at === 'number' ? { at, nudge: 0 } : null);
@@ -331,7 +332,7 @@ export function show(view, picked, navigate = () => {}) {
     status.textContent = '';
     matching = null;
     if (closed) return;
-    if (found) toast(`${found} klip bu şarkıyla çekilmiş, dudaklar sözle tutacak`);
+    if (found) toast(tx`${found} klip bu şarkıyla çekilmiş, dudaklar sözle tutacak`);
     if (found) { drawSide(); if (versions.length && !work?.restored) recut((version) => !version.edited); }
     studio?.drawAll();
     drawAll();
@@ -347,7 +348,7 @@ export function show(view, picked, navigate = () => {}) {
     const wanted = [start, start + clip.seconds];
     if (old && clip.span?.[0] === wanted[0] && clip.filmed === length) return;
     clip.span = wanted;
-    const film = wanted[1] > 0 && wanted[0] < length ? await filmOf(clip, length, (done) => { status.textContent = `${clip.name} hazırlanıyor, %${Math.round(done * 100)}`; }, () => closed || clip.span !== wanted).catch(() => null) : null;
+    const film = wanted[1] > 0 && wanted[0] < length ? await filmOf(clip, length, (done) => { status.textContent = tx`${clip.name} hazırlanıyor, %${Math.round(done * 100)}`; }, () => closed || clip.span !== wanted).catch(() => null) : null;
     if (clip.span !== wanted) { if (film) reel.drop(film); return; }
     Object.assign(clip, { film, filmed: length });
     if (old) reel.drop(old);
@@ -361,13 +362,13 @@ export function show(view, picked, navigate = () => {}) {
   const pickFolder = async () => {
     const folder = await attempt(() => call('media_folder'));
     if (!folder) return;
-    if (!folder.files.length) return toast('Bu klasörde video ya da görsel yok');
+    if (!folder.files.length) return toast(tx('Bu klasörde video ya da görsel yok'));
     packs.fill(folder.path, folder.name, folder.files, { trim: wall?.trim });
   };
   /** Tek uzun video kendi adıyla paket olur; kısa klipler tek pakette toplanır. */
   const addFiles = (files) => (files.length === 1 && !/\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(files[0].name)
     ? packs.fill(files[0].path, baseName(files[0].name), files, { trim: wall?.trim })
-    : packs.fill(packs.LOOSE, 'Kliplerim', files, { trim: wall?.trim }));
+    : packs.fill(packs.LOOSE, tx('Kliplerim'), files, { trim: wall?.trim }));
   addDropped = async (paths) => { const files = await attempt(() => call('media_allow', { paths })); if (files?.length) addFiles(files); };
   /** Çekimin hemen elde olan ilk karesi. */
   const stillOf = ({ clip: id, segment = 0, at = 0 }) => { const clip = everyClip().find((one) => one.id === id); return !clip ? null : clip.scene ? { scene: clip.scene, seed: clip.segments[segment].seed, time: at * 1.7 } : clip.segments[segment]?.frames[0] ?? null; };
@@ -382,11 +383,11 @@ export function show(view, picked, navigate = () => {}) {
   }
   const packRow = (pack) => el('div.pack', {},
     el('button.pack-main', { ariaPressed: packs.isOn(pack.id), onclick: () => packs.toggle(pack) },
-      el('span.row', {}, el('span.grow', {}, pack.name), el('span.dim', {}, packs.jobs.get(pack.id)?.text ?? `${packs.sizeOf(pack)} ${pack.ready ? 'sahne' : 'klip'}`)),
+      el('span.row', {}, el('span.grow', {}, pack.name), el('span.dim', {}, packs.jobs.get(pack.id)?.text ?? `${packs.sizeOf(pack)} ${pack.ready ? tx('sahne') : tx('klip')}`)),
       el('span.strip', {}, (pack.ready ? pack.clips : pack.clips.slice(0, 4)).map((clip) => thumb(clip)))),
-    !pack.ready && pack.clips.length > 0 && el('details', {}, el('summary', {}, 'Klipleri göster'),
-      el('div.thumbs', {}, pack.clips.map((clip) => el('button', { title: `${clip.name}, kaldırmak için tıkla`, ariaLabel: `${clip.name} klibini kaldır`, onclick: () => packs.removeClip(pack, clip) }, thumb(clip), icon('close')))),
-      el('div.row.wrap', {}, pack.clips.some((clip) => clip.shot) && el('button', { onclick: () => packs.again(pack) }, 'Başka sahneler getir'), el('button', { onclick: () => packs.remove(pack) }, 'Paketi kaldır'))));
+    !pack.ready && pack.clips.length > 0 && el('details', {}, el('summary', {}, tx('Klipleri göster')),
+      el('div.thumbs', {}, pack.clips.map((clip) => el('button', { title: tx`${clip.name}, kaldırmak için tıkla`, ariaLabel: tx`${clip.name} klibini kaldır`, onclick: () => packs.removeClip(pack, clip) }, thumb(clip), icon('close')))),
+      el('div.row.wrap', {}, pack.clips.some((clip) => clip.shot) && el('button', { onclick: () => packs.again(pack) }, tx('Başka sahneler getir')), el('button', { onclick: () => packs.remove(pack) }, tx('Paketi kaldır')))));
 
   // --- Ücretsiz arşiv ---
   function drawArchive() {
@@ -395,15 +396,15 @@ export function show(view, picked, navigate = () => {}) {
     visible.clear();
     closeStudio();
     let next = 0, words = '';
-    const list = el('div.archive-list'), note = el('p.dim'), more = el('button', { hidden: true, onclick: () => find(words, next) }, 'Daha fazla');
-    const field = el('input', { type: 'search', placeholder: 'İngilizce ararsan daha çok çıkar', ariaLabel: 'Arşivde ara' });
+    const list = el('div.archive-list'), note = el('p.dim'), more = el('button', { hidden: true, onclick: () => find(words, next) }, tx('Daha fazla'));
+    const field = el('input', { type: 'search', placeholder: tx('İngilizce ararsan daha çok çıkar'), ariaLabel: tx('Arşivde ara') });
     async function find(text, offset = 0) {
       words = text;
       if (!offset) list.replaceChildren();
-      note.textContent = 'Aranıyor…';
+      note.textContent = tx('Aranıyor…');
       const answer = await attempt(() => search(text, offset));
       if (closed || words !== text) return;
-      note.textContent = answer?.found.length || list.children.length ? '' : answer ? 'Bir şey çıkmadı, başka kelime dene' : '';
+      note.textContent = answer?.found.length || list.children.length ? '' : answer ? tx('Bir şey çıkmadı, başka kelime dene') : '';
       next = answer?.next ?? null;
       more.hidden = !next;
       list.append(...(answer?.found ?? []).map((one) => el('button', { async onclick() {
@@ -411,13 +412,13 @@ export function show(view, picked, navigate = () => {}) {
         this.dataset.state = 'iniyor';
         const file = await attempt(() => call('clip_fetch', { url: one.url, name: one.name, credit: one.credit }));
         this.dataset.state = file ? 'eklendi' : '';
-        if (file) packs.fill('arsiv', 'Arşivden', [{ ...file, credit: one.free ? '' : one.credit }]);
-      } }, el('img', { src: one.thumb, alt: '', loading: 'lazy' }), el('span', {}, one.name), el('span.dim', {}, `${time(one.seconds)}, ${one.free ? 'tamamen serbest' : 'isim yazman gerek'}`))));
+        if (file) packs.fill('arsiv', tx('Arşivden'), [{ ...file, credit: one.free ? '' : one.credit }]);
+      } }, el('img', { src: one.thumb, alt: '', loading: 'lazy' }), el('span', {}, one.name), el('span.dim', {}, `${time(one.seconds)}, ${one.free ? tx('tamamen serbest') : tx('isim yazman gerek')}`))));
     }
     stage.replaceChildren(el('div.archive', {},
-      el('div.row', {}, el('button', { onclick: () => drawStage() }, versions.length ? 'Videolara dön' : 'Geri'), el('form.row.grow', { onsubmit(event) { event.preventDefault(); if (field.value.trim()) find(field.value.trim()); } }, field, el('button', { type: 'submit' }, 'Ara'))),
+      el('div.row', {}, el('button', { onclick: () => drawStage() }, versions.length ? tx('Videolara dön') : tx('Geri')), el('form.row.grow', { onsubmit(event) { event.preventDefault(); if (field.value.trim()) find(field.value.trim()); } }, field, el('button', { type: 'submit' }, tx('Ara')))),
       el('div.chips', {}, TOPICS.map(([name, query]) => el('button', { onclick: () => { field.value = query; find(query); } }, name))),
-      el('p.dim', {}, 'Wikimedia Commons arşivi. “İsim yazman gerek” diyen klipleri kullanırsan, kaydederken yanına hazır bir kaynak yazısı koyarım; onu videonun açıklamasına yapıştır.'),
+      el('p.dim', {}, tx('Wikimedia Commons arşivi. “İsim yazman gerek” diyen klipleri kullanırsan, kaydederken yanına hazır bir kaynak yazısı koyarım; onu videonun açıklamasına yapıştır.')),
       note, list, more));
     find(TOPICS[0][1]);
   }
@@ -429,7 +430,7 @@ export function show(view, picked, navigate = () => {}) {
     watch.disconnect();
     visible.clear();
     closeStudio();
-    wall = openWall({ stage, thumb, pickClips, pickFolder, archive: drawArchive, back: versions.length ? 'Videolara dön' : 'Geri', close: drawStage });
+    wall = openWall({ stage, thumb, pickClips, pickFolder, archive: drawArchive, back: versions.length ? tx('Videolara dön') : tx('Geri'), close: drawStage });
   }
 
   // --- Kamera ---
@@ -444,7 +445,7 @@ export function show(view, picked, navigate = () => {}) {
       close: drawStage,
       done(file, at) {
         store.setSync(track.path, file.path, { at, nudge: 0 });
-        packs.fill('cekim', 'Çekimlerim', [file]);
+        packs.fill('cekim', tx('Çekimlerim'), [file]);
       },
     });
   }
@@ -457,23 +458,23 @@ export function show(view, picked, navigate = () => {}) {
     if (!pools().length && packs.list.some((pack) => packs.isOn(pack.id) && packs.sizeOf(pack))) {
       if (waitingPacks) return;
       waitingPacks = true;
-      toast('Paketin açılıyor, videolar hemen arkasından gelecek');
+      toast(tx('Paketin açılıyor, videolar hemen arkasından gelecek'));
       for (let i = 0; i < 300 && !closed && !pools().length && (packs.jobs.size || i < 10); i++) await new Promise((resolve) => setTimeout(resolve, 200));
       waitingPacks = false;
       if (closed) return;
     }
-    if (!pools().length) { drawWall(); return toast('Önce bir paket seç, videolar onunla kesilecek'); }
+    if (!pools().length) { drawWall(); return toast(tx('Önce bir paket seç, videolar onunla kesilecek')); }
     seed = Math.floor(Math.random() * 2 ** 31);
     const picked = { ...options, captions: scene.lines.length ? options.captions : ['yok'] };
     versions = makeBatch(options.count, seed, { ...picked, recipes: RECIPES.filter(([id]) => options.recipes.includes(id)).map(([, , , values]) => values), analysis: track.analysis, part, hits: scene.hits, gap: options.gap, pools: pools().map((pool) => ({ ...pool, clips: signed(pool) })) });
     if (options.hooks) { const rand = random(seed + 1), used = new Set(); for (const version of versions) { let text; for (let i = 0; i < 12 && (!text || used.has(text)); i++) text = hookText(rand, baseName(track.name)); used.add(text); version.hook = { text, ...(['ikili', 'uclu', 'dortlu'].includes(version.layout) || version.framing === 'dikey' ? { y: version.count ? 0.3 : 0.17 } : {}) }; } }
     // Görüntü az, kesim çoksa tekrar kaçınılmaz olur; sebebi baştan bilinsin.
     const poor = pools().map((pool) => [pool, variety(pool.clips), Math.max(0, ...versions.filter((version) => version.pool === pool.id).map((version) => version.cuts.length))]).find(([pool, have, need]) => !pool.ready && have < need);
-    if (poor) toast(`${poor[0].name} paketinde ${poor[1]} ayrı görüntü var, bir video ${poor[2]} kesim istiyor. Birkaçı yakından ikinci kez görünür.`, { action: 'Görüntü ekle', run: () => { stop(); drawWall(); } });
+    if (poor) toast(tx`${poor[0].name} paketinde ${poor[1]} ayrı görüntü var, bir video ${poor[2]} kesim istiyor. Birkaçı yakından ikinci kez görünür.`, { action: tx('Görüntü ekle'), run: () => { stop(); drawWall(); } });
     chosen.clear();
     for (const version of versions) chosen.add(version.id);
     editing = null;
-    work = { id: crypto.randomUUID(), name: work && !work.restored ? work.name : `${baseName(track.name)}, ${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` };
+    work = { id: crypto.randomUUID(), name: work && !work.restored ? work.name : `${baseName(track.name)}, ${new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long' })}` };
     keep();
     remember();
     drawSide();
@@ -489,13 +490,13 @@ export function show(view, picked, navigate = () => {}) {
     const { signal } = busy;
     const meter = el('progress', { max: list.length, value: 0 });
     const note = el('span');
-    const bar = el('div.exporting', {}, note, meter, el('button', { onclick: () => busy?.abort() }, 'Durdur'));
+    const bar = el('div.exporting', {}, note, meter, el('button', { onclick: () => busy?.abort() }, tx('Durdur')));
     stage.prepend(bar);
     let done = 0;
     const files = [];
     const began = performance.now();
     for (const version of list) {
-      note.textContent = `${done + 1}/${list.length} video hazırlanıyor`;
+      note.textContent = tx`${done + 1}/${list.length} video hazırlanıyor`;
       const blob = await attempt(() => exportVersion(version, scene, everyClip(), { signal, fps: options.fps, progress: (value) => { meter.value = done + value; } }));
       if (!blob) break;
       const name = version.name?.trim() || `${baseName(track.name)} - short ${versions.indexOf(version) + 1 || done + 1}`;
@@ -508,13 +509,13 @@ export function show(view, picked, navigate = () => {}) {
     const used = new Set(list.slice(0, done).flatMap((version) => version.cuts.map((cut) => cut.clip)));
     const credits = everyClip().filter((clip) => clip.credit && used.has(clip.id)).map((clip) => clip.credit);
     if (credits.length) {
-      await attempt(() => writeFile(folder, `${baseName(track.name)} - görüntü kaynakları.txt`, `Görüntüler: ${credits.join('; ')}\r\n`));
+      await attempt(() => writeFile(folder, tx`${baseName(track.name)} - görüntü kaynakları.txt`, tx`Görüntüler: ${credits.join('; ')}\r\n`));
     }
     bar.remove();
     const stopped = signal.aborted;
     busy = null;
     if (done && !closed) offerPlan(files, Math.round((performance.now() - began) / 1000));
-    else if (stopped) toast('Kaydetme durduruldu');
+    else if (stopped) toast(tx('Kaydetme durduruldu'));
   }
   /** Kaydedilenleri günlere dağıtma satırı; görmezden gelinirse yalnızca bilgi olarak durur. */
   function offerPlan(files, seconds) {
@@ -522,17 +523,17 @@ export function show(view, picked, navigate = () => {}) {
     const first = new Date();
     if (first.getHours() >= 19) first.setDate(first.getDate() + 1);
     first.setHours(20, 0, 0, 0);
-    const start = el('input', { type: 'datetime-local', value: new Date(first - first.getTimezoneOffset() * 60000).toISOString().slice(0, 16), ariaLabel: 'İlk yayın' });
-    const pace = el('select', { ariaLabel: 'Sıklık' }, [['1', 'günde bir'], ['2', 'günde iki'], ['3', 'günde üç'], ['0.5', 'iki günde bir']].map(([value, name]) => el('option', { value }, name)));
+    const start = el('input', { type: 'datetime-local', value: new Date(first - first.getTimezoneOffset() * 60000).toISOString().slice(0, 16), ariaLabel: tx('İlk yayın') });
+    const pace = el('select', { ariaLabel: tx('Sıklık') }, [['1', tx('günde bir')], ['2', tx('günde iki')], ['3', tx('günde üç')], ['0.5', tx('iki günde bir')]].map(([value, name]) => el('option', { value }, name)));
     const bar = el('div.exporting.exported', {},
-      el('span', {}, `${files.length} video kaydedildi, ${seconds} saniye sürdü`), el('button', { onclick: () => attempt(() => call('track_reveal', { path: files.at(-1).path })) }, 'Klasörde göster'),
-      el('span.grow'), el('span.dim', {}, 'Takvime dağıt:'), start, pace,
+      el('span', {}, tx`${files.length} video kaydedildi, ${seconds} saniye sürdü`), el('button', { onclick: () => attempt(() => call('track_reveal', { path: files.at(-1).path })) }, tx('Klasörde göster')),
+      el('span.grow'), el('span.dim', {}, tx('Takvime dağıt:')), start, pace,
       el('button', { onclick() {
         if (!start.value) return;
         store.spread(files, start.value, Number(pace.value));
         bar.remove();
-        toast(`${files.length} video takvimde, zamanı gelince haber veririm`, { action: 'Takvimi aç', run: () => navigate('beat', 'takvim') });
-      } }, 'Ekle'), iconButton('close', 'Kapat', () => bar.remove()));
+        toast(tx`${files.length} video takvimde, zamanı gelince haber veririm`, { action: tx('Takvimi aç'), run: () => navigate('beat', 'takvim') });
+      } }, tx('Ekle')), iconButton('close', tx('Kapat'), () => bar.remove()));
     stage.prepend(bar);
   }
 
@@ -541,7 +542,7 @@ export function show(view, picked, navigate = () => {}) {
     ariaPressed: options[key].includes(id), title: hint ?? null,
     onclick() {
       const next = options[key].includes(id) ? options[key].filter((one) => one !== id) : [...options[key], id];
-      if (!next.length) return toast('En az biri seçili kalmalı');
+      if (!next.length) return toast(tx('En az biri seçili kalmalı'));
       options = { ...options, [key]: next };
       this.setAttribute('aria-pressed', next.includes(id));
       remember();
@@ -590,32 +591,32 @@ export function show(view, picked, navigate = () => {}) {
     range.textContent = part ? `${time(part.start, 1)} – ${time(part.end, 1)}` : '';
     const top = side.scrollTop;
     side.replaceChildren(...[
-      el('h2', {}, '1. Şarkı'),
-      el('select', { ariaLabel: 'Şarkı', onchange() { choose(library.find(this.value)); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name))),
+      el('h2', {}, tx('1. Şarkı')),
+      el('select', { ariaLabel: tx('Şarkı'), onchange() { choose(library.find(this.value)); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name))),
       el('div.wave-box', {}, wave, needle),
       el('div.row', {}, listenButton, range,
-        el('select', { ariaLabel: 'Video süresi', onchange() { options = { ...options, seconds: Number(this.value) }; setPart(part.start); position = 0; recut(); remember(); drawSide(); drawAll(); matchClips(); } },
-          [8, 10, 15, 20, 30, 45, 60].map((value) => el('option', { value, selected: value === options.seconds }, value === 8 ? '8 sn (Spotify Canvas)' : `${value} sn`)))),
-      el('h2', {}, '2. Görüntüler'),
+        el('select', { ariaLabel: tx('Video süresi'), onchange() { options = { ...options, seconds: Number(this.value) }; setPart(part.start); position = 0; recut(); remember(); drawSide(); drawAll(); matchClips(); } },
+          [8, 10, 15, 20, 30, 45, 60].map((value) => el('option', { value, selected: value === options.seconds }, value === 8 ? tx('8 sn (Spotify Canvas)') : tx`${value} sn`)))),
+      el('h2', {}, tx('2. Görüntüler')),
       ...[...packs.list, ...packs.READY.filter((pack) => packs.isOn(pack.id))].map(packRow),
-      el('div.row.wrap', {}, el('button', { className: packs.list.length ? '' : 'main', onclick: () => { stop(); drawWall(); } }, 'Paket seç'), el('button', { onclick: pickClips }, 'Video ekle'), el('button', { disabled: !buffer, onclick: drawCamera }, 'Kamerayla çek')),
+      el('div.row.wrap', {}, el('button', { className: packs.list.length ? '' : 'main', onclick: () => { stop(); drawWall(); } }, tx('Paket seç')), el('button', { onclick: pickClips }, tx('Video ekle')), el('button', { disabled: !buffer, onclick: drawCamera }, tx('Kamerayla çek'))),
       status,
-      el('h2', {}, '3. Sözler'),
-      el('div.row', {}, el('span.dim.grow', {}, scene.sung ? `Bu bölümde ${words} kelime var` : project ? 'Bu bölüm için söz yok' : 'Yükleniyor…'),
-        el('button', { disabled: !project, onclick: () => { stop(); drawLyrics(); } }, scene.sung ? 'Düzelt' : 'Şarkıdan çıkar')),
-      project && !scene.sung && el('textarea', { rows: 3, value: options.text, placeholder: 'Ya da buraya yaz, vuruşlara dağıtayım. Her satır ayrı çıkar.', ariaLabel: 'Vuruşlara dağıtılacak yazı', oninput() { options = { ...options, text: this.value }; refreshScene(); remember(); if (!playing) drawAll(); } }),
+      el('h2', {}, tx('3. Sözler')),
+      el('div.row', {}, el('span.dim.grow', {}, scene.sung ? tx`Bu bölümde ${words} kelime var` : project ? tx('Bu bölüm için söz yok') : tx('Yükleniyor…')),
+        el('button', { disabled: !project, onclick: () => { stop(); drawLyrics(); } }, scene.sung ? tx('Düzelt') : tx('Şarkıdan çıkar'))),
+      project && !scene.sung && el('textarea', { rows: 3, value: options.text, placeholder: tx('Ya da buraya yaz, vuruşlara dağıtayım. Her satır ayrı çıkar.'), ariaLabel: tx('Vuruşlara dağıtılacak yazı'), oninput() { options = { ...options, text: this.value }; refreshScene(); remember(); if (!playing) drawAll(); } }),
       el('h2', {}, '4. Tarif'),
       chips('recipes', RECIPES),
-      el('details', { open: styling, ontoggle() { styling = this.open; } }, el('summary', {}, 'Tarz, üst yazı ve ince ayar'), el('div.styles', {},
-      el('label.row', { title: 'Her videoya başka bir dikkat çekici cümle; editörde değiştirirsin' }, el('input', { type: 'checkbox', checked: options.hooks, onchange() { options = { ...options, hooks: this.checked }; remember(); } }), 'Her videoya kanca cümlesi yaz'),
-      el('label.row', { title: 'Bölüm tam ölçüde biter; video başa dönünce şarkı kesilmeden sürer' }, el('input', { type: 'checkbox', checked: options.loop, onchange() { options = { ...options, loop: this.checked }; remember(); setPart(part.start); recut(); drawSide(); drawAll(); } }), 'Kusursuz döngü'),
-      el('label.row', { title: 'Hareketler ve yazı daha akıcı olur, kaydetmesi iki kat sürer' }, el('input', { type: 'checkbox', checked: options.fps === 60, onchange() { options = { ...options, fps: this.checked ? 60 : 30 }; remember(); } }), 'Saniyede 60 kare kaydet'),
-      el('label.slider', { title: 'Kesimler birbirine bundan yakın olmaz' }, 'En kısa kesim', el('input', { type: 'range', min: 0.15, max: 1.5, step: 0.05, value: options.gap, oninput() { this.nextSibling.textContent = `${Number(this.value).toFixed(2)} sn`; }, onchange() { options = { ...options, gap: Number(this.value) }; remember(); if (versions.length) { recut((version) => !version.edited); drawAll(); } } }), el('output', {}, `${options.gap.toFixed(2)} sn`)),
-      el('input', { value: options.artist ?? '', placeholder: 'Sanatçı adın (müzik kartında görünür)', ariaLabel: 'Sanatçı adı', maxLength: 40, oninput() { options = { ...options, artist: this.value }; scene.song.artist = this.value; remember(); if (!playing) drawAll(); } }),
-      el('input', { value: label, placeholder: 'Görüntünün üstünde sabit cümle', ariaLabel: 'Üstte sabit yazı', maxLength: 90, oninput() { label = this.value; scene.label = label; keep(); if (!playing) drawAll(); } }),
+      el('details', { open: styling, ontoggle() { styling = this.open; } }, el('summary', {}, tx('Tarz, üst yazı ve ince ayar')), el('div.styles', {},
+      el('label.row', { title: tx('Her videoya başka bir dikkat çekici cümle; editörde değiştirirsin') }, el('input', { type: 'checkbox', checked: options.hooks, onchange() { options = { ...options, hooks: this.checked }; remember(); } }), tx('Her videoya kanca cümlesi yaz')),
+      el('label.row', { title: tx('Bölüm tam ölçüde biter; video başa dönünce şarkı kesilmeden sürer') }, el('input', { type: 'checkbox', checked: options.loop, onchange() { options = { ...options, loop: this.checked }; remember(); setPart(part.start); recut(); drawSide(); drawAll(); } }), tx('Kusursuz döngü')),
+      el('label.row', { title: tx('Hareketler ve yazı daha akıcı olur, kaydetmesi iki kat sürer') }, el('input', { type: 'checkbox', checked: options.fps === 60, onchange() { options = { ...options, fps: this.checked ? 60 : 30 }; remember(); } }), tx('Saniyede 60 kare kaydet')),
+      el('label.slider', { title: tx('Kesimler birbirine bundan yakın olmaz') }, tx('En kısa kesim'), el('input', { type: 'range', min: 0.15, max: 1.5, step: 0.05, value: options.gap, oninput() { this.nextSibling.textContent = tx`${Number(this.value).toFixed(2)} sn`; }, onchange() { options = { ...options, gap: Number(this.value) }; remember(); if (versions.length) { recut((version) => !version.edited); drawAll(); } } }), el('output', {}, tx`${options.gap.toFixed(2)} sn`)),
+      el('input', { value: options.artist ?? '', placeholder: tx('Sanatçı adın (müzik kartında görünür)'), ariaLabel: tx('Sanatçı adı'), maxLength: 40, oninput() { options = { ...options, artist: this.value }; scene.song.artist = this.value; remember(); if (!playing) drawAll(); } }),
+      el('input', { value: label, placeholder: tx('Görüntünün üstünde sabit cümle'), ariaLabel: tx('Üstte sabit yazı'), maxLength: 90, oninput() { label = this.value; scene.label = label; keep(); if (!playing) drawAll(); } }),
       ...GROUPS.flatMap(([key, name, all]) => [el('h2', {}, name), chips(key, all)]))),
-      el('div.produce', {}, el('label.slider', {}, 'Kaç video', el('input', { type: 'range', min: 1, max: 24, value: options.count, oninput() { options = { ...options, count: Number(this.value) }; this.nextSibling.textContent = this.value; } }), el('output', {}, options.count)),
-        el(versions.length ? 'button' : 'button.main', { onclick: produce, disabled: !buffer }, versions.length ? 'Baştan üret' : 'Videoları üret')),
+      el('div.produce', {}, el('label.slider', {}, tx('Kaç video'), el('input', { type: 'range', min: 1, max: 24, value: options.count, oninput() { options = { ...options, count: Number(this.value) }; this.nextSibling.textContent = this.value; } }), el('output', {}, options.count)),
+        el(versions.length ? 'button' : 'button.main', { onclick: produce, disabled: !buffer }, versions.length ? tx('Baştan üret') : tx('Videoları üret'))),
     ].filter(Boolean));
     side.scrollTop = top;
     drawToggle();
@@ -654,28 +655,28 @@ export function show(view, picked, navigate = () => {}) {
     if (!versions.length) {
       const works = store.data.works;
       stage.replaceChildren(el(`div.empty${works.length ? '.with-works' : ''}`, {},
-        el('h1', {}, 'Bir şarkıdan bir sürü short'),
-        el('p.dim', {}, 'Şarkıyı ve görüntü paketini seç. Bounce klipleri vuruşa göre rastgele keser, sözleri zamanında yazar ve her biri başka havada videolar çıkarır. Hepsi bu bilgisayarda olur.'),
-        el('button.main', { onclick: drawWall }, packs.list.length ? 'Paketlere bak' : 'Paket seç'),
-        works.length > 0 && el('div.works', {}, el('h2', {}, 'Kaldığın çalışmalar'), works.map((one) => el('div.list-row', {},
-          el('button.quiet.grow', { onclick: () => openWork(one) }, one.name), el('span.dim', {}, `${one.versions.length} video, ${new Date(one.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}`),
-          iconButton('copy', `${one.name} çalışmasını çoğalt`, () => { store.keepWork({ ...structuredClone(one), id: crypto.randomUUID(), name: `${one.name} kopya` }); drawStage(); }),
-          iconButton('trash', `${one.name} çalışmasını sil`, () => { store.dropWork(one.id); drawStage(); toast('Çalışma silindi', { action: 'Geri al', run: () => { store.keepWork(one); if (!versions.length) drawStage(); } }); }))))));
+        el('h1', {}, tx('Bir şarkıdan bir sürü short')),
+        el('p.dim', {}, tx('Şarkıyı ve görüntü paketini seç. Bounce klipleri vuruşa göre rastgele keser, sözleri zamanında yazar ve her biri başka havada videolar çıkarır. Hepsi bu bilgisayarda olur.')),
+        el('button.main', { onclick: drawWall }, packs.list.length ? tx('Paketlere bak') : tx('Paket seç')),
+        works.length > 0 && el('div.works', {}, el('h2', {}, tx('Kaldığın çalışmalar')), works.map((one) => el('div.list-row', {},
+          el('button.quiet.grow', { onclick: () => openWork(one) }, one.name), el('span.dim', {}, tx`${one.versions.length} video, ${new Date(one.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`),
+          iconButton('copy', tx`${one.name} çalışmasını çoğalt`, () => { store.keepWork({ ...structuredClone(one), id: crypto.randomUUID(), name: tx`${one.name} kopya` }); drawStage(); }),
+          iconButton('trash', tx`${one.name} çalışmasını sil`, () => { store.dropWork(one.id); drawStage(); toast(tx('Çalışma silindi'), { action: tx('Geri al'), run: () => { store.keepWork(one); if (!versions.length) drawStage(); } }); }))))));
       return;
     }
     const save = el('button.main');
-    const count = () => { save.textContent = `${chosen.size} videoyu kaydet`; save.disabled = !chosen.size || Boolean(busy); };
+    const count = () => { save.textContent = tx`${chosen.size} videoyu kaydet`; save.disabled = !chosen.size || Boolean(busy); };
     save.onclick = () => saveAll(versions.filter((version) => chosen.has(version.id)));
     count();
     stage.replaceChildren(
       el('div.row.wall-head', {}, playButton,
-        el('input.title', { value: work?.name ?? '', ariaLabel: 'Çalışmanın adı', title: 'Çalışmanın adı', maxLength: 80, oninput() { if (work) { work.name = this.value; keep(); } } }),
-        el('span.dim', {}, 'Beğenmediklerinin işaretini kaldır, birini açıp düzenle.'), el('span.grow'),
-        el('button', { onclick: () => { stop(); versions = []; work = null; drawSide(); drawStage(); } }, 'Çalışmalar'), save),
+        el('input.title', { value: work?.name ?? '', ariaLabel: tx('Çalışmanın adı'), title: tx('Çalışmanın adı'), maxLength: 80, oninput() { if (work) { work.name = this.value; keep(); } } }),
+        el('span.dim', {}, tx('Beğenmediklerinin işaretini kaldır, birini açıp düzenle.')), el('span.grow'),
+        el('button', { onclick: () => { stop(); versions = []; work = null; drawSide(); drawStage(); } }, tx('Çalışmalar')), save),
       el('div.wall', {}, versions.map((version) => el('figure', {},
-        el('button', { onclick: () => { editing = version.id; drawStage(); }, ariaLabel: 'Bu videoyu düzenle' }, preview(version, 324)),
+        el('button', { onclick: () => { editing = version.id; drawStage(); }, ariaLabel: tx('Bu videoyu düzenle') }, preview(version, 324)),
         el('figcaption.row', {},
-          el('input', { type: 'checkbox', checked: chosen.has(version.id), ariaLabel: 'Kaydedilecek', onchange() { this.checked ? chosen.add(version.id) : chosen.delete(version.id); count(); } }),
+          el('input', { type: 'checkbox', checked: chosen.has(version.id), ariaLabel: tx('Kaydedilecek'), onchange() { this.checked ? chosen.add(version.id) : chosen.delete(version.id); count(); } }),
           el('span.dim', {}, version.name || describe(version)))))));
     drawAll();
   }
@@ -684,7 +685,7 @@ export function show(view, picked, navigate = () => {}) {
 
   async function openWork(one) {
     const song = library.find(one.path) ?? songs().find((other) => other.name === one.song);
-    if (!song?.analysis) return toast(`${one.song} kütüphanede yok, klasörünü ekleyip tekrar dene`);
+    if (!song?.analysis) return toast(tx`${one.song} kütüphanede yok, klasörünü ekleyip tekrar dene`);
     stop();
     options = { ...options, seconds: one.seconds ?? options.seconds, text: one.text ?? options.text };
     await choose(song);
@@ -724,7 +725,7 @@ export function show(view, picked, navigate = () => {}) {
       montage() {
         const { cuts, name } = current();
         const drawn = new Set(everyClip().filter((clip) => clip.scene).map((clip) => clip.id));
-        if (cuts.every((cut) => drawn.has(cut.clip))) return toast('Bu videonun görüntülerini Bounce çiziyor, dosyası yok. Kendi videonu ya da bir film paketini seçip tekrar dene.');
+        if (cuts.every((cut) => drawn.has(cut.clip))) return toast(tx('Bu videonun görüntülerini Bounce çiziyor, dosyası yok. Kendi videonu ya da bir film paketini seçip tekrar dene.'));
         stop();
         montage.send({
           name: name || `${baseName(track.name)} short`, song: track.path, part, cuts, clips: everyClip(), size: [1080, 1920],
@@ -733,19 +734,19 @@ export function show(view, picked, navigate = () => {}) {
         navigate('montage');
       },
       duplicate() {
-        const copy = { ...structuredClone(current()), id: Math.floor(Math.random() * 2 ** 31), name: `${current().name || `short ${versions.indexOf(current()) + 1}`} kopya` };
+        const copy = { ...structuredClone(current()), id: Math.floor(Math.random() * 2 ** 31), name: tx`${current().name || `short ${versions.indexOf(current()) + 1}`} kopya` };
         versions = versions.toSpliced(versions.indexOf(current()) + 1, 0, copy);
         chosen.add(copy.id);
         editing = copy.id;
         keep();
         drawStage();
-        toast('Kopyasını düzenliyorsun');
+        toast(tx('Kopyasını düzenliyorsun'));
       },
       all(values) {
         const before = versions;
         versions = versions.map((one) => (one.id === editing ? one : { ...one, ...values, edited: true }));
         keep();
-        toast(`Görünüm ${versions.length - 1} videoya geçti`, { action: 'Geri al', run: () => { const now = current(); versions = before.map((one) => (one.id === now?.id ? now : one)); keep(); drawAll(); } });
+        toast(tx`Görünüm ${versions.length - 1} videoya geçti`, { action: tx('Geri al'), run: () => { const now = current(); versions = before.map((one) => (one.id === now?.id ? now : one)); keep(); drawAll(); } });
       },
       close() { editing = null; drawStage(); },
       reopen: drawStage, slow, typed: () => options.text,
@@ -796,7 +797,7 @@ export function show(view, picked, navigate = () => {}) {
     });
     leaveLyrics = () => { words.close(); leaveLyrics = () => {}; };
     words.refresh();
-    stage.replaceChildren(el('div.row', {}, el('button', { onclick() { leaveLyrics(); drawSide(); drawStage(); } }, 'Videolara dön')), words.element);
+    stage.replaceChildren(el('div.row', {}, el('button', { onclick() { leaveLyrics(); drawSide(); drawStage(); } }, tx('Videolara dön'))), words.element);
   }
   let leaveLyrics = () => {};
 
@@ -812,7 +813,7 @@ export function show(view, picked, navigate = () => {}) {
   // --- Açılış ---
   const first = picked ?? track ?? songs()[0];
   if (!first?.analysis?.audible) {
-    view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, 'Önce bir şarkı lazım'), el('p.dim', {}, 'Kütüphaneye bir şarkı ekle, sonra buraya dön.'))));
+    view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, tx('Önce bir şarkı lazım')), el('p.dim', {}, tx('Kütüphaneye bir şarkı ekle, sonra buraya dön.')))));
   } else {
     view.replaceChildren(el('section.shorts', {}, side, stage));
     if (first.path !== track?.path) choose(first);

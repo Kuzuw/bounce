@@ -2,6 +2,7 @@
  * Görüntü paketleri: hangileri var, hangileri açık, klipleri nereden gelir.
  * Sekme kapansa da sürer; arayüz `watch` ile haberdar olur.
  */
+import { tx } from '../words.js';
 import { call, listen } from '../backend.js';
 import { attempt, toast } from '../dom.js';
 import { byTitle } from './archive.js';
@@ -85,7 +86,7 @@ function makeRoom(count, mine) {
 /** İşi yürütür, ilerlemesini yazar, hatasını söyler. Aynı paket için ikinci iş başlamaz. */
 async function job(id, run) {
   if (jobs.has(id)) return;
-  const state = { text: 'Hazırlanıyor', percent: 0, stopped: false };
+  const state = { text: tx('Hazırlanıyor'), percent: 0, stopped: false };
   jobs.set(id, state);
   tell('is');
   const say = (text, percent = state.percent) => { Object.assign(state, { text, percent }); tell('is'); };
@@ -134,11 +135,11 @@ async function clipsFrom(file, many, { trim, seed, say, stopped }) {
   if (isImage(file.name)) return [await importClip(file)];
   const seconds = await measure(file.path);
   if (!(seconds > shots.LONG) || await isTake(file.path, seconds)) {
-    return [await importClip(file, (done) => say(`${file.name} hazırlanıyor`, done * 100), many > 12 ? 1 : many > 6 ? 2 : 3)];
+    return [await importClip(file, (done) => say(tx`${file.name} hazırlanıyor`, done * 100), many > 12 ? 1 : many > 6 ? 2 : 3)];
   }
   const want = Math.round(Math.min(SHOTS, Math.max(6, seconds / 6)) / Math.max(1, Math.min(4, many / 2)));
-  const found = await shots.split(file, { want, trim, seed, stopped, progress: (count) => say(`${file.name}: ${count} sahne bulundu`, (count / want) * 100) });
-  if (!found.length) toast(`${file.name} içinde kullanılabilir sahne bulamadım`);
+  const found = await shots.split(file, { want, trim, seed, stopped, progress: (count) => say(tx`${file.name}: ${count} sahne bulundu`, (count / want) * 100) });
+  if (!found.length) toast(tx`${file.name} içinde kullanılabilir sahne bulamadım`);
   return found;
 }
 
@@ -150,11 +151,11 @@ export function fill(id, name, files, { trim = false, seed = Date.now() % 2 ** 3
     const fresh = files.filter(({ path }) => ![...pack.clips, ...(pack.wanted ?? [])].some((clip) => clip.path === path));
     for (const file of fresh) {
       if (stopped()) break;
-      say(`${file.name} açılıyor`, 0);
+      say(tx`${file.name} açılıyor`, 0);
       const clips = await attempt(() => clipsFrom(file, fresh.length, { trim, seed, say, stopped }));
       if (!clips) continue;
       const room = makeRoom(clips.length, pack);
-      if (clips.length > room) { toast(`Aynı anda en fazla ${MOST_CLIPS} klip açık durabilir. Kullanmadığın paketi kapatıp tekrar dene.`); clips.splice(room).forEach(dropClip); }
+      if (clips.length > room) { toast(tx`Aynı anda en fazla ${MOST_CLIPS} klip açık durabilir. Kullanmadığın paketi kapatıp tekrar dene.`); clips.splice(room).forEach(dropClip); }
       pack.clips = [...pack.clips, ...clips.map((clip) => ({ ...clip, credit: file.credit }))];
       clips.filter((clip) => clip.shot).forEach(shots.keep);
       tell('klip');
@@ -184,18 +185,18 @@ async function bring(files, name, say, stopped, options) {
   received = (url, bytes) => {
     if (!files.some((file) => file.url === url)) return;
     progress.set(url, bytes / 1e6);
-    if (total) { const mb = [...progress.values()].reduce((sum, one) => sum + one, 0); say(`İniyor, ${Math.round(mb)} / ${total} MB`, (mb / total) * 70); }
+    if (total) { const mb = [...progress.values()].reduce((sum, one) => sum + one, 0); say(tx`İniyor, ${Math.round(mb)} / ${total} MB`, (mb / total) * 70); }
   };
   const queue = [...files];
   const work = async () => {
     for (let file; (file = queue.shift()) && !stopped();) {
-      const got = await call('clip_fetch', { url: file.url, name: file.name, credit: file.credit || 'Kamu malı', pack: name }).catch((error) => { if (!stopped()) options.failed = error; return null; });
+      const got = await call('clip_fetch', { url: file.url, name: file.name, credit: file.credit || tx('Kamu malı'), pack: name }).catch((error) => { if (!stopped()) options.failed = error; return null; });
       down++;
       if (!got || stopped()) continue;
-      if (!total) say(`${down} / ${files.length} klip indi`, (down / files.length) * 70);
-      const found = await shots.split(got, { ...options, stopped, progress: (count) => { if (files.length === 1) say(`${count} / ${options.want} sahne seçildi`, 70 + (count / options.want) * 30); } }).catch(() => []);
+      if (!total) say(tx`${down} / ${files.length} klip indi`, (down / files.length) * 70);
+      const found = await shots.split(got, { ...options, stopped, progress: (count) => { if (files.length === 1) say(tx`${count} / ${options.want} sahne seçildi`, 70 + (count / options.want) * 30); } }).catch(() => []);
       clips.push(...found.map((clip) => ({ ...clip, credit: file.credit })));
-      if (files.length > 1) say(`${++done} / ${files.length} klip hazır`, 30 + (done / files.length) * 70);
+      if (files.length > 1) say(tx`${++done} / ${files.length} klip hazır`, 30 + (done / files.length) * 70);
     }
   };
   await Promise.all(Array.from({ length: Math.min(3, files.length) }, work));
@@ -206,10 +207,10 @@ async function bring(files, name, say, stopped, options) {
 /** Hazır filmlerden biri. Film bir kez iner; `seed` değişince içinden başka sahneler gelir. */
 export function addFilm(film) {
   return job(`film:${film.id}`, async (say, stopped) => {
-    say('Film aranıyor', 0);
+    say(tx('Film aranıyor'), 0);
     const known = await byTitle(film.files);
     const names = film.files.filter((file) => known.has(file));
-    if (!names.length) throw 'Bu film arşivden kalkmış. Başka bir tane dene.';
+    if (!names.length) throw tx('Bu film arşivden kalkmış. Başka bir tane dene.');
     const files = (film.all ? names : names.slice(0, 1)).map((file) => ({ ...known.get(file), name: file.replace(/\.\w+$/, '') }));
     const options = { want: Math.ceil(SHOTS / files.length), calm: film.calm, seed: Math.floor(Math.random() * 2 ** 31) };
     const clips = await bring(files, film.name, say, stopped, options);
@@ -220,10 +221,10 @@ export function addFilm(film) {
 /** Stok video teması; her basışta başka klipler. */
 export function addTheme(theme) {
   return job(`tema:${theme.id}`, async (say, stopped) => {
-    say('Klipler aranıyor', 0);
+    say(tx('Klipler aranıyor'), 0);
     const rand = random(Math.floor(Math.random() * 2 ** 31));
     const files = await stock.gather(theme, THEME_CLIPS, rand);
-    if (!files.length) throw 'Bu temada klip çıkmadı, birazdan tekrar dene';
+    if (!files.length) throw tx('Bu temada klip çıkmadı, birazdan tekrar dene');
     const options = { want: 2, calm: theme.calm, seed: Math.floor(rand() * 2 ** 31) };
     const clips = await bring(files, theme.name, say, stopped, options);
     settle(`tema:${theme.id}`, theme.name, clips, options, stopped());
@@ -232,7 +233,7 @@ export function addTheme(theme) {
 
 function settle(id, name, clips, { failed }, stopped) {
   if (stopped && clips.length < 6) return clips.forEach(dropClip);
-  if (!clips.length) throw failed ?? 'Bu kaynaktan kullanılabilir sahne çıkmadı';
+  if (!clips.length) throw failed ?? tx('Bu kaynaktan kullanılabilir sahne çıkmadı');
   refill(add(id, name), clips);
 }
 
@@ -249,7 +250,7 @@ export function again(pack) {
     const clips = [];
     for (const file of files) {
       const want = Math.ceil(SHOTS / files.length);
-      clips.push(...await shots.split(file, { want, trim: pack.trim, seed: Math.floor(Math.random() * 2 ** 31), stopped, progress: (count) => say(`${count} / ${want} sahne seçildi`, (count / want) * 100) }));
+      clips.push(...await shots.split(file, { want, trim: pack.trim, seed: Math.floor(Math.random() * 2 ** 31), stopped, progress: (count) => say(tx`${count} / ${want} sahne seçildi`, (count / want) * 100) }));
     }
     if (clips.length) refill(pack, clips);
   });
@@ -294,7 +295,7 @@ export function load(pack) {
         const file = open[i];
         slots[i] = await (file.shot ? shots.restore({ path: file.path, name: file.name }, file.shot) : importClip(file, undefined, open.length > 12 ? 1 : open.length > 6 ? 2 : 3)).catch(() => null);
         if (slots[i]) slots[i].credit = file.credit;
-        say(`${++done} / ${open.length} klip açılıyor`, (done / open.length) * 100);
+        say(tx`${++done} / ${open.length} klip açılıyor`, (done / open.length) * 100);
       }
     };
     await Promise.all(Array.from({ length: 3 }, work));

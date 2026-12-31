@@ -1,11 +1,12 @@
+import { tx } from '../words.js';
 /**
  * Ücretsiz klip arşivi: Wikimedia Commons. Hesap ya da anahtar istemez.
  * Yalnızca serbest (kamu malı, CC0) ve tek şartı isim yazmak olan (CC BY) videolar gösterilir.
  */
 const API = 'https://commons.wikimedia.org/w/api.php';
 export const TOPICS = [
-  ['Gece şehri', 'city night timelapse'], ['Yol', 'driving road night'], ['Tren', 'train ride window'], ['Deniz', 'sea waves beach'], ['Yağmur', 'rain window'], ['Kuşlar', 'birds flying flock'],
-  ['Çiçek', 'flowers wind field'], ['Balık', 'fish aquarium jellyfish'], ['Kalabalık', 'crowd street walking'], ['Dans', 'dance'], ['Bulut', 'clouds timelapse'], ['Ateş', 'fire flames'], ['Uzay', 'space earth ISS'], ['Eski film', 'silent film 1920s'],
+  [tx('Gece şehri'), 'city night timelapse'], [tx('Yol'), 'driving road night'], [tx('Tren'), 'train ride window'], [tx('Deniz'), 'sea waves beach'], [tx('Yağmur'), 'rain window'], [tx('Kuşlar'), 'birds flying flock'],
+  [tx('Çiçek'), 'flowers wind field'], [tx('Balık'), 'fish aquarium jellyfish'], [tx('Kalabalık'), 'crowd street walking'], [tx('Dans'), 'dance'], [tx('Bulut'), 'clouds timelapse'], [tx('Ateş'), 'fire flames'], [tx('Uzay'), 'space earth ISS'], [tx('Eski film'), 'silent film 1920s'],
 ];
 
 const plainText = (html = '') => new DOMParser().parseFromString(html, 'text/html').body.textContent.trim().replace(/\s+/g, ' ');
@@ -51,7 +52,7 @@ export async function byTitle(titles) {
   try {
     answer = await (await fetch(`${API}?${query}`)).json();
   } catch {
-    throw 'Film arşivine ulaşılamadı. İnternetini kontrol edip tekrar dene.';
+    throw tx('Film arşivine ulaşılamadı. İnternetini kontrol edip tekrar dene.');
   }
   const found = new Map();
   for (const { title, videoinfo } of answer.query?.pages ?? []) {
@@ -83,9 +84,9 @@ async function page(words, offset) {
   try {
     answer = await (await fetch(`${API}?${query}`)).json();
   } catch {
-    throw 'Arşive ulaşılamadı. İnternetini kontrol edip tekrar dene.';
+    throw tx('Arşive ulaşılamadı. İnternetini kontrol edip tekrar dene.');
   }
-  if (answer.error) throw 'Arşiv şu an çok yoğun. Birazdan tekrar dene.';
+  if (answer.error) throw tx('Arşiv şu an çok yoğun. Birazdan tekrar dene.');
   const pages = (answer.query?.pages ?? []).sort((a, b) => a.index - b.index);
   return { found: pages.map(read).filter(Boolean), next: answer.continue?.gsroffset ?? null };
 }

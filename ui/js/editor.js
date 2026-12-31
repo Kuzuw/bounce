@@ -1,3 +1,4 @@
+import { tx } from './words.js';
 import { clipLength, load, playClips, release, totalLength } from './audio.js';
 import { call } from './backend.js';
 import { accent, attempt, bpmName, clearToast, el, icon, keyColor, keyName, lufsName, surface, time, toast } from './dom.js';
@@ -46,13 +47,13 @@ function createEditor(view, track) {
   let zoom = 1, offset = 0;
   let closed = false, dirty = false;
 
-  const canvas = el('canvas', { tabIndex: 0, ariaLabel: 'Dalga formu. Boşluk çalar, S böler, Delete seçileni siler.' });
+  const canvas = el('canvas', { tabIndex: 0, ariaLabel: tx('Dalga formu. Boşluk çalar, S böler, Delete seçileni siler.') });
   const head = el('div.playhead');
-  const scroller = el('input.wave-scroll', { type: 'range', min: 0, max: 1, step: 'any', value: 0, ariaLabel: 'Dalga formunda kaydır', oninput() { offset = Number(scroller.value) * hidden(); draw(); } });
+  const scroller = el('input.wave-scroll', { type: 'range', min: 0, max: 1, step: 'any', value: 0, ariaLabel: tx('Dalga formunda kaydır'), oninput() { offset = Number(scroller.value) * hidden(); draw(); } });
   const clock = el('span', {}, '0:00.0');
-  const playButton = el('button.play', { ariaLabel: 'Çal', onclick: toggle }, icon('play'));
-  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, 'Geri al');
-  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, 'Yinele');
+  const playButton = el('button.play', { ariaLabel: tx('Çal'), onclick: toggle }, icon('play'));
+  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, tx('Geri al'));
+  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, tx('Yinele'));
   const snap = el('input', { type: 'checkbox', checked: analysis?.tempo?.confidence > 0.25 });
   const inspector = el('div.panel');
   const status = el('span.dim');
@@ -66,12 +67,12 @@ function createEditor(view, track) {
   // --- Değişiklikler ---
   function change(clips, message) {
     if (clips === project.clips) return;
-    if (!clips.length) return toast('Şarkının tamamı silinemez');
+    if (!clips.length) return toast(tx('Şarkının tamamı silinemez'));
     undo.push(project.clips);
     if (undo.length > HISTORY) undo.shift();
     redo = [];
     apply(clips);
-    if (message) toast(message, { action: 'Geri al', run: () => travel(undo, redo) });
+    if (message) toast(message, { action: tx('Geri al'), run: () => travel(undo, redo) });
   }
 
   function apply(clips) {
@@ -115,12 +116,12 @@ function createEditor(view, track) {
       onend(ended) {
         playhead = ended ? 0 : handle.position;
         playButton.replaceChildren(icon('play'));
-        playButton.ariaLabel = 'Çal';
+        playButton.ariaLabel = tx('Çal');
         movePlayhead();
       },
     });
     playButton.replaceChildren(icon('pause'));
-    playButton.ariaLabel = 'Duraklat';
+    playButton.ariaLabel = tx('Duraklat');
     if (!frame) follow();
   }
   function toggle() {
@@ -332,28 +333,28 @@ function createEditor(view, track) {
     if (closed || !regions) return;
     const next = timeline.intersect(project.clips, regions);
     const saved = total() - totalLength(next);
-    if (saved < 0.2) return toast('Kesilecek uzun bir sessizlik yok');
-    change(next, `${next.length} parça kaldı, ${time(saved)} sessizlik atıldı`);
+    if (saved < 0.2) return toast(tx('Kesilecek uzun bir sessizlik yok'));
+    change(next, tx`${next.length} parça kaldı, ${time(saved)} sessizlik atıldı`);
   }
   const auto = [
-    ['Baş ve son boşluğu at', () => {
+    [tx('Baş ve son boşluğu at'), () => {
       const next = analysis.audible ? timeline.intersect(project.clips, [analysis.audible]) : project.clips;
       const saved = total() - totalLength(next);
-      if (saved < 0.02) return toast('Baş ve sonda boşluk yok');
-      change(next, `${saved.toFixed(2)} saniye boşluk atıldı`);
+      if (saved < 0.02) return toast(tx('Baş ve sonda boşluk yok'));
+      change(next, tx`${saved.toFixed(2)} saniye boşluk atıldı`);
     }],
-    ['Vokaldeki sessizlikleri kes', cutSilences],
-    ['Bölümlere ayır', () => {
+    [tx('Vokaldeki sessizlikleri kes'), cutSilences],
+    [tx('Bölümlere ayır'), () => {
       const next = timeline.splitAtSources(project.clips, analysis.sections.slice(1).map((section) => section.start));
-      if (next.length === project.clips.length) return toast('Ayrılacak yeni bir bölüm yok');
-      change(next, `${next.length} bölüm. Birine tıklayıp taşıyabilir ya da silebilirsin.`);
+      if (next.length === project.clips.length) return toast(tx('Ayrılacak yeni bir bölüm yok'));
+      change(next, tx`${next.length} bölüm. Birine tıklayıp taşıyabilir ya da silebilirsin.`);
     }],
-    ['15 sn kesit', () => highlight(analysis.highlight_15)],
-    ['30 sn kesit', () => highlight(analysis.highlight_30)],
+    [tx('15 sn kesit'), () => highlight(analysis.highlight_15)],
+    [tx('30 sn kesit'), () => highlight(analysis.highlight_30)],
   ];
   function highlight(region) {
-    if (!region) return toast('Bu şarkıdan kesit çıkmadı');
-    change([{ start: region.start, end: region.end, gain_db: 0, fade_in: 0, fade_out: 0.4 }], `${time(region.start)} – ${time(region.end)} arası seçildi`);
+    if (!region) return toast(tx('Bu şarkıdan kesit çıkmadı'));
+    change([{ start: region.start, end: region.end, gain_db: 0, fade_in: 0, fade_out: 0.4 }], tx`${time(region.start)} – ${time(region.end)} arası seçildi`);
     playhead = 0;
     movePlayhead();
   }
@@ -379,29 +380,29 @@ function createEditor(view, track) {
     inspector.replaceChildren(...[
       range
         ? [
-            el('h2', {}, selection ? `Seçim, ${time(range[1] - range[0], 1)}` : `${sectionAt(clip) ?? `Parça ${picked + 1}`}, ${time(range[1] - range[0], 1)}`),
+            el('h2', {}, selection ? tx`Seçim, ${time(range[1] - range[0], 1)}` : `${sectionAt(clip) ?? tx`Parça ${picked + 1}`}, ${time(range[1] - range[0], 1)}`),
             el('div.row.wrap', {},
-              el('button', { onclick: removeRange, title: 'Delete' }, 'Sil'),
-              el('button', { onclick: keepRange }, 'Yalnızca bunu bırak')),
+              el('button', { onclick: removeRange, title: 'Delete' }, tx('Sil')),
+              el('button', { onclick: keepRange }, tx('Yalnızca bunu bırak'))),
           ]
-        : el('h2', {}, 'Şarkı'),
+        : el('h2', {}, tx('Şarkı')),
       clip && !selection && [
-        number('Ses', 'gain_db', 12, 0.5, ' dB'),
-        number('Giriş geçişi', 'fade_in', Math.min(10, clipLength(clip)), 0.1, ' sn'),
-        number('Çıkış geçişi', 'fade_out', Math.min(10, clipLength(clip)), 0.1, ' sn'),
+        number(tx('Ses'), 'gain_db', 12, 0.5, ' dB'),
+        number(tx('Giriş geçişi'), 'fade_in', Math.min(10, clipLength(clip)), 0.1, ' sn'),
+        number(tx('Çıkış geçişi'), 'fade_out', Math.min(10, clipLength(clip)), 0.1, ' sn'),
         el('div.row', {},
-          el('button', { onclick: () => shift(-1), disabled: picked === 0 }, 'Öne al'),
-          el('button', { onclick: () => shift(1), disabled: picked === project.clips.length - 1 }, 'Arkaya al')),
+          el('button', { onclick: () => shift(-1), disabled: picked === 0 }, tx('Öne al')),
+          el('button', { onclick: () => shift(1), disabled: picked === project.clips.length - 1 }, tx('Arkaya al'))),
       ],
       !range && el('dl.facts', {}, [
         ['BPM', bpmName(analysis?.tempo)],
-        ['Ton', keyName(analysis?.key)],
+        [tx('Ton'), keyName(analysis?.key)],
         ['LUFS', lufsName(analysis?.loudness)],
-        ['Tepe', `${analysis?.loudness.peak_db.toFixed(1)} dB`],
-        ['Patlama', analysis?.loudness.clips ? `${analysis.loudness.clips} yerde` : 'Yok'],
-        ['Biçim', `${(analysis?.rate ?? 0) / 1000} kHz`],
+        [tx('Tepe'), `${analysis?.loudness.peak_db.toFixed(1)} dB`],
+        [tx('Patlama'), analysis?.loudness.clips ? tx`${analysis.loudness.clips} yerde` : tx('Yok')],
+        [tx('Biçim'), `${(analysis?.rate ?? 0) / 1000} kHz`],
       ].map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))),
-      !range && project.clips.length === 1 && el('p.dim', {}, 'Dalga formunda sürükleyerek bir yer seç. Ctrl ve fare tekerleğiyle yakınlaş.'),
+      !range && project.clips.length === 1 && el('p.dim', {}, tx('Dalga formunda sürükleyerek bir yer seç. Ctrl ve fare tekerleğiyle yakınlaş.')),
     ].flat().filter(Boolean));
   }
 
@@ -449,21 +450,21 @@ function createEditor(view, track) {
 
   const buttons = auto.map(([name, run]) => el('button', { onclick: run, disabled: true }, name));
   const splitting = el('span.row');
-  const exportButton = el('button.main', { onclick: exportSong, disabled: true }, 'Dışa aktar');
+  const exportButton = el('button.main', { onclick: exportSong, disabled: true }, tx('Dışa aktar'));
   view.replaceChildren(el('section.page', {},
     el('div.head', {}, el('h1', {}, track.name), status, el('span.grow'), undoButton, redoButton, exportButton),
-    el('div.tools', {}, el('span.dim', {}, 'Otomatik:'), buttons, el('span.gap'),
-      el('button', { onclick: () => change(timeline.split(project.clips, snapped(playhead))), title: 'S' }, 'Buradan böl'),
-      el('button', { onclick: () => { picked = null; change(timeline.whole(buffer?.duration ?? total())); } }, 'Baştan başla'),
-      el('span.gap'), el('button', { onclick: () => exportStems(track, splitting), title: 'Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının tamamı ayrılır.' }, 'Vokali ayır'), splitting),
+    el('div.tools', {}, el('span.dim', {}, tx('Otomatik:')), buttons, el('span.gap'),
+      el('button', { onclick: () => change(timeline.split(project.clips, snapped(playhead))), title: 'S' }, tx('Buradan böl')),
+      el('button', { onclick: () => { picked = null; change(timeline.whole(buffer?.duration ?? total())); } }, tx('Baştan başla')),
+      el('span.gap'), el('button', { onclick: () => exportStems(track, splitting), title: tx('Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının tamamı ayrılır.') }, tx('Vokali ayır')), splitting),
     el('div', {}, el('div.wave', {}, canvas, head), scroller),
-    el('div.row', {}, playButton, clock, el('span.grow'), el('label.row', {}, snap, 'Vuruşa yapış')),
+    el('div.row', {}, playButton, clock, el('span.grow'), el('label.row', {}, snap, tx('Vuruşa yapış'))),
     el('div.editor-lower', {}, words.element, inspector)));
   const resize = new ResizeObserver(() => draw());
   resize.observe(canvas);
   refresh();
 
-  status.textContent = 'Açılıyor…';
+  status.textContent = tx('Açılıyor…');
   attempt(async () => {
     const [saved, loaded] = await Promise.all([call('project_load', { path: track.path }), load(track)]);
     if (closed) return;

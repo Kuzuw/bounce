@@ -10,6 +10,7 @@ derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 - Aynı sayfada dosya dönüştürücü: ses, video ve görseller. Mesela videodan MP3, WAV'dan FLAC, videodan GIF.
 - Bir sitedeyken adres çubuğunun yanındaki düğmeyle sayfadan çıkmadan indiriyorsun.
 - Hepsi bilgisayarında çalışıyor, dosyan hiçbir sunucuya gitmiyor. İndirici ilk kullanımda bir kez kuruluyor.
+- Bounce artık İngilizce de var: Ayarlar > Görünüm > Dil. Yeni kuranlarda Windows'un dilini alıyor, sende Türkçe kalıyor.
 
 ## 2.3.1
 

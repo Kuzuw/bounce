@@ -1,4 +1,5 @@
 /** Günlük ve "Sorun bildir". Kayıt bu bilgisayarda durur; rapor ancak kullanıcı kopyalarsa bir yere gider. */
+import { tx } from './words.js';
 import { call, onSlow, saveFile } from './backend.js';
 import { attempt, dialog, el, onfail, toast } from './dom.js';
 
@@ -9,7 +10,7 @@ const clock = () => new Date().toLocaleString('sv-SE');
 /** Şarkı adları rapora girmesin; en uzun ad önce değişir ki parçası kalmasın. */
 function mask(text) {
   const songs = [...new Set(names().flatMap((name) => [name, name.replace(/\.[^.]+$/, '')]))].filter((name) => name.length > 2).sort((a, b) => b.length - a.length);
-  return songs.reduce((all, name) => all.replaceAll(name, '«şarkı»'), text);
+  return songs.reduce((all, name) => all.replaceAll(name, tx('«şarkı»')), text);
 }
 export function note(text) {
   waiting.push(`${clock()} ${mask(String(text)).slice(0, 700)}`);
@@ -34,26 +35,26 @@ export function start(songs) {
 }
 
 export async function openReport() {
-  const what = el('textarea', { rows: 3, ariaLabel: 'Ne oldu?', placeholder: 'Ne yapıyordun, ne oldu? Mesela: Shorts’ta videoyu kaydederken dondu.' });
-  const facts = el('textarea.code', { rows: 11, spellcheck: false, ariaLabel: 'Rapora girecek bilgiler', value: 'Toplanıyor…' });
-  const copy = el('button.main', { disabled: true }, 'Raporu kopyala'), save = el('button', { disabled: true }, 'Dosya olarak kaydet');
-  const text = () => `BOUNCE SORUN RAPORU, ${clock()}\n\nNe oldu: ${what.value.trim() || 'yazılmadı'}\n\n${facts.value}`;
+  const what = el('textarea', { rows: 3, ariaLabel: tx('Ne oldu?'), placeholder: tx('Ne yapıyordun, ne oldu? Mesela: Shorts’ta videoyu kaydederken dondu.') });
+  const facts = el('textarea.code', { rows: 11, spellcheck: false, ariaLabel: tx('Rapora girecek bilgiler'), value: tx('Toplanıyor…') });
+  const copy = el('button.main', { disabled: true }, tx('Raporu kopyala')), save = el('button', { disabled: true }, tx('Dosya olarak kaydet'));
+  const text = () => tx`BOUNCE SORUN RAPORU, ${clock()}\n\nNe oldu: ${what.value.trim() || tx('yazılmadı')}\n\n${facts.value}`;
   dialog('pick.wide', (close) => [
-    el('h2', {}, 'Sorun bildir'),
+    el('h2', {}, tx('Sorun bildir')),
     what,
-    el('details', {}, el('summary', {}, 'Rapora girecek bilgiler'), el('p.dim', {}, 'Sürüm, bilgisayarın özellikleri ve son hatalar. Şarkı adların, Windows kullanıcı adın ve anahtarların girmez. İstemediğin satırı silebilirsin.'), facts),
-    el('p.dim', {}, 'Kopyaladığını Claude ile sohbetine yapıştır. Ekran görüntüsü de iyi olur: Win + Shift + S ile al, sohbete Ctrl + V.'),
-    el('div.row', {}, save, el('span.grow'), el('button', { onclick: () => close() }, 'Vazgeç'), copy),
+    el('details', {}, el('summary', {}, tx('Rapora girecek bilgiler')), el('p.dim', {}, tx('Sürüm, bilgisayarın özellikleri ve son hatalar. Şarkı adların, Windows kullanıcı adın ve anahtarların girmez. İstemediğin satırı silebilirsin.')), facts),
+    el('p.dim', {}, tx('Kopyaladığını Claude ile sohbetine yapıştır. Ekran görüntüsü de iyi olur: Win + Shift + S ile al, sohbete Ctrl + V.')),
+    el('div.row', {}, save, el('span.grow'), el('button', { onclick: () => close() }, tx('Vazgeç')), copy),
   ]);
   copy.onclick = () => attempt(async () => {
     await navigator.clipboard.writeText(text());
     document.querySelector('dialog[open]')?.close();
-    toast('Rapor kopyalandı, sohbete Ctrl + V ile yapıştır');
+    toast(tx('Rapor kopyalandı, sohbete Ctrl + V ile yapıştır'));
   });
-  save.onclick = () => attempt(async () => { if (await saveFile('Bounce sorun raporu.txt', text())) toast('Rapor kaydedildi'); });
+  save.onclick = () => attempt(async () => { if (await saveFile(tx('Bounce sorun raporu.txt'), text())) toast(tx('Rapor kaydedildi')); });
   what.focus();
   await flush();
   const found = await attempt(() => call('diary_facts'));
-  facts.value = found ? mask([`Bounce ${found.version}, WebView2 ${found.webview}, ekran ${innerWidth}x${innerHeight} @${devicePixelRatio}`, found.computer, '\nSon olanlar:', found.diary.trim() || 'kayıt yok', found.engine && `\nSöz motorunun son hatası:\n${found.engine.trim()}`].filter(Boolean).join('\n')) : 'Bilgiler okunamadı';
+  facts.value = found ? mask([tx`Bounce ${found.version}, WebView2 ${found.webview}, ekran ${innerWidth}x${innerHeight} @${devicePixelRatio}`, found.computer, tx('\nSon olanlar:'), found.diary.trim() || tx('kayıt yok'), found.engine && tx`\nSöz motorunun son hatası:\n${found.engine.trim()}`].filter(Boolean).join('\n')) : tx('Bilgiler okunamadı');
   copy.disabled = save.disabled = false;
 }

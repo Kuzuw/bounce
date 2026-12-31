@@ -2,6 +2,7 @@
 const COMMANDS: &[&str] = &[
     "settings_get",
     "keys_set",
+    "language_set",
     "tab_open",
     "tab_show",
     "tab_close",

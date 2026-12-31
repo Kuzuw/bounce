@@ -1,8 +1,9 @@
 /** İnen paketler: söz modelleri, montaj masası, klipler. Nereye ineceklerini kullanıcı seçer. */
+import { tx, heard, locale } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, el, toast } from './dom.js';
 
-export const sizeName = (mb) => (mb >= 1000 ? `${(mb / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} GB` : `${Math.round(mb)} MB`);
+export const sizeName = (mb) => (mb >= 1000 ? `${(mb / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} GB` : `${Math.round(mb)} MB`);
 
 let onMove = () => {}, onStep = () => {};
 listen('storage-progress', (percent) => onMove(percent));
@@ -14,15 +15,15 @@ export async function choosePlace(kind, say = () => {}) {
   return path ? setPlace(kind, path, say) : false;
 }
 async function setPlace(kind, path, say = () => {}) {
-  onMove = (percent) => say(`Dosyalar taşınıyor, %${percent}`);
-  say('Klasör hazırlanıyor…');
+  onMove = (percent) => say(tx`Dosyalar taşınıyor, %${percent}`);
+  say(tx('Klasör hazırlanıyor…'));
   const done = await attempt(async () => { await call('storage_set', { kind, path }); return true; });
   onMove = () => {};
   say('');
   return Boolean(done);
 }
 
-const freeText = ({ path, free_mb: free }) => `${path}${free === null ? '' : `, ${sizeName(free)} boş`}`;
+const freeText = ({ path, free_mb: free }) => `${path}${free === null ? '' : tx`, ${sizeName(free)} boş`}`;
 
 /** İndirmeden önce boyutu ve yeri gösterir; başka disk seçilebilir. Onaylanırsa true. */
 export async function confirmDownload(title, megabytes, extra = 0) {
@@ -38,11 +39,11 @@ export async function confirmDownload(title, megabytes, extra = 0) {
       const roomy = drives.filter((drive) => drive.free_mb > megabytes + extra + 300).sort((a, b) => b.free_mb - a.free_mb)[0];
       box.replaceChildren(...[
         el('h2', {}, title),
-        el('p', {}, `${sizeName(megabytes)} inecek. Bir kez iner, sonra internet gerekmez.`),
-        el('div.list-row', {}, el('span.grow', {}, freeText(models)), el('button', { onclick: change }, 'Başka yer seç')),
-        short ? el('p.warn', {}, `Bu diskte yer yetmiyor.${roomy ? ` ${roomy.name} diskinde ${sizeName(roomy.free_mb)} boş yer var, orayı seç.` : ' Önce yer açman gerek.'}`) : null,
+        el('p', {}, tx`${sizeName(megabytes)} inecek. Bir kez iner, sonra internet gerekmez.`),
+        el('div.list-row', {}, el('span.grow', {}, freeText(models)), el('button', { onclick: change }, tx('Başka yer seç'))),
+        short ? el('p.warn', {}, tx`Bu diskte yer yetmiyor.${roomy ? tx` ${roomy.name} diskinde ${sizeName(roomy.free_mb)} boş yer var, orayı seç.` : tx(' Önce yer açman gerek.')}`) : null,
         note,
-        el('div.row', {}, el('span.grow'), el('button', { onclick: () => box.close() }, 'Vazgeç'), el('button.main', { disabled: short, autofocus: true, onclick: () => { agreed = true; box.close(); } }, 'İndir'))].filter(Boolean));
+        el('div.row', {}, el('span.grow'), el('button', { onclick: () => box.close() }, tx('Vazgeç')), el('button.main', { disabled: short, autofocus: true, onclick: () => { agreed = true; box.close(); } }, tx('İndir')))].filter(Boolean));
     };
     const change = async () => {
       await choosePlace('models', (text) => { note.textContent = text; });
@@ -61,7 +62,7 @@ export function section() {
   let state, busy = null;
   const say = el('p.dim');
   const meter = el('progress', { max: 100, value: 0 });
-  const working = el('div.panel', { hidden: true }, say, meter, el('div', {}, el('button', { onclick: () => call('lyrics_cancel') }, 'Durdur')));
+  const working = el('div.panel', { hidden: true }, say, meter, el('div', {}, el('button', { onclick: () => call('lyrics_cancel') }, tx('Durdur'))));
 
   let home = null;
   async function load() {
@@ -70,12 +71,12 @@ export function section() {
     if (state && box.isConnected !== false) draw();
   }
   async function run(name, work) {
-    if (busy) return toast('Önce süren iş bitsin');
+    if (busy) return toast(tx('Önce süren iş bitsin'));
     busy = name;
     working.hidden = false;
     meter.value = 0;
     say.textContent = name;
-    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? 'İnen dosya doğrulanıyor…' : `${name}, %${percent}`; };
+    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`${name}, %${percent}`; };
     const done = await attempt(async () => { await work(); return true; });
     onStep = () => {};
     busy = null;
@@ -84,17 +85,17 @@ export function section() {
     return done;
   }
   const place = (kind, title, about, one) => el('div.list-row', {},
-    el('div.grow', {}, el('div', {}, title), el('div.dim', {}, freeText(one)), el('div.dim', {}, `${sizeName(one.used_mb)} kullanıyor. ${about}`)),
-    el('button', { onclick: () => attempt(() => call('track_reveal', { path: one.path })) }, 'Klasörü aç'),
-    one.chosen && el('button', { onclick: async () => { if (await setPlace(kind, null, (text) => { say.textContent = text; working.hidden = !text; })) load(); } }, 'Eski yerine al'),
+    el('div.grow', {}, el('div', {}, title), el('div.dim', {}, freeText(one)), el('div.dim', {}, tx`${sizeName(one.used_mb)} kullanıyor. ${about}`)),
+    el('button', { onclick: () => attempt(() => call('track_reveal', { path: one.path })) }, tx('Klasörü aç')),
+    one.chosen && el('button', { onclick: async () => { if (await setPlace(kind, null, (text) => { say.textContent = text; working.hidden = !text; })) load(); } }, tx('Eski yerine al')),
     el('button', { onclick: async () => {
-      if (await choosePlace(kind, (text) => { say.textContent = text; working.hidden = !text; })) toast(kind === 'models' ? 'Paketler yeni yerine taşındı' : 'Yeni klipler artık oraya inecek');
+      if (await choosePlace(kind, (text) => { say.textContent = text; working.hidden = !text; })) toast(kind === 'models' ? tx('Paketler yeni yerine taşındı') : tx('Yeni klipler artık oraya inecek'));
       load();
-    } }, 'Yerini değiştir'));
+    } }, tx('Yerini değiştir')));
 
   /** Bounce açıkken site verisi taşınamaz; kapanır, taşır, kendisi açılır. */
   function moveHome(path) {
-    say.textContent = 'Bounce kapanıyor. Taşıma bitince kendisi açılır, birkaç dakika sürebilir; o sırada elle açma.';
+    say.textContent = tx('Bounce kapanıyor. Taşıma bitince kendisi açılır, birkaç dakika sürebilir; o sırada elle açma.');
     working.hidden = false;
     return attempt(() => call('home_move', { path }));
   }
@@ -109,7 +110,7 @@ export function section() {
     if (!left.length) return null;
     const size = left.filter(([kind]) => kind !== 'clips').reduce((sum, [, one]) => sum + one.used_mb, 0);
     return el('div.list-row', {},
-      el('div.grow', {}, el('div', {}, `${full.name} diskinde az yer kaldı`), el('div.dim', {}, `Bounce’un oradaki her şeyi (${sizeName(size)}) ${roomy.name} diskine geçer, yeni inenler de oraya iner. Bounce bir kez kapanıp açılır.`)),
+      el('div.grow', {}, el('div', {}, tx`${full.name} diskinde az yer kaldı`), el('div.dim', {}, tx`Bounce’un oradaki her şeyi (${sizeName(size)}) ${roomy.name} diskine geçer, yeni inenler de oraya iner. Bounce bir kez kapanıp açılır.`)),
       el('button.main', { disabled: Boolean(busy), async onclick() {
         this.disabled = true;
         const tell = (text) => { say.textContent = text; working.hidden = !text; };
@@ -117,9 +118,9 @@ export function section() {
           if (kind === 'home') return moveHome(`${roomy.name}\\`);
           if (!await setPlace(kind, `${roomy.name}\\`, tell)) return load();
         }
-        toast(`Hepsi ${roomy.name} diskinde`);
+        toast(tx`Hepsi ${roomy.name} diskinde`);
         load();
-      } }, `Hepsini ${roomy.name} diskine taşı`));
+      } }, tx`Hepsini ${roomy.name} diskine taşı`));
   }
 
   function draw() {
@@ -128,11 +129,11 @@ export function section() {
     const byName = (part) => files.find((file) => file.file.includes(part));
     const [splitter, timer, large, turbo, small] = ['roformer', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
     const packs = [
-      { name: 'En doğru sözler', about: 'Vokali ayırır, büyük modelle üç ayrı biçimde dinler, kelimeleri sese oturtur. Müzik için önerilen bu.', id: 'usta', parts: [splitter, large, timer] },
-      { name: 'Dengeli sözler', about: 'Aynısı, daha küçük modelle. İki kat hızlı.', id: 'denge', parts: [splitter, turbo, timer] },
-      { name: 'Hızlı sözler', about: 'Ayırma yapmaz, en küçük model. Konuşma ve sakin vokalde iyi.', id: 'hizli', parts: [small] },
-      { name: 'Kelime zamanlayıcı', about: 'Her kelimeyi vokalde harf harf arar, tam söylendiği ana oturtur.', id: 'zaman', parts: [splitter, timer] },
-      { name: 'Vokal ayırıcı', about: 'Şarkıyı vokal ve altyapı diye ikiye böler.', id: 'ayirma', parts: [splitter] },
+      { name: tx('En doğru sözler'), about: tx('Vokali ayırır, büyük modelle üç ayrı biçimde dinler, kelimeleri sese oturtur. Müzik için önerilen bu.'), id: 'usta', parts: [splitter, large, timer] },
+      { name: tx('Dengeli sözler'), about: tx('Aynısı, daha küçük modelle. İki kat hızlı.'), id: 'denge', parts: [splitter, turbo, timer] },
+      { name: tx('Hızlı sözler'), about: tx('Ayırma yapmaz, en küçük model. Konuşma ve sakin vokalde iyi.'), id: 'hizli', parts: [small] },
+      { name: tx('Kelime zamanlayıcı'), about: tx('Her kelimeyi vokalde harf harf arar, tam söylendiği ana oturtur.'), id: 'zaman', parts: [splitter, timer] },
+      { name: tx('Vokal ayırıcı'), about: tx('Şarkıyı vokal ve altyapı diye ikiye böler.'), id: 'ayirma', parts: [splitter] },
     ];
     const row = (pack) => {
       const missing = pack.parts.filter((part) => !part.ready);
@@ -140,54 +141,54 @@ export function section() {
       const started = missing.reduce((sum, part) => sum + part.part_mb, 0);
       return el('div.list-row', {},
         el('div.grow', {}, el('div', {}, pack.name), el('div.dim', {}, pack.about)),
-        el('span', { className: missing.length ? 'dim' : 'good' }, missing.length ? `${started ? `${sizeName(started)} / ` : ''}${sizeName(left)}` : 'Hazır'),
-        missing.length > 0 && el(started ? 'button.main' : 'button', { disabled: Boolean(busy), onclick: () => run(`${pack.name} iniyor`, () => call('lyrics_download', { id: pack.id })) }, started ? 'Kaldığı yerden sürdür' : 'İndir'));
+        el('span', { className: missing.length ? 'dim' : 'good' }, missing.length ? `${started ? `${sizeName(started)} / ` : ''}${sizeName(left)}` : tx('Hazır')),
+        missing.length > 0 && el(started ? 'button.main' : 'button', { disabled: Boolean(busy), onclick: () => run(tx`${pack.name} iniyor`, () => call('lyrics_download', { id: pack.id })) }, started ? tx('Kaldığı yerden sürdür') : tx('İndir')));
     };
     const models = files.filter((file) => file.ready || file.part_mb);
-    const remove = async (name, work) => { await attempt(work); toast(`${name} silindi`); load(); };
+    const remove = async (name, work) => { await attempt(work); toast(tx`${name} silindi`); load(); };
     box.replaceChildren(
-      el('h2', {}, 'Disklerin'),
-      el('div.disks', {}, state.drives.map((drive) => el('div', {}, el('div.row', {}, el('b.grow', {}, drive.name), el('span', { className: drive.free_mb < 3000 ? 'warn' : 'dim' }, `${sizeName(drive.free_mb)} boş`)), el('progress', { max: drive.total_mb, value: drive.total_mb - drive.free_mb })))),
+      el('h2', {}, tx('Disklerin')),
+      el('div.disks', {}, state.drives.map((drive) => el('div', {}, el('div.row', {}, el('b.grow', {}, drive.name), el('span', { className: drive.free_mb < 3000 ? 'warn' : 'dim' }, tx`${sizeName(drive.free_mb)} boş`)), el('progress', { max: drive.total_mb, value: drive.total_mb - drive.free_mb })))),
       ...[bigMove()].filter(Boolean),
-      el('h2', {}, 'Nerede dursun?'),
-      el('div', {}, place('models', 'Söz modelleri ve montaj masası', 'Yerini değiştirince inenler de taşınır.', state.models), place('clips', 'Klip paketleri', 'İnmiş paketler eski yerinde çalışmaya devam eder.', state.clips),
+      el('h2', {}, tx('Nerede dursun?')),
+      el('div', {}, place('models', tx('Söz modelleri ve montaj masası'), tx('Yerini değiştirince inenler de taşınır.'), state.models), place('clips', tx('Klip paketleri'), tx('İnmiş paketler eski yerinde çalışmaya devam eder.'), state.clips),
         home && el('div.list-row', {},
-          el('div.grow', {}, el('div', {}, 'Kayıtların ve site verisi'), el('div.dim', {}, freeText(home)), el('div.dim', {}, `${sizeName(home.used_mb)} kullanıyor. Sözlerin, çalışmaların, sitelerdeki oturumların. Taşırken Bounce kapanıp açılır.`)),
-          home.chosen && el('button', { onclick: () => moveHome(null) }, 'Eski yerine al'),
-          el('button', { async onclick() { const path = await attempt(() => call('folder_pick')); if (path) moveHome(path); } }, 'Yerini değiştir'))),
+          el('div.grow', {}, el('div', {}, tx('Kayıtların ve site verisi')), el('div.dim', {}, freeText(home)), el('div.dim', {}, tx`${sizeName(home.used_mb)} kullanıyor. Sözlerin, çalışmaların, sitelerdeki oturumların. Taşırken Bounce kapanıp açılır.`)),
+          home.chosen && el('button', { onclick: () => moveHome(null) }, tx('Eski yerine al')),
+          el('button', { async onclick() { const path = await attempt(() => call('folder_pick')); if (path) moveHome(path); } }, tx('Yerini değiştir')))),
       working,
-      el('h2', {}, 'Paketler'),
+      el('h2', {}, tx('Paketler')),
       el('div', {}, packs.map(row),
-        el('div.list-row', {}, el('div.grow', {}, el('div', {}, 'Montaj masası'), el('div.dim', {}, 'Editör > Video. Çok kanallı kurgu, geçiş, efekt, yazı, renk.')),
-          el('span', { className: montage.ready ? 'good' : 'dim' }, montage.ready ? 'Hazır' : sizeName(montage.megabytes)),
-          montage.ready ? el('button', { onclick: () => remove('Montaj masası', () => call('montage_remove')) }, 'Sil')
-            : el('button', { disabled: Boolean(busy), onclick: () => run('Montaj masası iniyor', () => call('montage_download')) }, 'İndir'))),
-      el('h2', {}, 'Söz motorunu dene'),
-      el('p.dim', {}, 'Altı saniyelik bir sesle gerçekten çalıştırır; ekran kartının kullanılıp kullanılmadığını ve bir sorun varsa nedenini söyler.'),
+        el('div.list-row', {}, el('div.grow', {}, el('div', {}, tx('Montaj masası')), el('div.dim', {}, tx('Editör > Video. Çok kanallı kurgu, geçiş, efekt, yazı, renk.'))),
+          el('span', { className: montage.ready ? 'good' : 'dim' }, montage.ready ? tx('Hazır') : sizeName(montage.megabytes)),
+          montage.ready ? el('button', { onclick: () => remove(tx('Montaj masası'), () => call('montage_remove')) }, tx('Sil'))
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx('Montaj masası iniyor'), () => call('montage_download')) }, tx('İndir')))),
+      el('h2', {}, tx('Söz motorunu dene')),
+      el('p.dim', {}, tx('Altı saniyelik bir sesle gerçekten çalıştırır; ekran kartının kullanılıp kullanılmadığını ve bir sorun varsa nedenini söyler.')),
       tester(),
-      models.length > 0 && el('h2', {}, 'İnmiş dosyalar'),
-      el('div', {}, models.map((file) => el('div.list-row', {}, el('span.grow', {}, file.use_for), el('span.dim', {}, file.ready ? sizeName(file.megabytes) : `yarım, ${sizeName(file.part_mb)} / ${sizeName(file.megabytes)}`),
-        el('button', { onclick: () => remove(file.use_for, () => call('model_remove', { file: file.file })) }, 'Sil')))));
+      models.length > 0 && el('h2', {}, tx('İnmiş dosyalar')),
+      el('div', {}, models.map((file) => el('div.list-row', {}, el('span.grow', {}, heard(file.use_for)), el('span.dim', {}, file.ready ? sizeName(file.megabytes) : tx`yarım, ${sizeName(file.part_mb)} / ${sizeName(file.megabytes)}`),
+        el('button', { onclick: () => remove(file.use_for, () => call('model_remove', { file: file.file })) }, tx('Sil'))))));
   }
 
   function tester() {
     const out = el('div.panel');
     const button = el('button', { async onclick() {
       button.disabled = true;
-      out.replaceChildren(el('p.dim', {}, 'Deneniyor, bir dakika sürebilir…'));
+      out.replaceChildren(el('p.dim', {}, tx('Deneniyor, bir dakika sürebilir…')));
       const found = await attempt(() => call('engine_check'));
       button.disabled = false;
       if (!found) return out.replaceChildren();
-      const seconds = (value) => `${value.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} saniye`;
+      const seconds = (value) => tx`${value.toLocaleString(locale, { maximumFractionDigits: 1 })} saniye`;
       const lines = [
-        found.device && el('p.good', {}, `Vokal ayırıcı çalışıyor: ${found.device}, ${seconds(found.split_seconds)}`),
-        found.ear && el('p.good', {}, `Söz modeli çalışıyor: ${seconds(found.ear_seconds)}`),
+        found.device && el('p.good', {}, tx`Vokal ayırıcı çalışıyor: ${heard(found.device)}, ${seconds(found.split_seconds)}`),
+        found.ear && el('p.good', {}, tx`Söz modeli çalışıyor: ${seconds(found.ear_seconds)}`),
         ...found.problems.map((text) => el('p.warn', {}, text)),
-        !found.device && !found.ear && !found.problems.length && el('p.dim', {}, 'Programlar yerinde ama model inmemiş. Önce yukarıdan bir paket indir.'),
-        found.problems.length > 0 && found.log && el('details', {}, el('summary', {}, 'Motorun yazdıkları'), el('pre.log', {}, found.log)),
+        !found.device && !found.ear && !found.problems.length && el('p.dim', {}, tx('Programlar yerinde ama model inmemiş. Önce yukarıdan bir paket indir.')),
+        found.problems.length > 0 && found.log && el('details', {}, el('summary', {}, tx('Motorun yazdıkları')), el('pre.log', {}, found.log)),
       ];
       out.replaceChildren(...lines.filter(Boolean));
-    } }, 'Dene');
+    } }, tx('Dene'));
     return el('div.panel', {}, el('div', {}, button), out);
   }
   load();

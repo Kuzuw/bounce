@@ -3,6 +3,7 @@
  * sözde boşluğa basılır. Yapay zekâ yok, kulağın ne duyuyorsa o; motorun çözemediği vokalde
  * en kesin yol budur.
  */
+import { tx } from './words.js';
 import { context, load, takeOver } from './audio.js';
 import { attempt, el, time, toast } from './dom.js';
 import { playSlow } from './stretch.js';
@@ -128,7 +129,7 @@ export function openTap({ player, before = [], text, from = 0, live = () => {}, 
   function drawSheet() {
     spans = [];
     sheet.replaceChildren(...(typing
-      ? [el('textarea', { rows: 4, value: lines.map((line) => line.join(' ')).join('\n'), ariaLabel: 'Sözler', placeholder: 'Bu bölümde söylenen sözleri yaz. Her satır ayrı çıkar.' })]
+      ? [el('textarea', { rows: 4, value: lines.map((line) => line.join(' ')).join('\n'), ariaLabel: tx('Sözler'), placeholder: tx('Bu bölümde söylenen sözleri yaz. Her satır ayrı çıkar.') })]
       : lines.map((words, line) => el('p', {}, words.flatMap((word, w) => {
         const index = spans.length;
         const span = el('button.word', { tabIndex: -1, onclick: () => choose(index) }, word);
@@ -275,7 +276,7 @@ export function openTap({ player, before = [], text, from = 0, live = () => {}, 
   function commit() {
     if (!typing) return true;
     const next = parse(sheet.firstChild.value);
-    if (!next.length) { sheet.firstChild.focus(); toast('Önce sözleri yaz ya da yapıştır'); return false; }
+    if (!next.length) { sheet.firstChild.focus(); toast(tx('Önce sözleri yaz ya da yapıştır')); return false; }
     typing = false;
     lines = next;
     learn();
@@ -287,41 +288,41 @@ export function openTap({ player, before = [], text, from = 0, live = () => {}, 
     done(inLines(lines, placed), known);
   }
 
-  const speeds = () => el('div.switch', { role: 'group', ariaLabel: 'Hız' }, SPEEDS.map(([value, name]) => el('button', { ariaPressed: value === speed, onclick: () => setSpeed(value) }, name)));
+  const speeds = () => el('div.switch', { role: 'group', ariaLabel: tx('Hız') }, SPEEDS.map(([value, name]) => el('button', { ariaPressed: value === speed, onclick: () => setSpeed(value) }, name)));
   function draw() {
     if (closed) return;
     element.dataset.state = state;
-    if (!ready) { controls.replaceChildren(el('span.dim', {}, 'Şarkı açılıyor…')); return; }
+    if (!ready) { controls.replaceChildren(el('span.dim', {}, tx('Şarkı açılıyor…'))); return; }
     if (state === 'sonuc') {
       const missing = result.filter((word) => !word).length;
-      note.textContent = missing ? `${missing} kelimeye sıra gelmedi, onlar yazılmayacak. Kaldığın kelimeye tıklayıp oradan sürdürebilirsin.`
-        : 'Kaçan bir yer varsa kelimeye tıkla, yalnızca oradan yeniden bas. Hepsi birden erken ya da geç geliyorsa kaydır.';
+      note.textContent = missing ? tx`${missing} kelimeye sıra gelmedi, onlar yazılmayacak. Kaldığın kelimeye tıklayıp oradan sürdürebilirsin.`
+        : tx('Kaçan bir yer varsa kelimeye tıkla, yalnızca oradan yeniden bas. Hepsi birden erken ya da geç geliyorsa kaydır.');
       const value = el('output', {}, `${Math.round(shift * 1000)} ms`);
       controls.replaceChildren(
-        el('button', { onclick: () => { if (playing) { stop(); draw(); } else listen(picked === null ? 0 : placed[picked]?.start); } }, playing ? 'Durdur' : picked === null ? 'Dinle' : 'Buradan dinle'),
-        el('button', { onclick: again }, picked === null ? 'Baştan bas' : 'Buradan yeniden bas'), speeds(),
-        el('label.slider', {}, 'Kaydır', el('input', { type: 'range', min: -300, max: 300, step: 10, value: shift * 1000, ariaLabel: 'Bastığın sözleri kaydır', oninput() { shift = this.value / 1000; value.textContent = `${this.value} ms`; settle(); } }), value),
-        ...(stuck ? [el('label.check', { title: 'Bastığın yerin yakınında kelimeyi vokalde arar, tam oraya oturtur' }, el('input', { type: 'checkbox', checked: stick, onchange() { stick = this.checked; localStorage.setItem('soz-yapistir', stick ? 'evet' : 'hayir'); settle(); } }), 'Vokale yapıştır')] : []),
-        el('span.grow'), el('button.main', { onclick: save }, 'Kaydet'));
+        el('button', { onclick: () => { if (playing) { stop(); draw(); } else listen(picked === null ? 0 : placed[picked]?.start); } }, playing ? tx('Durdur') : picked === null ? tx('Dinle') : tx('Buradan dinle')),
+        el('button', { onclick: again }, picked === null ? tx('Baştan bas') : tx('Buradan yeniden bas')), speeds(),
+        el('label.slider', {}, tx('Kaydır'), el('input', { type: 'range', min: -300, max: 300, step: 10, value: shift * 1000, ariaLabel: tx('Bastığın sözleri kaydır'), oninput() { shift = this.value / 1000; value.textContent = `${this.value} ms`; settle(); } }), value),
+        ...(stuck ? [el('label.check', { title: tx('Bastığın yerin yakınında kelimeyi vokalde arar, tam oraya oturtur') }, el('input', { type: 'checkbox', checked: stick, onchange() { stick = this.checked; localStorage.setItem('soz-yapistir', stick ? 'evet' : 'hayir'); settle(); } }), tx('Vokale yapıştır'))] : []),
+        el('span.grow'), el('button.main', { onclick: save }, tx('Kaydet')));
     } else if (state === 'basiyor') {
-      note.textContent = `Her yeni ${byLine ? 'satır başlarken' : 'sözde'} boşluğa bas. Kaçırırsan geri silme tuşu bir adım geri alır, Enter bitirir.`;
+      note.textContent = tx`Her yeni ${byLine ? tx('satır başlarken') : tx('sözde')} boşluğa bas. Kaçırırsan geri silme tuşu bir adım geri alır, Enter bitirir.`;
       controls.replaceChildren(
-        el('button.main.big', { onpointerdown: (event) => { event.preventDefault(); tap(event); } }, byLine ? 'Sıradaki satır (boşluk)' : 'Sıradaki söz (boşluk)'),
-        speeds(), el('button', { onclick: back }, 'Geri al'), el('button', { onclick: pause }, 'Duraklat'), el('button', { onclick: finish }, 'Bitir'));
+        el('button.main.big', { onpointerdown: (event) => { event.preventDefault(); tap(event); } }, byLine ? tx('Sıradaki satır (boşluk)') : tx('Sıradaki söz (boşluk)')),
+        speeds(), el('button', { onclick: back }, tx('Geri al')), el('button', { onclick: pause }, tx('Duraklat')), el('button', { onclick: finish }, tx('Bitir')));
     } else if (state === 'durdu') {
-      note.textContent = 'Boşluğa basınca az geriden sürer.';
-      controls.replaceChildren(el('button.main', { onclick: () => run(start) }, 'Devam et'), speeds(), el('button', { onclick: finish }, 'Bitir'), el('button', { onclick: () => { base = 0; start = Math.max(0, from); begin(); } }, 'Baştan bas'));
+      note.textContent = tx('Boşluğa basınca az geriden sürer.');
+      controls.replaceChildren(el('button.main', { onclick: () => run(start) }, tx('Devam et')), speeds(), el('button', { onclick: finish }, tx('Bitir')), el('button', { onclick: () => { base = 0; start = Math.max(0, from); begin(); } }, tx('Baştan bas')));
     } else {
-      note.textContent = typing ? 'Yazım birebir seninki kalır.'
-        : base ? 'Bu kelimeden öncekiler olduğu gibi kalır.'
-          : known ? 'Şarkı ağır akar, her sözde boşluğa basarsın. Yalnızca bir yer kaymışsa o kelimeye tıkla, oradan başla.'
-            : 'Şarkı ağır akar, her sözde boşluğa basarsın. Aynı nakarat şarkıda tekrar ediyorsa bir kez oturtman yeter.';
+      note.textContent = typing ? tx('Yazım birebir seninki kalır.')
+        : base ? tx('Bu kelimeden öncekiler olduğu gibi kalır.')
+          : known ? tx('Şarkı ağır akar, her sözde boşluğa basarsın. Yalnızca bir yer kaymışsa o kelimeye tıkla, oradan başla.')
+            : tx('Şarkı ağır akar, her sözde boşluğa basarsın. Aynı nakarat şarkıda tekrar ediyorsa bir kez oturtman yeter.');
       controls.replaceChildren(...[
-        el('button.main', { onclick: begin }, base ? 'Buradan başla' : 'Başla'),
+        el('button.main', { onclick: begin }, base ? tx('Buradan başla') : tx('Başla')),
         speeds(),
-        el('div.switch', { role: 'group', ariaLabel: 'Neye göre' }, [[false, 'Kelime kelime'], [true, 'Satır satır']].map(([value, name]) => el('button', { ariaPressed: byLine === value, onclick() { byLine = value; if (value && base) base = firstOf(base); draw(); } }, name))),
-        !typing && el('button', { onclick() { typing = true; drawSheet(); draw(); } }, 'Sözü düzelt'),
-        el('label.slider.grow', {}, 'Başlangıç', el('input', { type: 'range', min: 0, max: Math.max(1, player.length - 1), step: 0.1, value: start, ariaLabel: 'Neresinden başlasın', oninput() { start = Number(this.value); clock.textContent = time(start, 1); } })),
+        el('div.switch', { role: 'group', ariaLabel: tx('Neye göre') }, [[false, tx('Kelime kelime')], [true, tx('Satır satır')]].map(([value, name]) => el('button', { ariaPressed: byLine === value, onclick() { byLine = value; if (value && base) base = firstOf(base); draw(); } }, name))),
+        !typing && el('button', { onclick() { typing = true; drawSheet(); draw(); } }, tx('Sözü düzelt')),
+        el('label.slider.grow', {}, tx('Başlangıç'), el('input', { type: 'range', min: 0, max: Math.max(1, player.length - 1), step: 0.1, value: start, ariaLabel: tx('Neresinden başlasın'), oninput() { start = Number(this.value); clock.textContent = time(start, 1); } })),
       ].filter(Boolean));
       clock.textContent = time(start, 1);
     }
@@ -346,7 +347,7 @@ export function openTap({ player, before = [], text, from = 0, live = () => {}, 
   document.addEventListener('keydown', keys, true);
   document.addEventListener('keyup', quiet, true);
 
-  element.append(el('div.row', {}, el('button', { onclick: () => close() }, 'Geri'), el('h2', {}, 'Boşlukla oturt'), note, el('span.grow'), clock), sheet, controls);
+  element.append(el('div.row', {}, el('button', { onclick: () => close() }, tx('Geri')), el('h2', {}, tx('Boşlukla oturt')), note, el('span.grow'), clock), sheet, controls);
   if (!typing) learn();
   drawSheet();
   draw();

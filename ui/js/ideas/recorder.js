@@ -1,4 +1,5 @@
 /** Mikrofondan kayıt: ham ses, sonunda 24 bit WAV. Kayıt bitene kadar her şey bellekte durur. */
+import { tx } from '../words.js';
 import { context, takeOver } from '../audio.js';
 
 let ready;
@@ -12,7 +13,7 @@ export async function record({ deviceId, click, heard }) {
     // Telefon görüşmesi süzgeçleri müziği bozar, hepsi kapalı.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (error) {
-    throw { NotFoundError: 'Mikrofon bulunamadı', NotAllowedError: 'Mikrofon izni yok. Windows Ayarlar, Gizlilik, Mikrofon bölümünden masaüstü uygulamalarına izin ver.', OverconstrainedError: 'Seçtiğin mikrofon takılı değil' }[error.name] ?? 'Mikrofon açılamadı. Başka bir program kullanıyor olabilir.';
+    throw { NotFoundError: tx('Mikrofon bulunamadı'), NotAllowedError: tx('Mikrofon izni yok. Windows Ayarlar, Gizlilik, Mikrofon bölümünden masaüstü uygulamalarına izin ver.'), OverconstrainedError: tx('Seçtiğin mikrofon takılı değil') }[error.name] ?? tx('Mikrofon açılamadı. Başka bir program kullanıyor olabilir.');
   }
   const ctx = context();
   // Çalan şarkı kayda karışmasın.

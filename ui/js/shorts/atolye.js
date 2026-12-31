@@ -2,6 +2,7 @@
  * Videoyu tarayıp küçük kopya çıkaran ağır işler. Sayfa donmasın diye `isci.js` içinde, ayrı bir iş parçacığında
  * çalışır. Her iş açık filmi alır, düz veri döndürür; sayfaya, belgeye dokunmaz.
  */
+import { tx } from '../words.js';
 import { difference, lightOf, look, luma, printOf } from './eye.js';
 import { random } from './plan.js';
 import * as reel from './reel.js';
@@ -215,7 +216,7 @@ async function parts(film, { parts, length: most }, progress) {
     });
     progress((i + 1) / count);
   }
-  if (!segments.length) throw 'Bu videoda görüntü bulunamadı';
+  if (!segments.length) throw tx('Bu videoda görüntü bulunamadı');
   return { seconds, segments };
 }
 

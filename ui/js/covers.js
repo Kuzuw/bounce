@@ -1,4 +1,5 @@
 /** Şarkıların kapakları. Şarkı dosyasına dokunulmaz; kapak Bounce'un kaydında durur, MP3'e çıkarken içine girer. */
+import { tx } from './words.js';
 import { call } from './backend.js';
 import { icon, el, keyColor, keyName } from './dom.js';
 import { shrink } from './theme.js';
@@ -34,7 +35,7 @@ async function thumb(track) {
 /** Şarkının karesi: kapağı ya da tonunun rengi. Üstüne gelince çalma düğmesi olur. */
 export function songTile(track, onclick) {
   const key = track.analysis?.key;
-  const box = el('button.song-tile', { ariaLabel: `${track.name} çal`, title: key ? `Ton ${keyName(key)}` : null, onclick }, el('b', {}, keyName(key)), el('i', {}, icon('play')));
+  const box = el('button.song-tile', { ariaLabel: tx`${track.name} çal`, title: key ? tx`Ton ${keyName(key)}` : null, onclick }, el('b', {}, keyName(key)), el('i', {}, icon('play')));
   box.style.setProperty('--key', keyColor(key));
   const picture = track.art ? Promise.resolve(track.art) : track.cover ? thumb(track) : null;
   picture?.then((image) => {

@@ -10,6 +10,7 @@
     "core:event:allow-unlisten",
     "allow-settings-get",
     "allow-keys-set",
+    "allow-language-set",
     "allow-tab-open",
     "allow-tab-show",
     "allow-tab-close",

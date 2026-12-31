@@ -1,4 +1,5 @@
 /** Tarayıcının biçimi: sekmeler, çubuk ve yeni sekme nasıl dursun. Renk ve yazı theme.js'tedir. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 
 /** Her ayarın ilk hâli. Buraya eklenen, ayar sayfasında ve tema dosyasında kendiliğinden geçerli olur. */
@@ -13,15 +14,15 @@ export const USUAL = {
 };
 /** Seçmeli ayarların alabileceği değerler; dosyadan gelen temada başkası kabul edilmez. */
 export const PICKS = {
-  tabs: { ust: 'Üstte', yan: 'Solda' },
-  tabLook: { klasik: 'Klasik', hap: 'Hap', kutu: 'Kutu', cizgi: 'Altı çizili' },
-  tabClose: { her: 'Hep', ustunde: 'Üstüne gelince', yok: 'Hiç' },
-  whereLook: { hap: 'Yuvarlak', kose: 'Köşeli', cizgi: 'Çerçeveli', duz: 'Zeminsiz' },
-  whereSide: { sol: 'Solda', orta: 'Ortada' },
-  favbar: { yok: 'Gizli', yeni: 'Yeni sekmede', her: 'Hep' },
-  spot: { ust: 'Yukarıda', orta: 'Ortada', alt: 'Aşağıda' },
-  clock: { yok: 'Yok', saat: 'Saat', tarih: 'Saat ve gün' },
-  tileLook: { kutu: 'Kutu', daire: 'Daire', kart: 'Kart', bos: 'Zeminsiz' },
+  tabs: { ust: tx('Üstte'), yan: tx('Solda') },
+  tabLook: { klasik: tx('Klasik'), hap: tx('Hap'), kutu: tx('Kutu'), cizgi: tx('Altı çizili') },
+  tabClose: { her: tx('Hep'), ustunde: tx('Üstüne gelince'), yok: tx('Hiç') },
+  whereLook: { hap: tx('Yuvarlak'), kose: tx('Köşeli'), cizgi: tx('Çerçeveli'), duz: tx('Zeminsiz') },
+  whereSide: { sol: tx('Solda'), orta: tx('Ortada') },
+  favbar: { yok: tx('Gizli'), yeni: tx('Yeni sekmede'), her: tx('Hep') },
+  spot: { ust: tx('Yukarıda'), orta: tx('Ortada'), alt: tx('Aşağıda') },
+  clock: { yok: tx('Yok'), saat: tx('Saat'), tarih: tx('Saat ve gün') },
+  tileLook: { kutu: tx('Kutu'), daire: tx('Daire'), kart: tx('Kart'), bos: tx('Zeminsiz') },
 };
 /** Sayıların [en az, en çok, adım] değerleri. */
 export const RANGES = {

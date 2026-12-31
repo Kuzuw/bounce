@@ -1,4 +1,5 @@
 /** Kendi yazı tipini çizme ekranı: harfi çiz, sıradakine geç, gerçek bir yazı tipi çıksın. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 import { accent, attempt, el, surface, toast } from '../dom.js';
 import { fontsReady } from './captions.js';
@@ -16,9 +17,9 @@ export async function openFontMaker(stage, name, done, close) {
   const known = kept[name];
   let drawn = structuredClone(known?.drawn ?? {}), brush = known?.brush ?? 80, letter = ORDER[0], live = null;
   let count = 1;
-  while (!known && (myFonts().includes(`El yazım ${count}`) || kept[`El yazım ${count}`])) count++;
-  const title = el('input', { value: known ? name : `El yazım ${count}`, ariaLabel: 'Yazı tipinin adı', maxLength: 40 });
-  const board = el('canvas.letter-board', { ariaLabel: 'Harfi buraya çiz' }), grid = el('div.letter-grid'), sample = el('textarea.font-sample', { rows: 2, value: 'yolu gözlemekten\nyandı bu lamba', ariaLabel: 'Deneme yazısı' });
+  while (!known && (myFonts().includes(tx`El yazım ${count}`) || kept[tx`El yazım ${count}`])) count++;
+  const title = el('input', { value: known ? name : tx`El yazım ${count}`, ariaLabel: tx('Yazı tipinin adı'), maxLength: 40 });
+  const board = el('canvas.letter-board', { ariaLabel: tx('Harfi buraya çiz') }), grid = el('div.letter-grid'), sample = el('textarea.font-sample', { rows: 2, value: tx('yolu gözlemekten\nyandı bu lamba'), ariaLabel: tx('Deneme yazısı') });
   const heading = el('h2');
 
   const paint = (g, strokes, scale, x, y, color, width = brush) => {
@@ -69,16 +70,16 @@ export async function openFontMaker(stage, name, done, close) {
     const all = complete(drawn, brush);
     grid.replaceChildren(...LETTERS.flatMap(([group, list]) => [el('h2', {}, group), el('div.letters', {}, list.map((one) => {
       const mine = drawn[one]?.length > 0;
-      const button = el('button', { ariaPressed: one === letter, title: mine ? `${one}: çizildi` : all[one] ? `${one}: başka harften geliyor, istersen çiz` : `${one}: çizilmedi`, onclick: () => pick(one) });
+      const button = el('button', { ariaPressed: one === letter, title: mine ? tx`${one}: çizildi` : all[one] ? tx`${one}: başka harften geliyor, istersen çiz` : tx`${one}: çizilmedi`, onclick: () => pick(one) });
       if (!all[one]) { button.textContent = one; button.classList.add('dim'); return button; }
       const canvas = el('canvas', { width: 56, height: 64 });
       paint(canvas.getContext('2d'), all[one], 64 / (TOP - BOTTOM + 60), 6, 50, mine ? accent() : '#a0a2ad');
       button.append(canvas);
       return button;
     }))]));
-    heading.textContent = `${letter} harfini çiz`;
+    heading.textContent = tx`${letter} harfini çiz`;
     const missing = LETTERS[0][1].filter((one) => !all[one]).length;
-    note.textContent = missing ? `En az büyük harfleri çiz, küçükler ve Ç Ğ İ Ö Ş Ü onlardan çıkar. ${missing} harf kaldı.` : 'Bütün harfler hazır. Küçük harfleri ayrıca çizersen onlar kullanılır.';
+    note.textContent = missing ? tx`En az büyük harfleri çiz, küçükler ve Ç Ğ İ Ö Ş Ü onlardan çıkar. ${missing} harf kaldı.` : tx('Bütün harfler hazır. Küçük harfleri ayrıca çizersen onlar kullanılır.');
   }
   let building;
   /** Deneme yazısı, dosyanın kendisiyle yazılır: gördüğün kaydedilenle aynıdır. */
@@ -99,15 +100,15 @@ export async function openFontMaker(stage, name, done, close) {
 
   async function save() {
     const family = title.value.trim().replace(/[\\/:*?"<>|]/g, ' ').trim();
-    if (!family) return toast('Yazı tipine bir ad ver');
-    if (!Object.values(drawn).some((strokes) => strokes.length)) return toast('Önce bir harf çiz');
-    if (family !== name && myFonts().includes(family)) return toast('Bu adda bir yazı tipin var, başka ad ver');
+    if (!family) return toast(tx('Yazı tipine bir ad ver'));
+    if (!Object.values(drawn).some((strokes) => strokes.length)) return toast(tx('Önce bir harf çiz'));
+    if (family !== name && myFonts().includes(family)) return toast(tx('Bu adda bir yazı tipin var, başka ad ver'));
     const path = await attempt(() => saveFont(family, makeFont(family, drawn, brush)));
     if (!path) return;
     await attempt(() => call('data_save', { name: 'fonts', value: { ...kept, [family]: { drawn, brush } } }));
     leave();
     done(family);
-    toast(`${family} hazır. Dosyasına çift tıklarsan Windows’a da kurulur.`, { action: 'Dosyayı göster', run: () => attempt(() => call('track_reveal', { path })) });
+    toast(tx`${family} hazır. Dosyasına çift tıklarsan Windows’a da kurulur.`, { action: tx('Dosyayı göster'), run: () => attempt(() => call('track_reveal', { path })) });
   }
   const keys = (event) => {
     if (event.target.closest('input:not([type=range]), textarea')) return;
@@ -123,10 +124,10 @@ export async function openFontMaker(stage, name, done, close) {
   const size = new ResizeObserver(() => drawBoard());
   function leave() { document.removeEventListener('keydown', keys); size.disconnect(); clearTimeout(building); if (live) document.fonts.delete(live); }
   stage.replaceChildren(el('div.font-maker', {},
-    el('div.row', {}, el('button', { onclick: () => { leave(); close(); } }, 'Vazgeç'), title, el('span.grow'), el('button.main', { onclick: save }, 'Yazı tipini kaydet')),
+    el('div.row', {}, el('button', { onclick: () => { leave(); close(); } }, tx('Vazgeç')), title, el('span.grow'), el('button.main', { onclick: save }, tx('Yazı tipini kaydet'))),
     el('div.font-columns', {},
-      el('div.font-draw', {}, el('div.row', {}, heading, el('span.grow'), el('button', { onclick: () => { drawn[letter]?.pop(); changed(); } }, 'Son çizgiyi sil'), el('button', { onclick: () => { delete drawn[letter]; changed(); } }, 'Temizle'), el('button', { onclick: () => move(1) }, 'Sıradaki harf')),
-        board, el('label.slider', {}, 'Kalınlık', el('input', { type: 'range', min: 20, max: 200, step: 5, value: brush, oninput() { brush = Number(this.value); this.nextSibling.textContent = brush; changed(); } }), el('output', {}, brush)), sample),
+      el('div.font-draw', {}, el('div.row', {}, heading, el('span.grow'), el('button', { onclick: () => { drawn[letter]?.pop(); changed(); } }, tx('Son çizgiyi sil')), el('button', { onclick: () => { delete drawn[letter]; changed(); } }, tx('Temizle')), el('button', { onclick: () => move(1) }, tx('Sıradaki harf'))),
+        board, el('label.slider', {}, tx('Kalınlık'), el('input', { type: 'range', min: 20, max: 200, step: 5, value: brush, oninput() { brush = Number(this.value); this.nextSibling.textContent = brush; changed(); } }), el('output', {}, brush)), sample),
       el('div.font-letters', {}, note, grid))));
   size.observe(board);
   await fontsReady;

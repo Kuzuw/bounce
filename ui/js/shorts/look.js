@@ -1,29 +1,30 @@
 /** Kadrajlar ve kurgu tarzları. Zemin hep siyah, görüntü ortadaki bantta durur. */
+import { tx } from '../words.js';
 import { makeStage } from './gl.js';
 import { cutAt, random } from './plan.js';
 import { drawLayout } from './viral.js';
 
 export { LOOKS, TUNE } from './gl.js';
-export const BACKS = [['siyah', 'Siyah'], ['bulanik', 'Bulanık']];
+export const BACKS = [['siyah', tx('Siyah')], ['bulanik', tx('Bulanık')]];
 /** Kurgudan bağımsız, sürgüyle açılan hareketler. */
 export const FX = { split: 0, shake: 0, flash: 0, pulse: 0 };
 export const FRAMINGS = [
-  ['genis', 'Geniş 16:9'], ['orta', 'Orta 3:2'], ['dort', 'Eski TV 4:3'], ['kare', 'Kare'], ['dar', 'Sinema'], ['dikey', 'Tam ekran'],
+  ['genis', tx('Geniş 16:9')], ['orta', tx('Orta 3:2')], ['dort', tx('Eski TV 4:3')], ['kare', tx('Kare')], ['dar', tx('Sinema')], ['dikey', tx('Tam ekran')],
 ];
 const SHAPE = { genis: 16 / 9, orta: 3 / 2, dort: 4 / 3, kare: 1, dar: 2.2, dikey: 9 / 16 };
 export const EDITS = [
-  ['sert', 'Sert kesme', 'Yalnızca vuruşta kesme, süs yok'],
-  ['vurus', 'Vuruşta yaklaş', 'Her vuruşta hafifçe içeri girer'],
-  ['punch', 'Kick ve clap', 'Kick’te içeri vurur, clap’te sarsılır'],
-  ['gecis', 'Zoom geçişi', 'Klip büyüyerek çıkar, öbürü büyükten oturur'],
-  ['don', 'Dönerek', 'Yeni klip dönerek yerine oturur'],
-  ['strob', 'Flaş', 'Sert vuruşlarda ışık patlar'],
-  ['adim', 'Kare kare', 'Bilerek takılır: saniyede 8 kare'],
-  ['tekrar', 'Başa sar', 'Her vuruşta aynı an yeniden başlar'],
-  ['hiz', 'Hız rampası', 'Hızlı girer, normale düşer'],
-  ['nefes', 'Karartma', 'Kesmeden önce bir an kararır'],
-  ['savur', 'Savurma', 'Klip yana doğru bulanık girer'],
-  ['bozul', 'Bozulma', 'Kesmede renkler ayrılır'],
+  ['sert', tx('Sert kesme'), tx('Yalnızca vuruşta kesme, süs yok')],
+  ['vurus', tx('Vuruşta yaklaş'), tx('Her vuruşta hafifçe içeri girer')],
+  ['punch', tx('Kick ve clap'), tx('Kick’te içeri vurur, clap’te sarsılır')],
+  ['gecis', tx('Zoom geçişi'), tx('Klip büyüyerek çıkar, öbürü büyükten oturur')],
+  ['don', tx('Dönerek'), tx('Yeni klip dönerek yerine oturur')],
+  ['strob', tx('Flaş'), tx('Sert vuruşlarda ışık patlar')],
+  ['adim', tx('Kare kare'), tx('Bilerek takılır: saniyede 8 kare')],
+  ['tekrar', tx('Başa sar'), tx('Her vuruşta aynı an yeniden başlar')],
+  ['hiz', tx('Hız rampası'), tx('Hızlı girer, normale düşer')],
+  ['nefes', tx('Karartma'), tx('Kesmeden önce bir an kararır')],
+  ['savur', tx('Savurma'), tx('Klip yana doğru bulanık girer')],
+  ['bozul', tx('Bozulma'), tx('Kesmede renkler ayrılır')],
 ];
 
 export const decay = (since, speed) => (since < 0 ? 0 : Math.exp(-since * speed));

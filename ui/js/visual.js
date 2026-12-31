@@ -2,6 +2,7 @@
  * Visualizer: Signalform (github.com/Kuzuw/signalform, MIT) burada çalışır. Basit kipte görünüm, renk ve tepki
  * bu panelden seçilir; gelişmiş kipte Signalform'un kendi masası bütünüyle açılır.
  */
+import { tx } from './words.js';
 import { load, stopAll } from './audio.js';
 import { call, saveFile, writeFile } from './backend.js';
 import { wavOf } from './beat/video.js';
@@ -17,19 +18,19 @@ import { encodeSound, shelf } from './shorts/render.js';
 
 /** [kimlik, ad, ne yapar]; kimlikler Signalform'un modülleri. */
 const LOOKS = [
-  ['aura', 'Aura', 'Nefes alan ışık halkası'], ['tunnel', 'Tünel', 'Her vuruş üstüne gelen halkalar'], ['oscillon', 'Oscillon', 'Fosfor ışığından dönen kabuk'], ['ferro', 'Ferro', 'Kick’te birleşen siyah sıvı'],
-  ['discharge', 'Şimşek', 'Kick yırtar, trampet ark atar'], ['horizon', 'Ufuk', 'Spektrumdan dağlar, batan güneş'], ['familiar', 'Yaratık', 'Yüz bin ışık noktası'], ['halo', 'Hale', 'Her vuruşta bir halka fırlar'],
-  ['oscilloscope', 'Osiloskop', 'Gerçek ışınlı tüp'], ['spectre', 'Spektrum', 'Prizma renginde çizgiler'], ['waveform', 'Dalga', 'Akan kalın dalga formu'], ['cells', 'Hücreler', 'Kıpırdayan vitray'],
-  ['flowfield', 'Akıntı', 'Rüzgârla akan parçacıklar'], ['strings', 'Teller', 'Vuruşta çekilen teller'], ['stroke', 'Işık kalemi', 'Uzun pozlama çizgisi'], ['fractal', 'Fraktal', 'Kendini tekrar eden ağ'],
-  ['lissajous', 'Lissajous', 'Perdeyi izleyen düğüm'], ['grain', 'Toz', 'Bas salladıkça dağılan toz'], ['trace', 'İz', 'Sesin ham çizgisi'], ['ascii', 'ASCII', 'Terminal harfleri'],
+  ['aura', 'Aura', tx('Nefes alan ışık halkası')], ['tunnel', tx('Tünel'), tx('Her vuruş üstüne gelen halkalar')], ['oscillon', 'Oscillon', tx('Fosfor ışığından dönen kabuk')], ['ferro', 'Ferro', tx('Kick’te birleşen siyah sıvı')],
+  ['discharge', tx('Şimşek'), tx('Kick yırtar, trampet ark atar')], ['horizon', tx('Ufuk'), tx('Spektrumdan dağlar, batan güneş')], ['familiar', tx('Yaratık'), tx('Yüz bin ışık noktası')], ['halo', tx('Hale'), tx('Her vuruşta bir halka fırlar')],
+  ['oscilloscope', tx('Osiloskop'), tx('Gerçek ışınlı tüp')], ['spectre', tx('Spektrum'), tx('Prizma renginde çizgiler')], ['waveform', tx('Dalga'), tx('Akan kalın dalga formu')], ['cells', tx('Hücreler'), tx('Kıpırdayan vitray')],
+  ['flowfield', tx('Akıntı'), tx('Rüzgârla akan parçacıklar')], ['strings', tx('Teller'), tx('Vuruşta çekilen teller')], ['stroke', tx('Işık kalemi'), tx('Uzun pozlama çizgisi')], ['fractal', tx('Fraktal'), tx('Kendini tekrar eden ağ')],
+  ['lissajous', 'Lissajous', tx('Perdeyi izleyen düğüm')], ['grain', tx('Toz'), tx('Bas salladıkça dağılan toz')], ['trace', tx('İz'), tx('Sesin ham çizgisi')], ['ascii', 'ASCII', tx('Terminal harfleri')],
 ];
 /** Birkaç modülden kurulu hazır sahneler; anahtarlar Signalform'daki adları. */
 const SCENES = {
-  'Phosphor Room': 'Fosfor oda', 'Three Cards': 'Üç kart', 'Storm Shell': 'Fırtına', 'Long Exposure': 'Uzun pozlama', Magnetic: 'Manyetik', Paper: 'Kâğıt', 'Vertical Story': 'Dikey hikâye',
-  Hyperspace: 'Hiperuzay', 'Sunset Run': 'Gün batımı yolu', 'Late Night TV': 'Gece TV’si', 'Kaleido Club': 'Kaleydoskop', 'Stained Glass': 'Vitray',
+  'Phosphor Room': tx('Fosfor oda'), 'Three Cards': tx('Üç kart'), 'Storm Shell': tx('Fırtına'), 'Long Exposure': tx('Uzun pozlama'), Magnetic: tx('Manyetik'), Paper: tx('Kâğıt'), 'Vertical Story': tx('Dikey hikâye'),
+  Hyperspace: tx('Hiperuzay'), 'Sunset Run': tx('Gün batımı yolu'), 'Late Night TV': tx('Gece TV’si'), 'Kaleido Club': tx('Kaleydoskop'), 'Stained Glass': tx('Vitray'),
 };
-const COLORS = ['Fosfor', 'Kor', 'Buz', 'Neon', 'Gün batımı', 'Altın', 'Pastel', 'Tek renk'];
-const LENGTHS = [['tam', 'Bütün şarkı'], ['30', 'En iyi 30 sn'], ['15', 'En iyi 15 sn']];
+const COLORS = [tx('Fosfor'), tx('Kor'), tx('Buz'), 'Neon', tx('Gün batımı'), tx('Altın'), 'Pastel', tx('Tek renk')];
+const LENGTHS = [['tam', tx('Bütün şarkı')], ['30', tx('En iyi 30 sn')], ['15', tx('En iyi 15 sn')]];
 const saved = JSON.parse(localStorage.getItem('visual') ?? '{}');
 let options = { look: 'aura', color: -1, react: 1, glow: 0, aspect: '9:16', length: '15', fps: 60, ...saved };
 const remember = () => localStorage.setItem('visual', JSON.stringify(options));
@@ -57,7 +58,7 @@ function bridge(simple, onsaved) {
     file: { saveText: (text, name, kind, ext) => attempt(() => saveFile(`${clean(name)}.${ext}`, text)), pathFor: () => '', readAudio: async () => null },
     scene: {
       export: (scene) => attempt(() => saveFile(`${clean(scene.name || 'Sahne')}.sfscene`, JSON.stringify(scene, null, 2))),
-      import: () => new Promise((resolve) => el('input', { type: 'file', accept: '.sfscene,.json', async onchange() { try { resolve(JSON.parse(await this.files[0].text())); } catch { resolve({ error: 'Bu dosya bir Signalform sahnesi değil.' }); } } }).click()),
+      import: () => new Promise((resolve) => el('input', { type: 'file', accept: '.sfscene,.json', async onchange() { try { resolve(JSON.parse(await this.files[0].text())); } catch { resolve({ error: tx('Bu dosya bir Signalform sahnesi değil.') }); } } }).click()),
     },
     rec: {
       async begin({ ext }) { const id = `r${++serial}`; jobs.set(id, { ext, parts: [] }); return { id, finalExt: ext }; },
@@ -87,7 +88,7 @@ function bridge(simple, onsaved) {
       async end(id, name) {
         const one = jobs.get(id);
         jobs.delete(id);
-        if (!one?.track.samples.length) return { error: 'Video hazırlanamadı' };
+        if (!one?.track.samples.length) return { error: tx('Video hazırlanamadı') };
         const tracks = [one.track], length = one.sound.reduce((sum, part) => sum + part.length / one.channels, 0);
         if (length) {
           const sound = new AudioBuffer({ length, sampleRate: one.rate, numberOfChannels: one.channels });
@@ -118,7 +119,7 @@ export function show(view, navigate) {
   if (track && !track.analysis?.audible) track = songs()[0] ?? null;
 
   function onsaved(path) {
-    toast('Video kaydedildi', { action: 'Shorts’ta kullan', run: async () => {
+    toast(tx('Video kaydedildi'), { action: tx('Shorts’ta kullan'), run: async () => {
       const files = await attempt(() => call('media_allow', { paths: [path] }));
       if (!files?.length) return;
       packs.fill('gorsel', 'Visualizer', files);
@@ -137,7 +138,7 @@ export function show(view, navigate) {
       const look = () => {
         if (closed || !frame.isConnected) return;
         const inside = frame.contentWindow;
-        if (inside?.__ready && inside.signalform?.stage) { desk = { app: inside.signalform, ...inside.masa }; resolve(desk); } else if (performance.now() - began > 20000) reject('Visualizer açılamadı. Sayfadan çıkıp yeniden gir.');
+        if (inside?.__ready && inside.signalform?.stage) { desk = { app: inside.signalform, ...inside.masa }; resolve(desk); } else if (performance.now() - began > 20000) reject(tx('Visualizer açılamadı. Sayfadan çıkıp yeniden gir.'));
         else setTimeout(look, 60);
       };
       look();
@@ -194,12 +195,12 @@ export function show(view, navigate) {
   // --- Video çıkarma ---
   async function save() {
     if (!desk || job) return;
-    const meter = el('progress', { max: 1, value: 0 }), note = el('span.dim', {}, 'Hazırlanıyor');
+    const meter = el('progress', { max: 1, value: 0 }), note = el('span.dim', {}, tx('Hazırlanıyor'));
     job = { cancel() { this.stopped = true; } };
-    drawSide([note, meter, el('button', { onclick: () => job?.cancel() }, 'Durdur')]);
+    drawSide([note, meter, el('button', { onclick: () => job?.cancel() }, tx('Durdur'))]);
     const waiting = job;
     await attempt(async () => {
-      const made = await desk.renderExact(desk.app, { source: 'stage', height: 1080, fps: options.fps, audio: true }, ({ p, eta, saving }) => { meter.value = p; note.textContent = saving ? 'Dosya yazılıyor' : `%${Math.round(p * 100)}${eta > 1 ? `, ${Math.ceil(eta)} sn kaldı` : ''}`; });
+      const made = await desk.renderExact(desk.app, { source: 'stage', height: 1080, fps: options.fps, audio: true }, ({ p, eta, saving }) => { meter.value = p; note.textContent = saving ? tx('Dosya yazılıyor') : tx`%${Math.round(p * 100)}${eta > 1 ? tx`, ${Math.ceil(eta)} sn kaldı` : ''}`; });
       if (waiting.stopped) made.cancel();
       job = made;
       await made.result;
@@ -210,7 +211,7 @@ export function show(view, navigate) {
 
   const playing = () => Boolean(desk?.app.audio.playing);
   const toggle = () => { const media = desk?.app.audio.media; if (!media) return; if (media.paused) { stopAll(); desk.app.audio.resume(); media.play(); } else media.pause(); setTimeout(drawPlay, 60); };
-  const playButton = el('button.play', { onclick: toggle, ariaLabel: 'Çal veya duraklat' });
+  const playButton = el('button.play', { onclick: toggle, ariaLabel: tx('Çal veya duraklat') });
   const drawPlay = () => playButton.replaceChildren(icon(playing() ? 'pause' : 'play'));
   const chips = (key, list, run) => el('div.chips', {}, list.map(([value, name, hint]) => el('button', { title: hint ?? null, ariaPressed: options[key] === value, onclick: () => pick({ [key]: value }, run) }, name)));
   function drawSide(busy) {
@@ -218,23 +219,23 @@ export function show(view, navigate) {
     const top = side.scrollTop, list = songs();
     page.classList.toggle('wide', isFull());
     const slider = (key, name, [min, max, step], show) => el('label.slider', {}, name, el('input', { type: 'range', min, max, step, value: options[key], oninput() { options = { ...options, [key]: Number(this.value) }; this.nextElementSibling.textContent = show(options[key]); remember(); tune(); } }), el('output', {}, show(options[key])));
-    const percent = (value) => `%${Math.round(value * 100)}`;
+    const percent = (value) => tx`%${Math.round(value * 100)}`;
     side.replaceChildren(...[
       el('div.row', {}, el('h1.grow', {}, 'Visualizer'), modeSwitch(() => { drawSide(); openDesk(); })),
-      el('h2', {}, 'Şarkı'),
-      list.length ? el('div.row', {}, playButton, el('select.grow', { ariaLabel: 'Şarkı', onchange() { track = library.find(this.value); loadSong(); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name)))) : el('p.dim', {}, 'Kütüphanede şarkı yok, örnek beat çalıyor.'),
+      el('h2', {}, tx('Şarkı')),
+      list.length ? el('div.row', {}, playButton, el('select.grow', { ariaLabel: tx('Şarkı'), onchange() { track = library.find(this.value); loadSong(); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name)))) : el('p.dim', {}, tx('Kütüphanede şarkı yok, örnek beat çalıyor.')),
       track && chips('length', LENGTHS, loadSong),
       ...(isFull() ? [] : [
-        el('h2', {}, 'Görünüm'),
+        el('h2', {}, tx('Görünüm')),
         el('div.visual-looks', {}, LOOKS.map(([id, name, hint]) => el('button', { title: hint, ariaPressed: options.look === id, onclick: () => pick({ look: id }, dress) }, el('img', { src: `gorsel/${id}.jpg`, alt: '', loading: 'lazy' }), el('span', {}, name)))),
-        desk && el('details', { open: desk.STARTERS.some(({ name }) => name === options.look) }, el('summary', {}, 'Hazır sahneler'), el('div.chips', {}, desk.STARTERS.map(({ name }) => el('button', { ariaPressed: options.look === name, onclick: () => pick({ look: name }, dress) }, SCENES[name] ?? name)))),
-        el('h2', {}, 'Renk'),
-        el('div.row.wrap.visual-colors', {}, el('button', { ariaPressed: options.color < 0, onclick: () => pick({ color: -1 }, dress) }, 'Kendi rengi'), (desk?.PALETTES ?? []).map(({ colors }, i) => { const button = el('button.swatch', { title: COLORS[i], ariaLabel: COLORS[i], ariaPressed: options.color === i, onclick: () => pick({ color: i }, dress) }); button.style.background = `linear-gradient(135deg, ${colors.slice(0, 3).join(', ')})`; return button; }), iconButton('dice', 'Ayarları karıştır', shuffle)),
-        slider('react', 'Müziğe tepki', [0, 2, 0.05], percent), slider('glow', 'Parıltı', [0, 1, 0.05], percent),
-        el('h2', {}, 'Boyut'),
-        chips('aspect', [['9:16', 'Dikey'], ['1:1', 'Kare'], ['16:9', 'Yatay']], () => desk?.app.stage.setAspect(options.aspect)),
+        desk && el('details', { open: desk.STARTERS.some(({ name }) => name === options.look) }, el('summary', {}, tx('Hazır sahneler')), el('div.chips', {}, desk.STARTERS.map(({ name }) => el('button', { ariaPressed: options.look === name, onclick: () => pick({ look: name }, dress) }, SCENES[name] ?? name)))),
+        el('h2', {}, tx('Renk')),
+        el('div.row.wrap.visual-colors', {}, el('button', { ariaPressed: options.color < 0, onclick: () => pick({ color: -1 }, dress) }, tx('Kendi rengi')), (desk?.PALETTES ?? []).map(({ colors }, i) => { const button = el('button.swatch', { title: COLORS[i], ariaLabel: COLORS[i], ariaPressed: options.color === i, onclick: () => pick({ color: i }, dress) }); button.style.background = `linear-gradient(135deg, ${colors.slice(0, 3).join(', ')})`; return button; }), iconButton('dice', tx('Ayarları karıştır'), shuffle)),
+        slider('react', tx('Müziğe tepki'), [0, 2, 0.05], percent), slider('glow', tx('Parıltı'), [0, 1, 0.05], percent),
+        el('h2', {}, tx('Boyut')),
+        chips('aspect', [['9:16', tx('Dikey')], ['1:1', tx('Kare')], ['16:9', tx('Yatay')]], () => desk?.app.stage.setAspect(options.aspect)),
         chips('fps', [[60, '60 kare'], [30, '30 kare']]),
-        el('div.produce', {}, busy ? el('div.exporting', {}, busy) : el('button.main', { onclick: save, disabled: !desk || !track }, 'Videoyu kaydet')),
+        el('div.produce', {}, busy ? el('div.exporting', {}, busy) : el('button.main', { onclick: save, disabled: !desk || !track }, tx('Videoyu kaydet'))),
       ]),
     ].flat().filter(Boolean));
     side.scrollTop = top;

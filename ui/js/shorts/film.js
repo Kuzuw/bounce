@@ -2,6 +2,7 @@
  * Video dosyasını kare kare, sırasını bozmadan okur. Oynatıcıyı saniye saniye sarmak bazı kareleri iki kez
  * gösterip bazılarını atlıyordu; burada her kare dosyadaki yerinden gelir.
  */
+import { tx } from '../words.js';
 import { mediaUrl } from '../backend.js';
 import { CustomSource, EncodedPacketSink, Input, MATROSKA, MP4, QTFF, VideoSampleSink, WEBM } from '../lib/mediabunny.js';
 
@@ -14,7 +15,7 @@ function source(path) {
   const url = addresses.get(path) ?? mediaUrl(path);
   const ask = async (from, to) => {
     const reply = await fetch(url, { headers: { range: `bytes=${from}-${to - 1}` } });
-    if (reply.status !== 206) throw new Error(`dosya okunamadı (${reply.status})`);
+    if (reply.status !== 206) throw new Error(tx`dosya okunamadı (${reply.status})`);
     return reply;
   };
   return new CustomSource({
@@ -26,7 +27,7 @@ function source(path) {
       // Uygulama bir istekte en çok 1 MB verir, kalanı yeniden istenir.
       for (let at = 0; at < out.length;) {
         const bytes = new Uint8Array(await (await ask(from + at, to)).arrayBuffer());
-        if (!bytes.length) throw new Error('dosya yarım');
+        if (!bytes.length) throw new Error(tx('dosya yarım'));
         out.set(bytes.subarray(0, out.length - at), at);
         at += bytes.length;
       }
@@ -39,10 +40,10 @@ export async function readFilm(path) {
   const input = new Input({ source: source(path), formats: [MP4, QTFF, WEBM, MATROSKA] });
   try {
     const track = await input.getPrimaryVideoTrack();
-    if (!track || !(await track.canDecode())) throw new Error('çözülemiyor');
+    if (!track || !(await track.canDecode())) throw new Error(tx('çözülemiyor'));
     const [{ averagePacketRate }, width, height, long] = await Promise.all([track.computePacketStats(120), track.getDisplayWidth(), track.getDisplayHeight(), track.getDurationFromMetadata()]);
     const seconds = long ?? await track.computeDuration();
-    if (!(averagePacketRate > 0) || !(seconds > 0)) throw new Error('kare hızı yok');
+    if (!(averagePacketRate > 0) || !(seconds > 0)) throw new Error(tx('kare hızı yok'));
     const sink = new VideoSampleSink(track), packets = new EncodedPacketSink(track), strands = new Set();
     return {
       path, fps: averagePacketRate, width, height, seconds,
@@ -100,7 +101,7 @@ export async function openVideo(path) {
   Object.assign(video, { crossOrigin: 'anonymous', muted: true, playsInline: true, preload: 'auto' });
   await new Promise((resolve, reject) => {
     video.onloadeddata = resolve;
-    video.onerror = () => reject('Bu dosya açılamadı. Telefondan çekilen HEVC videolarda olur; H.264 olarak kaydedip tekrar dene.');
+    video.onerror = () => reject(tx('Bu dosya açılamadı. Telefondan çekilen HEVC videolarda olur; H.264 olarak kaydedip tekrar dene.'));
     video.src = mediaUrl(path);
   });
   return video;
@@ -123,7 +124,7 @@ function seek(video, to) {
 /** Dosya biçimi tanınmazsa: aynı işi tarayıcının oynatıcısı yapar. Yavaştır ama açar. */
 async function playFilm(path) {
   const first = await openVideo(path), { videoWidth: width, videoHeight: height, duration: seconds } = first, fps = 30, all = new Set([first]);
-  if (!width || !Number.isFinite(seconds)) { closeVideo(first); throw 'Bu videoda görüntü bulunamadı'; }
+  if (!width || !Number.isFinite(seconds)) { closeVideo(first); throw tx('Bu videoda görüntü bulunamadı'); }
   return {
     path, fps, width, height, seconds,
     async key(time) { return time; },

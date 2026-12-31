@@ -1,27 +1,28 @@
 /** Kısa videoda işe yarayan hazır tarifler: kanca cümleleri, geri sayım, müzik kartı, ekran bölme. */
+import { tx } from '../words.js';
 import { decay } from './look.js';
 
 /** `values` doğrudan videonun ayarı olur; adı geçmeyenler kullanıcının seçtiklerinden gelir. */
 export const RECIPES = [
-  ['serbest', 'Karışık', 'Aşağıda seçtiğin tarzlardan rastgele', {}],
-  ['karaoke', 'Karaoke', 'Satır ekranda durur, söylenen kelime boyanır', { caption: 'karaoke', framing: 'dikey', edit: 'vurus' }],
-  ['vurgulu', 'Vurgulu söz', 'Söylenen kelime renkli kutuya girer', { caption: 'kutu', framing: 'dikey', look: 'canli', edit: 'punch' }],
-  ['bekle', 'Drop’u bekle', 'Üstte geri sayım; drop anında görüntü patlar', { count: true, framing: 'dikey', edit: 'gecis', look: 'vurucu' }],
-  ['kart', 'Müzik kartı', 'Kapak, şarkı adı ve ilerleme çizgisi', { card: { on: true }, framing: 'dikey', look: 'soguk', edit: 'sert' }],
-  ['uclu', 'Üçlü ekran', 'Aynı görüntü üst üste üç pencerede', { layout: 'uclu', edit: 'punch', look: 'dv' }],
-  ['ayna', 'Ayna', 'Görüntü ortadan aynalanır', { layout: 'ayna', framing: 'dikey', edit: 'vurus' }],
-  ['phonk', 'Phonk edit', 'Davula keser, sarsar, patlatır', { pace: 'davul', edit: 'punch', look: 'vurucu', framing: 'dikey', caption: 'zipla', fx: { shake: 45, flash: 35, split: 25, pulse: 20 } }],
-  ['temiz', 'Sinematik', 'Az kesme, sakin yazı', { pace: 'akilli', edit: 'sert', look: 'film', framing: 'dar', caption: 'italik' }],
+  ['serbest', tx('Karışık'), tx('Aşağıda seçtiğin tarzlardan rastgele'), {}],
+  ['karaoke', 'Karaoke', tx('Satır ekranda durur, söylenen kelime boyanır'), { caption: 'karaoke', framing: 'dikey', edit: 'vurus' }],
+  ['vurgulu', tx('Vurgulu söz'), tx('Söylenen kelime renkli kutuya girer'), { caption: 'kutu', framing: 'dikey', look: 'canli', edit: 'punch' }],
+  ['bekle', tx('Drop’u bekle'), tx('Üstte geri sayım; drop anında görüntü patlar'), { count: true, framing: 'dikey', edit: 'gecis', look: 'vurucu' }],
+  ['kart', tx('Müzik kartı'), tx('Kapak, şarkı adı ve ilerleme çizgisi'), { card: { on: true }, framing: 'dikey', look: 'soguk', edit: 'sert' }],
+  ['uclu', tx('Üçlü ekran'), tx('Aynı görüntü üst üste üç pencerede'), { layout: 'uclu', edit: 'punch', look: 'dv' }],
+  ['ayna', tx('Ayna'), tx('Görüntü ortadan aynalanır'), { layout: 'ayna', framing: 'dikey', edit: 'vurus' }],
+  ['phonk', 'Phonk edit', tx('Davula keser, sarsar, patlatır'), { pace: 'davul', edit: 'punch', look: 'vurucu', framing: 'dikey', caption: 'zipla', fx: { shake: 45, flash: 35, split: 25, pulse: 20 } }],
+  ['temiz', tx('Sinematik'), tx('Az kesme, sakin yazı'), { pace: 'akilli', edit: 'sert', look: 'film', framing: 'dar', caption: 'italik' }],
 ];
-export const LAYOUTS = [['', 'Tek'], ['ikili', 'İkili'], ['uclu', 'Üçlü'], ['dortlu', 'Dörtlü'], ['ayna', 'Ayna']];
+export const LAYOUTS = [['', tx('Tek')], ['ikili', tx('İkili')], ['uclu', tx('Üçlü')], ['dortlu', tx('Dörtlü')], ['ayna', tx('Ayna')]];
 
 /** İlk saniyede durduran cümleler. {ad}: şarkının adı. */
 const HOOKS = [
-  'bunu ilk duyan 100 kişidensin', 'bu şarkıyı daha kimse bilmiyor', 'kulaklığını tak, sonra dinle', 'gece 3’te çalan o şarkı', 'sonunu bekle', 'bunu ona gönder, bir şey yazma', 'bir kere dinle, diline takılır',
-  'pov: her şey bitti ama şarkı çalıyor', 'pov: arabada tek başınasın', 'bu kısmı herkes ezberleyecek', 'yayınlayayım mı, yayınlamayayım mı?', 'odamda yaptım, sen karar ver', '{ad} çıkınca ilk sen hatırlarsın', 'bu şarkı kimi hatırlattı?',
-  'nakarata kadar dayan', 'sesi aç, yanındakiler alışır', 'bunu yazarken ağladım', 'bu beat’e kim girsin?', 'tek kelimeyle anlat', '1 mi 2 mi? devamı profilde',
+  tx('bunu ilk duyan 100 kişidensin'), tx('bu şarkıyı daha kimse bilmiyor'), tx('kulaklığını tak, sonra dinle'), tx('gece 3’te çalan o şarkı'), tx('sonunu bekle'), tx('bunu ona gönder, bir şey yazma'), tx('bir kere dinle, diline takılır'),
+  tx('pov: her şey bitti ama şarkı çalıyor'), tx('pov: arabada tek başınasın'), tx('bu kısmı herkes ezberleyecek'), tx('yayınlayayım mı, yayınlamayayım mı?'), tx('odamda yaptım, sen karar ver'), tx('{ad} çıkınca ilk sen hatırlarsın'), tx('bu şarkı kimi hatırlattı?'),
+  tx('nakarata kadar dayan'), tx('sesi aç, yanındakiler alışır'), tx('bunu yazarken ağladım'), tx('bu beat’e kim girsin?'), tx('tek kelimeyle anlat'), tx('1 mi 2 mi? devamı profilde'),
 ];
-export const hookText = (rand, name = '') => HOOKS[Math.floor(rand() * HOOKS.length)].replace('{ad}', name || 'bu şarkı');
+export const hookText = (rand, name = '') => HOOKS[Math.floor(rand() * HOOKS.length)].replace('{ad}', name || tx('bu şarkı'));
 
 /** Bölümün patladığı an, bölüm başına göre: enerjinin en çok sıçradığı yer, yoksa ortalardaki en sert kick. */
 export function dropOf(analysis, part, hits) {

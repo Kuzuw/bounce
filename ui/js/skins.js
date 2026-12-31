@@ -1,4 +1,5 @@
 /** Site görünümleri (skin): SoundCloud, Spotify ve Twitter'ın renkleri; her sitede yazı, görüntü ayarı ve kendi CSS'in. */
+import { tx } from './words.js';
 import { call, saveFile } from './backend.js';
 import { attempt, el, iconButton, toast } from './dom.js';
 import { inkOn, mix, pickFile, shrink, slider, surfaces } from './theme.js';
@@ -24,11 +25,11 @@ export const READY = {
 };
 /** Gizlenebilecek parçalar: [ad, seçiciler]. */
 const PARTS = {
-  soundcloud: { yan: ['Yan panel', '.l-sidebar-right'], yorum: ['Yorumlar', '.commentsList, .commentForm, .commentPopover, .waveformCommentsNode, .listenDetails__trackComments, .soundPlayer__comments'], sayi: ['Dinlenme ve beğeni sayıları', '.sc-ministats, .soundStats, .infoStats'],
-    afis: ['Üstteki duyuru şeridi', '.banner'], uygulama: ['Uygulama indirme ve yasal bağlantılar', '.mobileApps, .l-footer, .footer'] },
-  spotify: { yan: ['Sağ panel', '[data-testid="NPV_Panel_OpenDiv"], .Root__right-sidebar'], uygulama: ['Uygulama yükle düğmesi', 'a[href="/download"]'] },
-  twitter: { yan: ['Sağ sütun (gündem, öneriler)', '[data-testid="sidebarColumn"], [data-app-frame] aside:not(.fixed)'], sayi: ['Beğeni ve görüntülenme sayıları', '[data-testid="app-text-transition-container"], .x-engagement-pill > :not(svg):not(:first-child)'],
-    grok: ['Grok', '[data-testid="GrokDrawer"], a[href="/i/grok"], a[href^="/i/grok"], button[aria-label*="Grok"]'], premium: ['Premium çağrıları', 'a[href^="/i/premium"], a[href^="/i/verified"], [data-testid="super-upsell-UpsellCardRenderProperties"]'] },
+  soundcloud: { yan: [tx('Yan panel'), '.l-sidebar-right'], yorum: [tx('Yorumlar'), '.commentsList, .commentForm, .commentPopover, .waveformCommentsNode, .listenDetails__trackComments, .soundPlayer__comments'], sayi: [tx('Dinlenme ve beğeni sayıları'), '.sc-ministats, .soundStats, .infoStats'],
+    afis: [tx('Üstteki duyuru şeridi'), '.banner'], uygulama: [tx('Uygulama indirme ve yasal bağlantılar'), '.mobileApps, .l-footer, .footer'] },
+  spotify: { yan: [tx('Sağ panel'), '[data-testid="NPV_Panel_OpenDiv"], .Root__right-sidebar'], uygulama: [tx('Uygulama yükle düğmesi'), 'a[href="/download"]'] },
+  twitter: { yan: [tx('Sağ sütun (gündem, öneriler)'), '[data-testid="sidebarColumn"], [data-app-frame] aside:not(.fixed)'], sayi: [tx('Beğeni ve görüntülenme sayıları'), '[data-testid="app-text-transition-container"], .x-engagement-pill > :not(svg):not(:first-child)'],
+    grok: ['Grok', '[data-testid="GrokDrawer"], a[href="/i/grok"], a[href^="/i/grok"], button[aria-label*="Grok"]'], premium: [tx('Premium çağrıları'), 'a[href^="/i/premium"], a[href^="/i/verified"], [data-testid="super-upsell-UpsellCardRenderProperties"]'] },
 };
 export function kindOf(url) {
   const { host } = new URL(url);
@@ -215,7 +216,7 @@ export async function openPanel(site, closed) {
   };
   const wear = (next) => dress(home, next);
   const set = (values, redraw = true) => { wear({ ...skin(), ...values, on: true }); if (redraw) draw(); };
-  const panel = el('aside.skin-panel', { ariaLabel: `${site.title} görünümü` });
+  const panel = el('aside.skin-panel', { ariaLabel: tx`${site.title} görünümü` });
   const close = () => { panel.remove(); call('tab_frame', { side: 0 }); closed(); };
 
   function draw() {
@@ -234,54 +235,54 @@ export async function openPanel(site, closed) {
     const check = (title, key) => el('label.row', {}, el('input', { type: 'checkbox', checked: Boolean(now[key]), onchange() { set({ [key]: this.checked }, false); } }), title);
     const chips = (key, list) => el('div.chips', {}, list.map(([id, title]) => el('button', { ariaPressed: now[key] === id, onclick: () => set({ [key]: id }) }, title)));
     const ink = (title, key, value) => el('label.row', {}, el('span.grow', {}, title), el('input', { type: 'color', value, ariaLabel: title, oninput() { set({ [key]: this.value }, false); } }));
-    const px = (value) => `${value} px`, percent = (value) => `%${value}`;
-    const name = el('input', { placeholder: 'Skin adı', ariaLabel: 'Skin adı', maxLength: 24 });
+    const px = (value) => `${value} px`, percent = (value) => tx`%${value}`;
+    const name = el('input', { placeholder: tx('Skin adı'), ariaLabel: tx('Skin adı'), maxLength: 24 });
     const only = () => { const last = skin(); return Object.fromEntries(fields.map((key) => [key, last[key]])); };
     panel.replaceChildren(...[
-      el('div.row', {}, el('h2.grow', {}, `${site.title} görünümü`), iconButton('close', 'Paneli kapat', close)),
-      el('div.row', {}, el('label.row.grow', {}, el('input', { type: 'checkbox', checked: now.on, onchange() { wear({ ...skin(), on: this.checked }); draw(); } }), 'Görünüm açık'),
-        el('button', { title: 'Rastgele renk ve yazı', onclick: () => set({ ...PLAIN, ...stays(), links: kind === '', ...surprise() }) }, 'Şaşırt beni')),
-      !kind && el('p.dim', {}, 'Bu sitenin renkleri tek tek boyanamıyor. Yazısını, tonunu, parlaklığını değiştirebilir ya da siteyi karartabilirsin.'),
-      kind && el('div.themes', {}, Object.entries(READY).map(([title, theme]) => card(title, theme)),
-        Object.entries(kept.mine).map(([title, theme]) => el('div.own-theme', {}, card(title, theme), iconButton('close', `${title} skinini sil`, () => { delete kept.mine[title]; keep(); draw(); })))),
-      section('Renk',
-        ink('Vurgu', 'accent', now.accent), kind && ink('Zemin', 'ground', now.ground),
-        ink(now.text ? 'Yazı rengi' : 'Yazı rengi (kendiliğinden)', 'text', now.text || surfaces(now.ground).text), now.text && el('div', {}, el('button', { onclick: () => set({ text: '' }) }, 'Yazı rengini Bounce seçsin')),
-        !kind && check('Siteyi karart', 'night'), !kind && check('Bağlantıları vurgu rengine boya', 'links'), kind === 'soundcloud' && check('Dalga formunu da boya', 'wave'),
-        range('Renk filtresi', 'tint', 1, percent)),
-      section('Yazı',
-        el('label.field', {}, 'Yazı tipi', fontSelect(now.font, (font) => set({ font }, false), { none: 'Sitenin kendi yazısı' })),
-        el('label.field', {}, 'Başlıkların yazısı', fontSelect(now.head, (head) => set({ head }, false), { none: 'Ötekilerle aynı', label: 'Başlıkların yazısı' })),
+      el('div.row', {}, el('h2.grow', {}, tx`${site.title} görünümü`), iconButton('close', tx('Paneli kapat'), close)),
+      el('div.row', {}, el('label.row.grow', {}, el('input', { type: 'checkbox', checked: now.on, onchange() { wear({ ...skin(), on: this.checked }); draw(); } }), tx('Görünüm açık')),
+        el('button', { title: tx('Rastgele renk ve yazı'), onclick: () => set({ ...PLAIN, ...stays(), links: kind === '', ...surprise() }) }, tx('Şaşırt beni'))),
+      !kind && el('p.dim', {}, tx('Bu sitenin renkleri tek tek boyanamıyor. Yazısını, tonunu, parlaklığını değiştirebilir ya da siteyi karartabilirsin.')),
+      kind && el('div.themes', {}, Object.entries(READY).map(([title, theme]) => card(tx(title), theme)),
+        Object.entries(kept.mine).map(([title, theme]) => el('div.own-theme', {}, card(title, theme), iconButton('close', tx`${title} skinini sil`, () => { delete kept.mine[title]; keep(); draw(); })))),
+      section(tx('Renk'),
+        ink(tx('Vurgu'), 'accent', now.accent), kind && ink(tx('Zemin'), 'ground', now.ground),
+        ink(now.text ? tx('Yazı rengi') : tx('Yazı rengi (kendiliğinden)'), 'text', now.text || surfaces(now.ground).text), now.text && el('div', {}, el('button', { onclick: () => set({ text: '' }) }, tx('Yazı rengini Bounce seçsin'))),
+        !kind && check(tx('Siteyi karart'), 'night'), !kind && check(tx('Bağlantıları vurgu rengine boya'), 'links'), kind === 'soundcloud' && check(tx('Dalga formunu da boya'), 'wave'),
+        range(tx('Renk filtresi'), 'tint', 1, percent)),
+      section(tx('Yazı'),
+        el('label.field', {}, tx('Yazı tipi'), fontSelect(now.font, (font) => set({ font }, false), { none: tx('Sitenin kendi yazısı') })),
+        el('label.field', {}, tx('Başlıkların yazısı'), fontSelect(now.head, (head) => set({ head }, false), { none: tx('Ötekilerle aynı'), label: tx('Başlıkların yazısı') })),
         el('div', {}, fontAdd((font) => set({ font }))),
-        chips('letters', [['', 'Aa'], ['kucuk', 'hepsi küçük'], ['buyuk', 'HEPSİ BÜYÜK']]),
-        range('Kalınlık', 'weight', 0.05, (value) => (value ? `+${Math.round(value * 100)}` : 'normal')), range('Harf arası', 'gap', 0.1, px)),
-      section('Biçim',
-        range('Büyüklük', 'zoom', 5, percent), range('Köşeler', 'radius', 1, px),
-        el('span.dim', {}, 'Kaydırma çubuğu'), chips('bar', [['', 'Sitenin'], ['ince', 'İnce, renkli'], ['gizli', 'Gizli']]),
-        el('span.dim', {}, 'Kapaklar ve fotoğraflar'), chips('shots', [['', 'Normal'], ['gri', 'Gri, üstüne gelince renkli'], ['hepgri', 'Hep gri'], ['soluk', 'Soluk']]),
-        ['soundcloud', 'spotify'].includes(kind) && check('Çalan kapak plak gibi dönsün', 'round'), check('Animasyonları kapat', 'calm')),
-      kind && section('Arka plan',
-        el('div.row.wrap', {}, el('button', { onclick: async () => { const file = await pickFile('image/*'); const image = await attempt(() => shrink(file, 1400)); if (image) set({ image, glass: now.glass === 100 ? 70 : now.glass }); } }, now.image ? 'Başka görsel' : 'Görsel seç'), now.image && el('button', { onclick: () => set({ image: '' }) }, 'Kaldır')),
-        now.image && range('Karartma', 'dim', 1, percent), now.image && range('Bulanıklık', 'blur', 1, px),
-        now.image && slider('Saydamlık', 100 - now.glass, [0, 80, 1], percent, (value) => set({ glass: 100 - value }, false))),
-      section('Görüntü ayarı', range('Parlaklık', 'light', 1, percent), range('Kontrast', 'contrast', 1, percent), range('Doygunluk', 'color', 1, percent),
-        el('div', {}, el('button', { onclick: () => set({ light: 100, contrast: 100, color: 100 }) }, 'Sıfırla'))),
-      parts && section('Gizle', ...Object.entries(parts).map(([id, [title]]) => el('label.row.check', {}, el('input', { type: 'checkbox', checked: now.hide.includes(id), onchange() { const { hide } = skin(); set({ hide: this.checked ? [...hide, id] : hide.filter((one) => one !== id) }, false); } }), title))),
-      section('Kendi CSS’in', el('textarea.code', { rows: 8, spellcheck: false, value: now.css, ariaLabel: 'Kendi CSS’in', placeholder: '.header { display: none }', oninput() { set({ css: this.value }, false); } })),
-      section('Sakla ve paylaş',
-        el('div.row', {}, name, el('button', { onclick() { const title = name.value.trim(); if (!title) return name.focus(); kept.mine[title] = only(); keep(); draw(); toast(`${title} kaydedildi`); } }, 'Kaydet')),
-        el('div.row.wrap', {}, el('button', { onclick: () => attempt(async () => { if (await saveFile(`${name.value.trim() || `${site.title} skin`}.bounce-skin`, JSON.stringify({ bounceSkin: 1, ...only() }))) toast('Skin dosyası kaydedildi'); }) }, 'Dosya olarak ver'),
+        chips('letters', [['', 'Aa'], ['kucuk', tx('hepsi küçük')], ['buyuk', tx('HEPSİ BÜYÜK')]]),
+        range(tx('Kalınlık'), 'weight', 0.05, (value) => (value ? `+${Math.round(value * 100)}` : 'normal')), range(tx('Harf arası'), 'gap', 0.1, px)),
+      section(tx('Biçim'),
+        range(tx('Büyüklük'), 'zoom', 5, percent), range(tx('Köşeler'), 'radius', 1, px),
+        el('span.dim', {}, tx('Kaydırma çubuğu')), chips('bar', [['', tx('Sitenin')], ['ince', tx('İnce, renkli')], ['gizli', tx('Gizli')]]),
+        el('span.dim', {}, tx('Kapaklar ve fotoğraflar')), chips('shots', [['', 'Normal'], ['gri', tx('Gri, üstüne gelince renkli')], ['hepgri', tx('Hep gri')], ['soluk', tx('Soluk')]]),
+        ['soundcloud', 'spotify'].includes(kind) && check(tx('Çalan kapak plak gibi dönsün'), 'round'), check(tx('Animasyonları kapat'), 'calm')),
+      kind && section(tx('Arka plan'),
+        el('div.row.wrap', {}, el('button', { onclick: async () => { const file = await pickFile('image/*'); const image = await attempt(() => shrink(file, 1400)); if (image) set({ image, glass: now.glass === 100 ? 70 : now.glass }); } }, now.image ? tx('Başka görsel') : tx('Görsel seç')), now.image && el('button', { onclick: () => set({ image: '' }) }, tx('Kaldır'))),
+        now.image && range(tx('Karartma'), 'dim', 1, percent), now.image && range(tx('Bulanıklık'), 'blur', 1, px),
+        now.image && slider(tx('Saydamlık'), 100 - now.glass, [0, 80, 1], percent, (value) => set({ glass: 100 - value }, false))),
+      section(tx('Görüntü ayarı'), range(tx('Parlaklık'), 'light', 1, percent), range(tx('Kontrast'), 'contrast', 1, percent), range(tx('Doygunluk'), 'color', 1, percent),
+        el('div', {}, el('button', { onclick: () => set({ light: 100, contrast: 100, color: 100 }) }, tx('Sıfırla')))),
+      parts && section(tx('Gizle'), ...Object.entries(parts).map(([id, [title]]) => el('label.row.check', {}, el('input', { type: 'checkbox', checked: now.hide.includes(id), onchange() { const { hide } = skin(); set({ hide: this.checked ? [...hide, id] : hide.filter((one) => one !== id) }, false); } }), title))),
+      section(tx('Kendi CSS’in'), el('textarea.code', { rows: 8, spellcheck: false, value: now.css, ariaLabel: tx('Kendi CSS’in'), placeholder: '.header { display: none }', oninput() { set({ css: this.value }, false); } })),
+      section(tx('Sakla ve paylaş'),
+        el('div.row', {}, name, el('button', { onclick() { const title = name.value.trim(); if (!title) return name.focus(); kept.mine[title] = only(); keep(); draw(); toast(tx`${title} kaydedildi`); } }, tx('Kaydet'))),
+        el('div.row.wrap', {}, el('button', { onclick: () => attempt(async () => { if (await saveFile(`${name.value.trim() || `${site.title} skin`}.bounce-skin`, JSON.stringify({ bounceSkin: 1, ...only() }))) toast(tx('Skin dosyası kaydedildi')); }) }, tx('Dosya olarak ver')),
           el('button', { onclick: async () => {
             const file = await pickFile('.bounce-skin,.css,.json');
-            const found = await attempt(async () => { const text = await file.text(); if (/\.css$/i.test(file.name)) return { css: text }; const one = JSON.parse(text); if (one.bounceSkin !== 1) throw 'Bu bir Bounce skini değil'; return checked(one); });
+            const found = await attempt(async () => { const text = await file.text(); if (/\.css$/i.test(file.name)) return { css: text }; const one = JSON.parse(text); if (one.bounceSkin !== 1) throw tx('Bu bir Bounce skini değil'); return checked(one); });
             if (found) set(found);
-          } }, 'Skin ya da CSS aç')),
-        el('button', { title: 'Renkler, yazı ve biçim öteki sitelere de geçer; gizlediklerin ve CSS’in burada kalır', onclick: () => attempt(async () => {
+          } }, tx('Skin ya da CSS aç'))),
+        el('button', { title: tx('Renkler, yazı ve biçim öteki sitelere de geçer; gizlediklerin ve CSS’in burada kalır'), onclick: () => attempt(async () => {
           const others = [...new Set([...books.favourites, ...tabs.list.filter(isWeb)].map(({ url }) => hostOf(url)))].filter((host) => host && host !== home);
           for (const other of others) { const old = kept.hosts[other]?.skin; dress(other, { ...PLAIN, ...only(), on: true, hide: old?.hide ?? [], css: old?.css ?? '' }); }
-          toast(others.length ? `Görünüm ${others.length} siteye daha geçti` : 'Favorilerinde ve sekmelerinde başka site yok');
-        }) }, 'Favori sitelerime de giydir')),
-      el('button', { onclick: () => { wear({ ...PLAIN }); draw(); } }, 'Sitenin kendi hâline dön'),
+          toast(others.length ? tx`Görünüm ${others.length} siteye daha geçti` : tx('Favorilerinde ve sekmelerinde başka site yok'));
+        }) }, tx('Favori sitelerime de giydir'))),
+      el('button', { onclick: () => { wear({ ...PLAIN }); draw(); } }, tx('Sitenin kendi hâline dön')),
     ].filter(Boolean));
     panel.scrollTop = top;
   }

@@ -43,6 +43,8 @@ SAMPLES = "https://raw.githubusercontent.com/ggml-org/whisper.cpp/v1.9.6/samples
 OUT.mkdir(parents=True, exist_ok=True)
 PORT = 9222
 ENV = os.environ | {
+    # Sınama yazıları Türkçe arar; makinenin dili İngilizce.
+    "BOUNCE_DIL": "tr",
     # Sınama bilgisayarında kamera yok; tarayıcının kendi deneme görüntüsü kullanılır.
     "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={PORT} --use-fake-device-for-media-stream --use-fake-ui-for-media-stream"
 }
@@ -2021,6 +2023,25 @@ FAKE_BROWSER = """class Sahte { static void Main(string[] a) {
   System.IO.File.AppendAllText(to, "[" + string.Join("|", a) + "]\\n"); } }"""
 
 
+def english():
+    """İngilizce arayüz: bütün sayfalar açılır, düğmelerde Türkçe harf kalmaz."""
+    app, _ = launch(BOUNCE_DIL="en")
+    ui = studio()
+    time.sleep(1)
+    more(ui)
+    names = ui.eval("[...document.querySelectorAll('#tabs button[title]')].map(b => b.title)")
+    left = {}
+    for name in [*names, "Settings"]:
+        ui.eval(f"[...document.querySelectorAll('#rail button')].find(b => b.title === {json.dumps(name)})?.click()")
+        time.sleep(2)
+        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t) && t !== 'Türkçe')")
+        if found:
+            left[name] = found[:6]
+    grab("ingilizce.png")
+    check("Arayüz İngilizce açılıyor", "Library" in names and "Settings" in ui.eval("document.getElementById('rail').innerText") and not left, [names, left])
+    stop(app)
+
+
 def media():
     """İndirici: programlar iner, dosya çevrilir, bağlantıdan ses gelir. Site yerine bu bilgisayardaki sunucu;
     gerçek siteler GitHub'ın makinelerini sık sık geri çevirdiği için yalnızca bilgi olarak denenir."""
@@ -2418,6 +2439,7 @@ step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)
 step("İndirici", media)
+step("İngilizce", english)
 step("Kendi tarayıcımız", own_browser)
 step("Sekmeler ve tepsi", session)
 step("Her sayfa", everywhere)

@@ -5,6 +5,8 @@ export const lang = /^tr\b/i.test(told) ? 'tr' : 'en';
 export const locale = lang === 'tr' ? 'tr' : /^en\b/i.test(told) ? told : 'en';
 
 export const EN = {
+  // ui/ ile ortak dosyalardan
+  "Bir şeyler ters gitti": "Something went wrong", "az önce": "just now", "Vikipedi": "Wikipedia", "Klasik": "Classic", "Hap": "Pill", "Altı çizili": "Underlined", "Üstüne gelince": "On hover", "Hiç": "Never", "Bu yazı tipi dosyası açılamadı": "This font file couldn’t be opened", "Senin yazı tiplerin": "Your fonts", "TTF, OTF ya da WOFF dosyası": "TTF, OTF or WOFF file", "Dosyadan ekle": "Add from file",
   'Yeni sekme': 'New tab', 'Ara ya da adres yaz': 'Search or type an address', Ara: 'Search', Aç: 'Open', Ad: 'Name', Adres: 'Address', 'ornek.com': 'example.com', Vazgeç: 'Cancel', Kaydet: 'Save', Ekle: 'Add', Kaldır: 'Remove', Düzenle: 'Edit',
   'Klasör boş': 'Empty folder', 'Yeni sekmede aç': 'Open in new tab', 'Öne al': 'Move left', 'Bu bir adrese benzemiyor': 'That doesn’t look like an address', 'Klasörü düzenle': 'Edit folder', 'Favoriyi düzenle': 'Edit favourite', 'Favori ekle': 'Add favourite',
   'Görünüm ilk hâline döndü': 'The look is back to its original', Özelleştir: 'Customise', Stüdyo: 'Studio', 'Stüdyo açılamadı': 'Couldn’t open the studio', 'Favoriler çubuğu': 'Favourites bar', 'Bu bir Bounce skini değil': 'This isn’t a Bounce skin',
@@ -35,6 +37,10 @@ export const EN = {
   Geri: 'Back', 'Kurmadan geç': 'Skip setup', Başlayalım: 'Let’s start', Devam: 'Next', 'Bounce’u aç': 'Open Bounce',
 };
 export const t = (text, ...args) => ((lang === 'en' && EN[text]) || text).replace(/\{(\d)\}/g, (_, i) => args[i]);
+
+/** ui/js/words.js ile aynı adlar: ortak dosyalar (dom.js, look.js…) bunları kullanır. */
+export const tx = (text, ...values) => (typeof text === 'string' ? t(text) : t(text.reduce((all, part, i) => `${all}{${i - 1}}${part}`), ...values));
+export const heard = (text) => t(text);
 
 /** Yazıları kendi içinde Türkçe kuran ortak parçaların (yazı tipi seçimi gibi) görünen yerlerini çevirir. */
 export function turn(node) {

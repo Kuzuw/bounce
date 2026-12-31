@@ -1,4 +1,5 @@
 /** SoundCloud'un akışını çalar: şarkı on saniyelik parçalar hâlinde gelir, diske yazılmaz. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 import { takeOver } from '../audio.js';
 import { toast } from '../dom.js';
@@ -13,7 +14,7 @@ export function parse(list, base) {
   const bytes = (text) => { if (!text) return null; const [size, from] = text.split('@').map(Number); const at = from ?? last; last = at + size; return `${at}-${at + size - 1}`; };
   for (const raw of list.split('\n')) {
     const line = raw.trim();
-    if (line.startsWith('#EXT-X-KEY') && !/METHOD=NONE/.test(line)) throw 'Bu şarkı korumalı, yalnızca SoundCloud’un kendi sitesinde çalar';
+    if (line.startsWith('#EXT-X-KEY') && !/METHOD=NONE/.test(line)) throw tx('Bu şarkı korumalı, yalnızca SoundCloud’un kendi sitesinde çalar');
     if (line.startsWith('#EXT-X-STREAM-INF')) variant = true;
     else if (line.startsWith('#EXT-X-MAP')) head = { url: new URL(/URI="([^"]+)"/.exec(line)[1], base).href, range: bytes(/BYTERANGE="([^"]+)"/.exec(line)?.[1]) };
     else if (line.startsWith('#EXTINF:')) length = parseFloat(line.slice(8));
@@ -34,19 +35,19 @@ async function listOf(urn) {
   if (found.kind === 'mp3') return { found };
   let made = parse(found.list, found.url);
   if (!made.parts.length && made.choice) made = parse(new TextDecoder().decode(await call('sc_bytes', { url: made.choice, range: null })), made.choice);
-  if (!made.head || !made.parts.length) throw 'Bu şarkının akışı Bounce’un tanıdığı biçimde değil';
+  if (!made.head || !made.parts.length) throw tx('Bu şarkının akışı Bounce’un tanıdığı biçimde değil');
   return { found, ...made };
 }
 
 export async function open(item) {
   waveOf(item);
   const { found, head, parts } = await listOf(item.urn);
-  if (found.preview) toast('Bu şarkının yalnızca kısa önizlemesi dinlenebiliyor');
+  if (found.preview) toast(tx('Bu şarkının yalnızca kısa önizlemesi dinlenebiliyor'));
   const audio = new Audio();
   let closed = false, feed = () => {};
   if (found.kind === 'mp3') {
     audio.src = URL.createObjectURL(new Blob([await call('sc_bytes', { url: found.url, range: null })], { type: 'audio/mpeg' }));
-    await new Promise((resolve, reject) => { audio.onloadedmetadata = resolve; audio.onerror = () => reject('Önizleme açılamadı'); });
+    await new Promise((resolve, reject) => { audio.onloadedmetadata = resolve; audio.onerror = () => reject(tx('Önizleme açılamadı')); });
     item.analysis.seconds = audio.duration;
   } else {
     feed = await stream(audio, head, parts, item, () => closed);
@@ -72,7 +73,7 @@ export async function open(item) {
       audio.onended = () => mine.stop(true);
       takeOver(handle);
       feed();
-      audio.play().catch((error) => { if (error.name !== 'AbortError') { mine.stop(); toast('Şarkı başlatılamadı', { error: true }); } });
+      audio.play().catch((error) => { if (error.name !== 'AbortError') { mine.stop(); toast(tx('Şarkı başlatılamadı'), { error: true }); } });
       return handle;
     },
     close() { closed = true; handle?.stop(); URL.revokeObjectURL(audio.src); audio.removeAttribute('src'); audio.load(); },
@@ -87,7 +88,7 @@ async function stream(audio, head, parts, item, closed) {
   const buffer = source.addSourceBuffer(KIND);
   const settle = () => new Promise((resolve, reject) => {
     buffer.addEventListener('updateend', resolve, { once: true });
-    buffer.addEventListener('error', () => reject('Şarkının bir parçası çözülemedi'), { once: true });
+    buffer.addEventListener('error', () => reject(tx('Şarkının bir parçası çözülemedi')), { once: true });
   });
   const add = async (bytes) => {
     try { buffer.appendBuffer(bytes); } catch (error) {
@@ -127,7 +128,7 @@ async function stream(audio, head, parts, item, closed) {
       }
       if (!closed() && source.readyState === 'open' && !buffer.updating && parts.at(-1).given) source.endOfStream();
     } catch (error) {
-      if (!closed()) toast(typeof error === 'string' ? error : 'Akış koptu, şarkıyı yeniden başlat', { error: true });
+      if (!closed()) toast(typeof error === 'string' ? error : tx('Akış koptu, şarkıyı yeniden başlat'), { error: true });
     }
     busy = false;
   };

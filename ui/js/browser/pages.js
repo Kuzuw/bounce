@@ -1,4 +1,5 @@
 /** Bounce'un kendi sekme sayfaları: yeni sekme, geçmiş, indirilenler, favoriler, tarayıcı ayarları. */
+import { tx, heard, locale } from '../words.js';
 import { call, listen } from '../backend.js';
 import { attempt, choice, drawOverview, el, icon, iconButton, menu, toast } from '../dom.js';
 import * as library from '../library.js';
@@ -45,12 +46,12 @@ function blank() {
 function clock() {
   const time = el('time'), day = el('span'), node = el('div.clock', {}, time, shape('clock') === 'tarih' && day);
   let timer;
-  const tick = () => { const now = new Date(); time.textContent = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); day.textContent = now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }); timer = setTimeout(tick, 60_050 - (now % 60_000)); };
+  const tick = () => { const now = new Date(); time.textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }); day.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }); timer = setTimeout(tick, 60_050 - (now % 60_000)); };
   tick();
   return { node, stop: () => clearTimeout(timer) };
 }
 function fill(stage, secret, focus) {
-  const input = el('input', { type: 'text', spellcheck: false, autocomplete: 'off', ariaLabel: 'Ara ya da adres yaz', placeholder: 'Ara ya da adres yaz' });
+  const input = el('input', { type: 'text', spellcheck: false, autocomplete: 'off', ariaLabel: tx('Ara ya da adres yaz'), placeholder: tx('Ara ya da adres yaz') });
   const list = el('div.answers', { role: 'listbox', hidden: true });
   let rows = [], at = 0, typed = '';
   const paint = () => {
@@ -83,8 +84,8 @@ function fill(stage, secret, focus) {
   const drawTiles = () => { tiles.style.setProperty('--cols', Math.max(1, Math.min(shape('tileCols'), books.favourites.length || 1))); tiles.replaceChildren(...books.favourites.slice(0, most).map((one, i) => el('button.favourite', {
     title: one.url, onclick: (event) => (event.ctrlKey ? tabs.open(one.url, { behind: true, title: one.title, icon: one.icon }) : tabs.go(one.url)),
     onauxclick(event) { if (event.button === 1) tabs.open(one.url, { behind: true, title: one.title, icon: one.icon }); },
-    oncontextmenu(event) { event.preventDefault(); menu(event, [['Yeni sekmede aç', () => tabs.open(one.url, { behind: true, title: one.title, icon: one.icon })], ['Düzenle', () => edit(one)], i > 0 && ['Öne al', () => moveFavourite(one, i - 1)], null, ['Kaldır', () => dropFavourite(one.url)]]); },
-  }, lift(el('span.face', {}, face(one))), el('span', {}, one.title))), el('button.favourite.add', { title: 'Favori ekle', onclick: () => edit() }, el('span.face', {}, icon('add')), el('span', {}, 'Ekle'))); if (!secret) dress(most); };
+    oncontextmenu(event) { event.preventDefault(); menu(event, [[tx('Yeni sekmede aç'), () => tabs.open(one.url, { behind: true, title: one.title, icon: one.icon })], [tx('Düzenle'), () => edit(one)], i > 0 && [tx('Öne al'), () => moveFavourite(one, i - 1)], null, [tx('Kaldır'), () => dropFavourite(one.url)]]); },
+  }, lift(el('span.face', {}, face(one))), el('span', {}, one.title))), el('button.favourite.add', { title: tx('Favori ekle'), onclick: () => edit() }, el('span.face', {}, icon('add')), el('span', {}, tx('Ekle')))); if (!secret) dress(most); };
   const tiled = !secret && shape('tiles');
   if (tiled) { drawTiles(); bookish.add(drawTiles); }
   const horizon = shape('wave') && !secret ? skyline() : null, watch = shape('clock') !== 'yok' ? clock() : null, back = secret ? '' : shape('backdrop');
@@ -93,10 +94,10 @@ function fill(stage, secret, focus) {
   stage.replaceChildren(el(`section.blank${secret ? '.secret' : ''}`, {},
     el('div.middle', {},
       watch?.node, !secret && shape('hello') && el('p.hello', {}, shape('hello')),
-      secret && el('p.dim', {}, 'Gizli sekme: geçmişe yazılmaz, kapanınca çerezleri silinir. İndirdiğin dosyalar kalır.'),
+      secret && el('p.dim', {}, tx('Gizli sekme: geçmişe yazılmaz, kapanınca çerezleri silinir. İndirdiğin dosyalar kalır.')),
       (shape('ask') || secret) && el('div.ask', {}, icon('search'), input, list), tiled && tiles,
       // Stüdyo bir kez açılana kadar yeri söylenir, sonra bu satır bir daha görünmez.
-      !secret && !setting('studio', false) && el('p.hint', {}, 'Shorts, beat, visualizer ve şarkıların sol üstteki Bounce işaretinde.', el('button', { onclick: () => tabs.select(tabs.STUDIO) }, 'Stüdyoyu aç')))), horizon?.node ?? '', secret || tailoring ? '' : opener(tailor));
+      !secret && !setting('studio', false) && el('p.hint', {}, tx('Shorts, beat, visualizer ve şarkıların sol üstteki Bounce işaretinde.'), el('button', { onclick: () => tabs.select(tabs.STUDIO) }, tx('Stüdyoyu aç'))))), horizon?.node ?? '', secret || tailoring ? '' : opener(tailor));
   if (focus) requestAnimationFrame(() => input.focus({ preventScroll: true }));
   return () => { bookish.delete(drawTiles); horizon?.stop(); watch?.stop(); };
 }
@@ -111,7 +112,7 @@ function skyline() {
     node.hidden = !track;
     if (!track) return;
     const on = player.chosen() === track && Boolean(player.current());
-    if (shown !== `${track.path}${on}`) { shown = `${track.path}${on}`; name.textContent = track.name.replace(/\.[^.]+$/, ''); node.querySelector('button').ariaLabel = `${on ? 'Duraklat' : 'Çal'}: ${track.name}`; node.querySelector('svg').replaceWith(icon(on ? 'pause' : 'play')); }
+    if (shown !== `${track.path}${on}`) { shown = `${track.path}${on}`; name.textContent = track.name.replace(/\.[^.]+$/, ''); node.querySelector('button').ariaLabel = `${on ? tx('Duraklat') : tx('Çal')}: ${track.name}`; node.querySelector('svg').replaceWith(icon(on ? 'pause' : 'play')); }
     drawOverview(canvas, track.analysis?.overview, player.chosen() === track ? player.at() / (track.analysis?.seconds || 1) : 0, track.analysis?.key);
     cancelAnimationFrame(frame);
     if (on) frame = requestAnimationFrame(paint);
@@ -127,12 +128,12 @@ function skyline() {
 
 /** Favori ekleme ve düzenleme penceresi. */
 function edit(one) {
-  const title = el('input', { value: one?.title ?? '', placeholder: 'Ad', ariaLabel: 'Ad', maxLength: 40 }), url = el('input', { value: one?.url ?? '', placeholder: 'ornek.com', ariaLabel: 'Adres', required: true });
+  const title = el('input', { value: one?.title ?? '', placeholder: tx('Ad'), ariaLabel: tx('Ad'), maxLength: 40 }), url = el('input', { value: one?.url ?? '', placeholder: 'ornek.com', ariaLabel: tx('Adres'), required: true });
   const dialog = el('dialog.small-dialog', { onclose() { dialog.remove(); } }, el('form', { method: 'dialog', onsubmit(event) {
     const address = asAddress(url.value);
-    if (!address) { event.preventDefault(); return toast('Bu bir adrese benzemiyor', { error: true }); }
+    if (!address) { event.preventDefault(); return toast(tx('Bu bir adrese benzemiyor'), { error: true }); }
     if (one) changeFavourite(one, { title: title.value.trim() || hostOf(address), url: address }); else addFavourite({ title: title.value.trim(), url: address });
-  } }, el('h2', {}, one ? 'Favoriyi düzenle' : 'Favori ekle'), el('label.field', {}, 'Adres', url), el('label.field', {}, 'Ad', title), el('div.row', {}, el('span.grow'), el('button', { type: 'button', onclick: () => dialog.close() }, 'Vazgeç'), el('button.main', {}, one ? 'Kaydet' : 'Ekle'))));
+  } }, el('h2', {}, one ? tx('Favoriyi düzenle') : tx('Favori ekle')), el('label.field', {}, tx('Adres'), url), el('label.field', {}, tx('Ad'), title), el('div.row', {}, el('span.grow'), el('button', { type: 'button', onclick: () => dialog.close() }, tx('Vazgeç')), el('button.main', {}, one ? tx('Kaydet') : tx('Ekle')))));
   document.body.append(dialog);
   dialog.showModal();
 }
@@ -142,43 +143,43 @@ const page = (title, tools, ...body) => el('section.page.own-page', {}, el('div.
 const line = (one, note, ...tools) => el('div.list-row.place', {}, el('button.quiet.grow.go', { onclick: (event) => (event.ctrlKey ? tabs.open(one.url, { behind: true, title: one.title, icon: one.icon }) : tabs.go(one.url)), onauxclick(event) { if (event.button === 1) tabs.open(one.url, { behind: true, title: one.title }); }, title: one.url },
   one.icon ? el('img', { src: one.icon, alt: '' }) : icon('site'), el('span.text', {}, one.title || short(one.url).join('')), el('span.dim', {}, hostOf(one.url))), el('span.dim.when', {}, note), ...tools);
 
-const day = (at) => { const date = new Date(at), now = new Date(), days = Math.round((new Date(now.toDateString()) - new Date(date.toDateString())) / 864e5); return days === 0 ? 'Bugün' : days === 1 ? 'Dün' : date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }); };
+const day = (at) => { const date = new Date(at), now = new Date(), days = Math.round((new Date(now.toDateString()) - new Date(date.toDateString())) / 864e5); return days === 0 ? tx('Bugün') : days === 1 ? tx('Dün') : date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }); };
 function past() {
   let wanted = '', shown = 200;
   const list = el('div.own-list');
-  const search = el('input', { type: 'search', placeholder: 'Geçmişte ara', ariaLabel: 'Geçmişte ara', oninput() { wanted = this.value.toLocaleLowerCase('tr'); shown = 200; draw(); } });
+  const search = el('input', { type: 'search', placeholder: tx('Geçmişte ara'), ariaLabel: tx('Geçmişte ara'), oninput() { wanted = this.value.toLocaleLowerCase('tr'); shown = 200; draw(); } });
   function draw() {
     const all = books.history.filter((one) => !wanted || `${one.title} ${one.url}`.toLocaleLowerCase('tr').includes(wanted));
     let last = '';
-    list.replaceChildren(...all.slice(0, shown).flatMap((one) => { const now = day(one.at), head = now !== last && el('h2', {}, now); last = now; return [head, line(one, new Date(one.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), iconButton('close', 'Geçmişten sil', () => { forget((other) => other === one); draw(); }))].filter(Boolean); }));
-    if (!all.length) list.replaceChildren(el('p.dim', {}, wanted ? 'Bulunamadı.' : 'Geçmiş boş.'));
-    if (all.length > shown) list.append(el('button', { onclick: () => { shown += 300; draw(); } }, 'Daha fazla'));
+    list.replaceChildren(...all.slice(0, shown).flatMap((one) => { const now = day(one.at), head = now !== last && el('h2', {}, now); last = now; return [head, line(one, new Date(one.at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }), iconButton('close', tx('Geçmişten sil'), () => { forget((other) => other === one); draw(); }))].filter(Boolean); }));
+    if (!all.length) list.replaceChildren(el('p.dim', {}, wanted ? tx('Bulunamadı.') : tx('Geçmiş boş.')));
+    if (all.length > shown) list.append(el('button', { onclick: () => { shown += 300; draw(); } }, tx('Daha fazla')));
   }
   draw();
-  box.replaceChildren(page('Geçmiş', [el('div.search', {}, icon('search'), search), el('button', { onclick: () => tabs.go('bounce:ayarlar') }, 'Verileri temizle')], list));
+  box.replaceChildren(page(tx('Geçmiş'), [el('div.search', {}, icon('search'), search), el('button', { onclick: () => tabs.go('bounce:ayarlar') }, tx('Verileri temizle'))], list));
   search.focus();
 }
 function arrivals() {
-  const draw = () => box.replaceChildren(page('İndirilenler', [files.downloads.list.length > 0 && el('button', { onclick: files.clear }, 'Listeyi temizle')],
+  const draw = () => box.replaceChildren(page(tx('İndirilenler'), [files.downloads.list.length > 0 && el('button', { onclick: files.clear }, tx('Listeyi temizle'))],
     ...files.downloads.list.map((one) => el('div.list-row.place', {}, el('button.quiet.grow.go', { disabled: one.state !== 'done', onclick: () => files.openFile(one), title: one.path }, icon(files.isSong(one) ? 'library' : 'file'), el('span.text', {}, files.fileName(one)), el('span.dim', {}, files.stateOf(one))),
-      one.state === 'going' && el('progress', { max: 1, ...(one.total > 0 && { value: one.got / one.total }) }), one.state === 'going' && iconButton('close', 'Durdur', () => files.act(one, 'stop')),
-      one.state === 'done' && files.isSong(one) && !one.kept && el('button', { onclick: () => files.keepSong(one) }, 'Kütüphaneye al'), one.state === 'done' && iconButton('folder', 'Klasörde göster', () => files.showFile(one)), one.state !== 'going' && iconButton('close', 'Listeden çıkar', () => files.drop(one)))),
-    !files.downloads.list.length && el('p.dim', {}, 'Bir siteden indirdiğin dosyalar burada görünür. Şarkıları tek tıkla kütüphanene alabilirsin.')));
+      one.state === 'going' && el('progress', { max: 1, ...(one.total > 0 && { value: one.got / one.total }) }), one.state === 'going' && iconButton('close', tx('Durdur'), () => files.act(one, 'stop')),
+      one.state === 'done' && files.isSong(one) && !one.kept && el('button', { onclick: () => files.keepSong(one) }, tx('Kütüphaneye al')), one.state === 'done' && iconButton('folder', tx('Klasörde göster'), () => files.showFile(one)), one.state !== 'going' && iconButton('close', tx('Listeden çıkar'), () => files.drop(one)))),
+    !files.downloads.list.length && el('p.dim', {}, tx('Bir siteden indirdiğin dosyalar burada görünür. Şarkıları tek tıkla kütüphanene alabilirsin.'))));
   draw();
   files.onchange.add(draw);
   return () => files.onchange.delete(draw);
 }
 function shelf() {
-  const draw = () => box.replaceChildren(page('Favoriler', [el('button', { onclick: takeBooks }, 'Başka tarayıcıdan al'), el('button.main', { onclick: () => edit() }, 'Ekle')],
-    ...books.favourites.map((one, i) => line(one, '', i > 0 && iconButton('up', 'Yukarı al', () => moveFavourite(one, i - 1)), iconButton('edit', 'Düzenle', () => edit(one)), iconButton('close', 'Kaldır', () => dropFavourite(one.url)))),
-    !books.favourites.length && el('p.dim', {}, 'Bir sitedeyken yıldıza basınca buraya eklenir.')));
+  const draw = () => box.replaceChildren(page(tx('Favoriler'), [el('button', { onclick: takeBooks }, tx('Başka tarayıcıdan al')), el('button.main', { onclick: () => edit() }, tx('Ekle'))],
+    ...books.favourites.map((one, i) => line(one, '', i > 0 && iconButton('up', tx('Yukarı al'), () => moveFavourite(one, i - 1)), iconButton('edit', tx('Düzenle'), () => edit(one)), iconButton('close', tx('Kaldır'), () => dropFavourite(one.url)))),
+    !books.favourites.length && el('p.dim', {}, tx('Bir sitedeyken yıldıza basınca buraya eklenir.'))));
   draw();
   bookish.add(draw);
   return () => bookish.delete(draw);
 }
 async function takeBooks() {
   const got = await bringBooks();
-  if (got) toast(got.fresh ? `${got.fresh} favori geldi` : got.found ? 'Hepsi zaten favorilerinde' : 'Bu bilgisayarda başka tarayıcının favorisini bulamadım');
+  if (got) toast(got.fresh ? tx`${got.fresh} favori geldi` : got.found ? tx('Hepsi zaten favorilerinde') : tx('Bu bilgisayarda başka tarayıcının favorisini bulamadım'));
 }
 /** Siteler başka tarayıcıdayken karşılama stüdyoya çıkar. */
 const welcome = () => { const { id } = tabs.current(); showWelcome(box, () => { if (!away()) return tabs.go(tabs.BLANK); tabs.select(tabs.STUDIO); tabs.close(id); }); };
@@ -186,13 +187,13 @@ const welcome = () => { const { id } = tabs.current(); showWelcome(box, () => { 
 // --- Ayarlar ---
 /** Bounce'un kendiliğinden yaptığı bağlantılar. Yeni bir tane eklenirse burası da güncellenir. */
 const LEAVES = [
-  'Bounce’un sunucusu yok. Kullanımın, geçmişin, şarkıların ve hataların kimseye gönderilmez.',
-  'Yazarken arama önerileri açıksa yazdıkların seçtiğin arama motoruna gider.',
-  'Favorilerin simgesi, o sitenin kendisinden bir kez alınır.',
-  'Güncelleme bağladıysan yeni sürüm GitHub’a sorulur. Tek tıkla eklediğin uzantıların yenisi de günde bir kez oraya sorulur.',
-  'Söz modelleri, klipler ve şarkı yükleme yalnızca sen düğmeye basınca çalışır.',
-  'Gittiğin adresler kontrol için Microsoft’a gitmez. Bu yüzden “bu site sahte olabilir” uyarısı da çıkmaz, adrese kendin bak.',
-  'Sayfaları Windows’un içindeki motor (WebView2) açar. Onun güncellemesini ve Windows’un tanılama verisini Bounce yönetemez: Windows Ayarları > Gizlilik ve güvenlik > Tanılama ve geri bildirim.',
+  tx('Bounce’un sunucusu yok. Kullanımın, geçmişin, şarkıların ve hataların kimseye gönderilmez.'),
+  tx('Yazarken arama önerileri açıksa yazdıkların seçtiğin arama motoruna gider.'),
+  tx('Favorilerin simgesi, o sitenin kendisinden bir kez alınır.'),
+  tx('Güncelleme bağladıysan yeni sürüm GitHub’a sorulur. Tek tıkla eklediğin uzantıların yenisi de günde bir kez oraya sorulur.'),
+  tx('Söz modelleri, klipler ve şarkı yükleme yalnızca sen düğmeye basınca çalışır.'),
+  tx('Gittiğin adresler kontrol için Microsoft’a gitmez. Bu yüzden “bu site sahte olabilir” uyarısı da çıkmaz, adrese kendin bak.'),
+  tx('Sayfaları Windows’un içindeki motor (WebView2) açar. Onun güncellemesini ve Windows’un tanılama verisini Bounce yönetemez: Windows Ayarları > Gizlilik ve güvenlik > Tanılama ve geri bildirim.'),
 ];
 function settings() {
   const check = (key, usual, title, text) => el('label.list-row', {}, el('div.grow', {}, el('div', {}, title), text && el('div.dim', {}, text)), el('input', { type: 'checkbox', checked: setting(key, usual), onchange() { set({ [key]: this.checked }); } }));
@@ -203,35 +204,35 @@ function settings() {
   const drawPrivacy = async () => {
     const now = await call('privacy_get').catch(() => null);
     if (!now) return;
-    shield.replaceChildren(el('div.list-row', {}, el('div.grow', {}, el('div', {}, 'Reklam ve izleyici engelleyici'), el('div.dim', {}, now.blocker === 'yok' ? 'Reklamlar ve izleyiciler serbest.' : 'Bilinen reklam ve takip adreslerine gidilmez, bağlantılardaki takip ekleri silinir.')), choice(now.blocker, [['kalkan', 'Bounce Kalkan'], ['ublock', 'uBlock Origin'], ['yok', 'Hiçbiri']], async (who) => { if (who === 'ublock') toast('uBlock Origin iniyor'); if (await attempt(() => call('blocker_set', { who }).then(() => true))) toast('Açık sekmeleri yenileyince geçerli olur'); readShield(); drawPrivacy(); }, { ariaLabel: 'Engelleyici' })));
-    vault.replaceChildren(el('div.list-row', {}, el('div.grow', {}, el('div', {}, 'Şifreleri kim saklasın'), el('div.dim', {}, { bounce: 'Giriş yaparken Bounce sorar, Windows hesabınla kilitli olarak bu bilgisayarda durur.', bitwarden: 'Çubuktaki Bitwarden düğmesinden kendi hesabınla girersin. Bounce şifre sormaz.', yok: 'Hiç sorulmaz, hiç saklanmaz.' }[now.passwords])), choice(now.passwords, [['bounce', 'Bounce'], ['bitwarden', 'Bitwarden'], ['yok', 'Hiçbiri']], async (who) => { await vaultTo(who); drawPrivacy(); }, { ariaLabel: 'Şifreler' })));
-    strict.replaceChildren(el('label.list-row', {}, el('div.grow', {}, el('div', {}, 'Sıkı izleme koruması'), el('div.dim', {}, 'Bilinen takipçiler bütünüyle durur. Bazı girişler ve gömülü oynatıcılar bozulabilir.')), el('input', { type: 'checkbox', checked: now.strict, onchange() { attempt(() => call('privacy_strict', { on: this.checked })); } })));
-    openTo.replaceChildren(...now.free.map((host) => el('div.list-row', {}, el('span.grow', {}, host, el('span.dim', {}, ' engelleme kapalı')), iconButton('close', `${host}: engellemeyi yeniden aç`, async () => { await attempt(() => call('shield_site', { host, on: true })); readShield(); drawPrivacy(); }))));
+    shield.replaceChildren(el('div.list-row', {}, el('div.grow', {}, el('div', {}, tx('Reklam ve izleyici engelleyici')), el('div.dim', {}, now.blocker === 'yok' ? tx('Reklamlar ve izleyiciler serbest.') : tx('Bilinen reklam ve takip adreslerine gidilmez, bağlantılardaki takip ekleri silinir.'))), choice(now.blocker, [['kalkan', tx('Bounce Kalkan')], ['ublock', 'uBlock Origin'], ['yok', tx('Hiçbiri')]], async (who) => { if (who === 'ublock') toast(tx('uBlock Origin iniyor')); if (await attempt(() => call('blocker_set', { who }).then(() => true))) toast(tx('Açık sekmeleri yenileyince geçerli olur')); readShield(); drawPrivacy(); }, { ariaLabel: tx('Engelleyici') })));
+    vault.replaceChildren(el('div.list-row', {}, el('div.grow', {}, el('div', {}, tx('Şifreleri kim saklasın')), el('div.dim', {}, { bounce: tx('Giriş yaparken Bounce sorar, Windows hesabınla kilitli olarak bu bilgisayarda durur.'), bitwarden: tx('Çubuktaki Bitwarden düğmesinden kendi hesabınla girersin. Bounce şifre sormaz.'), yok: tx('Hiç sorulmaz, hiç saklanmaz.') }[now.passwords])), choice(now.passwords, [['bounce', 'Bounce'], ['bitwarden', 'Bitwarden'], ['yok', tx('Hiçbiri')]], async (who) => { await vaultTo(who); drawPrivacy(); }, { ariaLabel: tx('Şifreler') })));
+    strict.replaceChildren(el('label.list-row', {}, el('div.grow', {}, el('div', {}, tx('Sıkı izleme koruması')), el('div.dim', {}, tx('Bilinen takipçiler bütünüyle durur. Bazı girişler ve gömülü oynatıcılar bozulabilir.'))), el('input', { type: 'checkbox', checked: now.strict, onchange() { attempt(() => call('privacy_strict', { on: this.checked })); } })));
+    openTo.replaceChildren(...now.free.map((host) => el('div.list-row', {}, el('span.grow', {}, host, el('span.dim', {}, tx(' engelleme kapalı'))), iconButton('close', tx`${host}: engellemeyi yeniden aç`, async () => { await attempt(() => call('shield_site', { host, on: true })); readShield(); drawPrivacy(); }))));
   };
   drawPrivacy();
-  box.replaceChildren(page('Tarayıcı ayarları', [],
-    outside.list.length > 0 && action('Siteleri kim açsın', 'Kendi derlediğimiz tarayıcı bu bilgisayarda kurulu. Seçim ve taşınma stüdyonun ayarlarında.', 'Aç', () => jobs.studio('gorunum', 'tarayici')),
-    el('h2', {}, 'Arama'),
-    el('div.list-row', {}, el('span.grow', {}, 'Arama motoru'), el('select', { ariaLabel: 'Arama motoru', onchange() { set({ engine: this.value }); } }, Object.entries(ENGINES).map(([id, [name]]) => el('option', { value: id, selected: id === setting('engine', 'google') }, name)))),
-    check('suggest', true, 'Yazarken arama önerileri', 'Yazdıkların öneri için arama motoruna gider. Gizli sekmede hiç gitmez.'),
-    el('p.dim', {}, `Kısa yollar: ${Object.entries(KEYS).map(([key, [name]]) => `${key} ${name}`).join(', ')}. Örneğin “yt travis type beat”.`),
-    el('h2', {}, 'Açılış'),
-    check('restore', true, 'Kaldığım sekmelerle aç', 'Sayfalar ancak sekmesine tıklayınca yüklenir.'),
-    action('Varsayılan tarayıcı', 'Başka programlarda tıkladığın bağlantılar Bounce’ta açılır. Windows son onayı kendi ayarlarında ister.', 'Windows ayarını aç', () => attempt(() => call('browser_default'))),
-    el('h2', {}, 'Gizlilik'), shield, openTo, strict, vault,
-    check('amnesia', false, 'Her açılışta temiz başla', 'Bounce açılırken geçmiş, çerezler ve önbellek silinir; yalnızca sabitlediğin sekmeler kalır. Sitelere her seferinde yeniden giriş yaparsın.'),
-    action('Geçmiş', `${books.history.length.toLocaleString('tr-TR')} sayfa, yalnızca bu bilgisayarda`, 'Sil', wipe('history', 'Geçmiş silindi')),
-    action('Çerezler', 'Bütün sitelerden çıkış yaparsın', 'Sil', async () => { if (await sure('Bütün sitelerdeki girişlerin silinecek. Yeniden giriş yapman gerekir.')) wipe('cookies', 'Çerezler silindi')(); }),
-    action('Önbellek', 'Sayfaların saklanan resimleri ve dosyaları', 'Sil', wipe('cache', 'Önbellek silindi')),
-    el('details.leaves', {}, el('summary', {}, 'Bilgisayarından neler çıkar?'), el('ul', {}, ...LEAVES.map((one) => el('li', {}, one)))),
-    el('h2', {}, 'Favoriler'),
-    action('Başka tarayıcıdan al', 'Chrome, Edge, Brave, Opera, Vivaldi ve Yandex’teki favoriler', 'Al', takeBooks),
-    el('h2', {}, 'Uzantılar'),
-    action('Uzantılar', 'Bitwarden, uBlock, Dark Reader, SponsorBlock ve klasörden kendi eklediğin', 'Aç', () => tabs.open('bounce:uzantilar')),
-    el('h2', {}, 'Görünüm ve gerisi'),
-    action('Tarayıcının biçimi', 'Sekmeler, çubuk, yeni sekme, arama, uygulama simgesi, skin dosyası', 'Özelleştir', tailor),
-    action('Renk, yazı, arka plan, kısayollar', 'Tarayıcı ve stüdyo aynı görünümü kullanır', 'Aç', () => jobs.studio('gorunum')),
-    action('Karşılama ekranı', 'İlk açılıştaki soruların hepsi', 'Yeniden göster', () => tabs.open(tabs.WELCOME))));
+  box.replaceChildren(page(tx('Tarayıcı ayarları'), [],
+    outside.list.length > 0 && action(tx('Siteleri kim açsın'), tx('Kendi derlediğimiz tarayıcı bu bilgisayarda kurulu. Seçim ve taşınma stüdyonun ayarlarında.'), tx('Aç'), () => jobs.studio('gorunum', 'tarayici')),
+    el('h2', {}, tx('Arama')),
+    el('div.list-row', {}, el('span.grow', {}, tx('Arama motoru')), el('select', { ariaLabel: tx('Arama motoru'), onchange() { set({ engine: this.value }); } }, Object.entries(ENGINES).map(([id, [name]]) => el('option', { value: id, selected: id === setting('engine', 'google') }, name)))),
+    check('suggest', true, tx('Yazarken arama önerileri'), tx('Yazdıkların öneri için arama motoruna gider. Gizli sekmede hiç gitmez.')),
+    el('p.dim', {}, tx`Kısa yollar: ${Object.entries(KEYS).map(([key, [name]]) => `${key} ${name}`).join(', ')}. Örneğin “yt travis type beat”.`),
+    el('h2', {}, tx('Açılış')),
+    check('restore', true, tx('Kaldığım sekmelerle aç'), tx('Sayfalar ancak sekmesine tıklayınca yüklenir.')),
+    action(tx('Varsayılan tarayıcı'), tx('Başka programlarda tıkladığın bağlantılar Bounce’ta açılır. Windows son onayı kendi ayarlarında ister.'), tx('Windows ayarını aç'), () => attempt(() => call('browser_default'))),
+    el('h2', {}, tx('Gizlilik')), shield, openTo, strict, vault,
+    check('amnesia', false, tx('Her açılışta temiz başla'), tx('Bounce açılırken geçmiş, çerezler ve önbellek silinir; yalnızca sabitlediğin sekmeler kalır. Sitelere her seferinde yeniden giriş yaparsın.')),
+    action(tx('Geçmiş'), tx`${books.history.length.toLocaleString(locale)} sayfa, yalnızca bu bilgisayarda`, tx('Sil'), wipe('history', tx('Geçmiş silindi'))),
+    action(tx('Çerezler'), tx('Bütün sitelerden çıkış yaparsın'), tx('Sil'), async () => { if (await sure(tx('Bütün sitelerdeki girişlerin silinecek. Yeniden giriş yapman gerekir.'))) wipe('cookies', tx('Çerezler silindi'))(); }),
+    action(tx('Önbellek'), tx('Sayfaların saklanan resimleri ve dosyaları'), tx('Sil'), wipe('cache', tx('Önbellek silindi'))),
+    el('details.leaves', {}, el('summary', {}, tx('Bilgisayarından neler çıkar?')), el('ul', {}, ...LEAVES.map((one) => el('li', {}, one)))),
+    el('h2', {}, tx('Favoriler')),
+    action(tx('Başka tarayıcıdan al'), tx('Chrome, Edge, Brave, Opera, Vivaldi ve Yandex’teki favoriler'), tx('Al'), takeBooks),
+    el('h2', {}, tx('Uzantılar')),
+    action(tx('Uzantılar'), tx('Bitwarden, uBlock, Dark Reader, SponsorBlock ve klasörden kendi eklediğin'), tx('Aç'), () => tabs.open('bounce:uzantilar')),
+    el('h2', {}, tx('Görünüm ve gerisi')),
+    action(tx('Tarayıcının biçimi'), tx('Sekmeler, çubuk, yeni sekme, arama, uygulama simgesi, skin dosyası'), tx('Özelleştir'), tailor),
+    action(tx('Renk, yazı, arka plan, kısayollar'), tx('Tarayıcı ve stüdyo aynı görünümü kullanır'), tx('Aç'), () => jobs.studio('gorunum')),
+    action(tx('Karşılama ekranı'), tx('İlk açılıştaki soruların hepsi'), tx('Yeniden göster'), () => tabs.open(tabs.WELCOME))));
 }
 // --- Uzantılar ---
 function plugins() {
@@ -239,32 +240,32 @@ function plugins() {
   const step = (id) => going.has(id) && el('progress', { max: 100, value: going.get(id) });
   async function draw() {
     const [all, list] = await Promise.all([attempt(() => call('extensions_list')), call('shop_list').catch(() => [])]);
-    const here = (all ?? []).filter((one) => one.id !== 'kalkan'), change = async (id, on) => { await attempt(() => call('extension_set', { id, on })); toast('Açık sekmeleri yenileyince geçerli olur'); await readShield(); draw(); };
-    mine.replaceChildren(...here.map((one) => el('div.list-row.shop-row', {}, one.icon && el('img', { src: one.icon, alt: '', width: 22, height: 22 }), el('label.row.grow', {}, el('div.grow', {}, el('div', {}, `${one.name} `, el('span.dim', {}, one.version)), el('div.dim', {}, one.id === 'scam' ? 'SoundCloud’da kullanıcı adının menüsünden hesap değiştirir.' : one.about)), el('input', { type: 'checkbox', checked: one.on, ariaLabel: one.name, onchange() { change(one.id, this.checked); } })),
-      one.on && one.options && iconButton('settings', `${one.name} ayarları`, () => showPlug(one, null, true)), iconButton('trash', `${one.name} uzantısını kaldır`, () => change(one.id, null)))));
-    shop.replaceChildren(...list.filter((one) => !one.here || going.has(one.id)).map((one) => el('div.list-row.shop-row', {}, el('div.grow', {}, el('div', {}, one.title), el('div.dim', {}, one.about), el('div.dim', {}, `github.com/${one.repo}, ${one.license}`)), step(one.id) || el('button', { onclick: () => get(one) }, 'Ekle'))));
+    const here = (all ?? []).filter((one) => one.id !== 'kalkan'), change = async (id, on) => { await attempt(() => call('extension_set', { id, on })); toast(tx('Açık sekmeleri yenileyince geçerli olur')); await readShield(); draw(); };
+    mine.replaceChildren(...here.map((one) => el('div.list-row.shop-row', {}, one.icon && el('img', { src: one.icon, alt: '', width: 22, height: 22 }), el('label.row.grow', {}, el('div.grow', {}, el('div', {}, `${one.name} `, el('span.dim', {}, one.version)), el('div.dim', {}, one.id === 'scam' ? tx('SoundCloud’da kullanıcı adının menüsünden hesap değiştirir.') : heard(one.about))), el('input', { type: 'checkbox', checked: one.on, ariaLabel: one.name, onchange() { change(one.id, this.checked); } })),
+      one.on && one.options && iconButton('settings', tx`${one.name} ayarları`, () => showPlug(one, null, true)), iconButton('trash', tx`${one.name} uzantısını kaldır`, () => change(one.id, null)))));
+    shop.replaceChildren(...list.filter((one) => !one.here || going.has(one.id)).map((one) => el('div.list-row.shop-row', {}, el('div.grow', {}, el('div', {}, one.title), el('div.dim', {}, heard(one.about)), el('div.dim', {}, `github.com/${one.repo}, ${one.license}`)), step(one.id) || el('button', { onclick: () => get(one) }, tx('Ekle')))));
   }
   async function get(one) {
     going.set(one.id, 0);
     draw();
     const fine = await attempt(() => call('shop_get', { id: one.id }).then(() => true));
     going.delete(one.id);
-    if (fine) toast(`${one.title} eklendi. Açık sekmeleri yenileyince geçerli olur.`);
+    if (fine) toast(tx`${one.title} eklendi. Açık sekmeleri yenileyince geçerli olur.`);
     await draw();
     // Motor uzantıyı birkaç saniyede yerleştirir; çubuktaki düğmesi o zaman gelir.
     setTimeout(readShield, 2500);
   }
   shopStep = ([id, percent]) => { if (going.has(id)) { going.set(id, percent); const bar = shop.querySelector('progress'); if (bar) bar.value = percent; } };
   draw();
-  box.replaceChildren(page('Uzantılar', [el('button', { onclick: async () => { const added = await attempt(() => call('extension_add')); if (added) { toast(`${added.name} eklendi`); draw(); readShield(); } } }, 'Klasörden ekle')],
-    mine, el('h2', {}, 'Tek tıkla ekle'), el('p.dim', {}, 'Hepsi açık kaynak. Kendi geliştiricisinin GitHub sayfasından iner, inen dosya GitHub’ın bildirdiği özetle karşılaştırılır, yenisi çıkınca kendiliğinden güncellenir.'), shop,
-    el('p.dim', {}, 'Uzantılar gittiğin sayfaları görebilir, yalnızca güvendiğini ekle. Gizli sekmede uzantı çalışmaz.')));
+  box.replaceChildren(page(tx('Uzantılar'), [el('button', { onclick: async () => { const added = await attempt(() => call('extension_add')); if (added) { toast(tx`${added.name} eklendi`); draw(); readShield(); } } }, tx('Klasörden ekle'))],
+    mine, el('h2', {}, tx('Tek tıkla ekle')), el('p.dim', {}, tx('Hepsi açık kaynak. Kendi geliştiricisinin GitHub sayfasından iner, inen dosya GitHub’ın bildirdiği özetle karşılaştırılır, yenisi çıkınca kendiliğinden güncellenir.')), shop,
+    el('p.dim', {}, tx('Uzantılar gittiğin sayfaları görebilir, yalnızca güvendiğini ekle. Gizli sekmede uzantı çalışmaz.'))));
 }
 let shopStep = () => {};
 listen('shop-step', (news) => shopStep(news));
 
 const sure = (text) => new Promise((resolve) => {
-  const dialog = el('dialog.small-dialog', { onclose() { resolve(dialog.returnValue === 'evet'); dialog.remove(); } }, el('p', {}, text), el('div.row', {}, el('span.grow'), el('button', { onclick: () => dialog.close('') }, 'Vazgeç'), el('button.main', { onclick: () => dialog.close('evet') }, 'Sil')));
+  const dialog = el('dialog.small-dialog', { onclose() { resolve(dialog.returnValue === 'evet'); dialog.remove(); } }, el('p', {}, text), el('div.row', {}, el('span.grow'), el('button', { onclick: () => dialog.close('') }, tx('Vazgeç')), el('button.main', { onclick: () => dialog.close('evet') }, tx('Sil'))));
   document.body.append(dialog);
   dialog.showModal();
 });

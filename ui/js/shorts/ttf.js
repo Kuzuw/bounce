@@ -1,10 +1,11 @@
+import { tx } from '../words.js';
 /** Elle çizilen harflerden gerçek bir yazı tipi dosyası (TrueType) üretir. */
 
 export const EM = 1000;
 /** Çizim çizgileri: taban 0, küçük harf boyu, büyük harf boyu, kuyruk. */
 export const GUIDES = { base: 0, small: 480, tall: 700, tail: -210 };
 export const LETTERS = [
-  ['Büyük harf', [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']], ['Küçük harf', [...'abcdefghıjklmnopqrstuvwxyz']], ['Rakam ve işaret', [...'0123456789!?.,\'-&']],
+  [tx('Büyük harf'), [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']], [tx('Küçük harf'), [...'abcdefghıjklmnopqrstuvwxyz']], [tx('Rakam ve işaret'), [...'0123456789!?.,\'-&']],
 ];
 /** Noktası, şapkası, kuyruğu kendiliğinden eklenen harfler: [asıl harf, işaret] */
 const MARKED = { İ: ['I', 'dot'], i: ['ı', 'dot'], Ç: ['C', 'hook'], ç: ['c', 'hook'], Ş: ['S', 'hook'], ş: ['s', 'hook'], Ğ: ['G', 'bow'], ğ: ['g', 'bow'], Ö: ['O', 'dots'], ö: ['o', 'dots'], Ü: ['U', 'dots'], ü: ['u', 'dots'] };

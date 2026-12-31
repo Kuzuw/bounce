@@ -1,4 +1,5 @@
 /** İndirici ve dönüştürücünün sırası: sayfa kapansa da sürer. Biten dosya İndirilenler'de de görünür. */
+import { tx, heard } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, toast } from './dom.js';
 import { hostOf } from './browser/address.js';
@@ -18,7 +19,7 @@ let working = false, count = 0;
 listen('media-step', ({ id, percent, text }) => {
   const one = queue.find((job) => job.id === id);
   if (one?.state !== 'busy') return;
-  Object.assign(one, { percent, text });
+  Object.assign(one, { percent, text: heard(text) });
   tell();
 });
 
@@ -29,7 +30,7 @@ export const nameOf = (from) => (isLink(from) ? hostOf(from) + new URL(from).pat
 export function add(from, kind, height) {
   const same = queue.find((one) => one.from === from && one.kind === kind && one.height === height && ['wait', 'busy'].includes(one.state));
   if (same) return same;
-  const one = { id: `m${Date.now()}-${count++}`, from, name: nameOf(from), kind, height, state: 'wait', percent: null, text: 'Sırada' };
+  const one = { id: `m${Date.now()}-${count++}`, from, name: nameOf(from), kind, height, state: 'wait', percent: null, text: tx('Sırada') };
   queue.unshift(one);
   tell();
   work();
@@ -46,18 +47,18 @@ async function work() {
   if (working) return;
   working = true;
   for (let one; (one = queue.findLast((job) => job.state === 'wait'));) {
-    Object.assign(one, { state: 'busy', text: 'Başlıyor' });
+    Object.assign(one, { state: 'busy', text: tx('Başlıyor') });
     tell();
     try {
       const { place, size } = await call('media_make', { id: one.id, from: one.from, kind: one.kind, height: one.height });
       Object.assign(one, { state: 'done', place, name: place.split(/[\\/]/).pop(), text: '' });
       const file = files.arrived({ place, size });
       one.file = file;
-      toast(`${one.name} hazır`, SOUNDS.includes(one.kind) ? { action: 'Kütüphaneye al', run: () => files.keepSong(file) } : { action: 'Aç', run: () => files.openFile(file) });
+      toast(tx`${one.name} hazır`, SOUNDS.includes(one.kind) ? { action: tx('Kütüphaneye al'), run: () => files.keepSong(file) } : { action: tx('Aç'), run: () => files.openFile(file) });
     } catch (error) {
-      const text = typeof error === 'string' ? error : error?.message ?? 'Olmadı';
+      const text = typeof error === 'string' ? error : error?.message ?? tx('Olmadı');
       if (text === 'Durduruldu') queue.splice(queue.indexOf(one), 1);
-      else { Object.assign(one, { state: 'bad', text }); toast(text, { error: true }); }
+      else { Object.assign(one, { state: 'bad', text: heard(text) }); toast(text, { error: true }); }
     }
     tell();
   }
@@ -70,5 +71,5 @@ export async function quick(url, kind, studio) {
   if (!now) return;
   if (!now.ready) return studio('download', url);
   add(url, kind, 1080);
-  toast('İndiriliyor, bitince haber veririm');
+  toast(tx('İndiriliyor, bitince haber veririm'));
 }

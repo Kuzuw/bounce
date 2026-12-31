@@ -1,8 +1,9 @@
 /** Kendi derlediğimiz tarayıcı kuruluysa siteler onda açılır. Kurulu değilse `away()` hep `false` kalır, hiçbir şey değişmez. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 import { toast } from '../dom.js';
 
-export const NAMES = { bounce: 'Bounce’un kendi motoru', gecko: 'Bounce Gecko', eski: 'Eski yerleşik tarayıcı' };
+export const NAMES = { bounce: tx('Bounce’un kendi motoru'), gecko: 'Bounce Gecko', eski: tx('Eski yerleşik tarayıcı') };
 /** `list`: kurulu tarayıcılarımız. `now`: siteleri şimdi açan. */
 export const outside = { list: [], now: 'eski' };
 const hears = new Set();
@@ -26,7 +27,7 @@ export async function leave(url, secret, instead) {
     // Kaldırılmış olabilir: bu açılışta eski tarayıcıyla sürer.
     outside.now = 'eski';
     for (const run of hears) run();
-    toast('Yeni tarayıcı açılmadı, sayfa burada açıldı', { error: true });
+    toast(tx('Yeni tarayıcı açılmadı, sayfa burada açıldı'), { error: true });
     instead();
   }
 }

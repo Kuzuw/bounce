@@ -190,7 +190,9 @@ fn create_window(app: &App, quiet: bool) -> tauri::Result<()> {
 
     let size: LogicalSize<f64> = window.inner_size()?.to_logical(window.scale_factor()?);
     let opener = app.handle().clone();
+    let language = told_language().map(|one| format!("window.BOUNCE_LANG = '{one}'"));
     let ui = WebviewBuilder::new("ui", WebviewUrl::App("index.html".into()))
+        .initialization_script(language.unwrap_or_default())
         .additional_browser_args(privacy::ARGUMENTS)
         .background_color(tabs::BACKGROUND)
         // Aynı profili paylaşan bütün sekmelerde aynı olmalı, yoksa sekme açılmaz.
@@ -239,27 +241,63 @@ fn insist(app: AppHandle) {
     });
 }
 
+/// Sınamalar arayüzü bilinen bir dilde açar; makinenin dili ne olursa olsun.
+fn told_language() -> Option<String> {
+    let told = std::env::var("BOUNCE_DIL").ok()?;
+    matches!(told.as_str(), "tr" | "en").then_some(told)
+}
+
+/// Arayüz açılınca dilini bildirir; tepsi menüsü sonraki açılışta o dilde kurulur.
+#[tauri::command(async)]
+fn language_set(app: AppHandle, language: String) -> Result<(), String> {
+    if !matches!(language.as_str(), "tr" | "en") {
+        return Err("Dil geçersiz".into());
+    }
+    let store = app.state::<Store>();
+    if store.settings().language != language {
+        store.update(|settings| settings.language = language);
+    }
+    Ok(())
+}
+
 fn create_tray(app: &App) -> tauri::Result<()> {
+    let language = told_language().unwrap_or(app.state::<Store>().settings().language);
+    let word = |turkish: &'static str, english: &'static str| match language.as_str() {
+        "en" => english,
+        _ => turkish,
+    };
     let keys = app.state::<Store>().settings().keys;
-    let show = MenuItem::with_id(app, "show", "Göster / gizle", true, Some(&keys.toggle))?;
+    let show = MenuItem::with_id(
+        app,
+        "show",
+        word("Göster / gizle", "Show / hide"),
+        true,
+        Some(&keys.toggle),
+    )?;
     let mini = CheckMenuItem::with_id(
         app,
         "mini",
-        "Mini pencere (hep üstte)",
+        word("Mini pencere (hep üstte)", "Mini window (always on top)"),
         true,
         false,
         Some(&keys.mini),
     )?;
-    let idea = MenuItem::with_id(app, "idea", "Fikir kaydet", true, Some(&keys.idea))?;
+    let idea = MenuItem::with_id(
+        app,
+        "idea",
+        word("Fikir kaydet", "Record an idea"),
+        true,
+        Some(&keys.idea),
+    )?;
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
-        "Windows ile başlat",
+        word("Windows ile başlat", "Start with Windows"),
         true,
         app.autolaunch().is_enabled().unwrap_or(false),
         None::<&str>,
     )?;
-    let quit_item = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", word("Çıkış", "Quit"), true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
@@ -402,6 +440,7 @@ fn main() {
         .manage(web::Links::default())
         .invoke_handler(tauri::generate_handler![
             keys_set,
+            language_set,
             tabs::settings_get,
             tabs::tab_open,
             tabs::tab_show,

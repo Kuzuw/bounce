@@ -1,3 +1,4 @@
+import { tx } from '../words.js';
 /** Kesim planı: hangi anda hangi klip. Çizim bilmez, aynı tohum hep aynı planı verir. */
 
 export function random(seed) {
@@ -34,12 +35,12 @@ const energyAt = (analysis, seconds) =>
   analysis?.sections?.find((section) => seconds >= section.start && seconds < section.end)?.energy ?? 0.7;
 
 export const PACES = [
-  ['karisik', 'Rastgele', 'Her ölçüde başka bir kesme düzeni; hep duyulan vuruşa oturur'],
-  ['davul', 'Davula göre', 'Izgaraya değil şarkıdaki kick ve trampetlere keser'],
-  ['akilli', 'Akıllı', 'Sakin yerde uzun, güçlü yerde sık keser'],
-  ['sabit', 'Sabit', 'Her iki vuruşta bir'],
-  ['yogun', 'Yoğun', 'Her vuruşta, ölçü sonlarında daha da sık'],
-  ['sakin', 'Sakin', 'Dört ölçüde bir'],
+  ['karisik', tx('Rastgele'), tx('Her ölçüde başka bir kesme düzeni; hep duyulan vuruşa oturur')],
+  ['davul', tx('Davula göre'), tx('Izgaraya değil şarkıdaki kick ve trampetlere keser')],
+  ['akilli', tx('Akıllı'), tx('Sakin yerde uzun, güçlü yerde sık keser')],
+  ['sabit', tx('Sabit'), tx('Her iki vuruşta bir')],
+  ['yogun', tx('Yoğun'), tx('Her vuruşta, ölçü sonlarında daha da sık')],
+  ['sakin', tx('Sakin'), tx('Dört ölçüde bir')],
 ];
 
 /** Bir ölçünün (dört vuruş) bölünüşleri, vuruş cinsinden. Sakin yerden sert yere. */

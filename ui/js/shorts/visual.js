@@ -1,3 +1,4 @@
+import { tx } from '../words.js';
 /** Beat videosunun üstüne çizilenler: ses dalgası, ortadaki kapak, ilerleme çizgisi. */
 const SIZE = 2048;
 const HANN = Float32Array.from({ length: SIZE }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SIZE));
@@ -39,8 +40,8 @@ export function bands(data, rate, seconds, count) {
   return out;
 }
 
-export const WAVES = [['', 'Yok'], ['cubuk', 'Çubuk'], ['ayna', 'Aynalı çubuk'], ['cizgi', 'Çizgi'], ['nokta', 'Nokta'], ['halka', 'Halka']];
-export const SHAPES = [['kare', 'Kare'], ['yuvarlak', 'Yuvarlak'], ['plak', 'Plak']];
+export const WAVES = [['', tx('Yok')], ['cubuk', tx('Çubuk')], ['ayna', tx('Aynalı çubuk')], ['cizgi', tx('Çizgi')], ['nokta', tx('Nokta')], ['halka', tx('Halka')]];
+export const SHAPES = [['kare', tx('Kare')], ['yuvarlak', tx('Yuvarlak')], ['plak', tx('Plak')]];
 export const WAVE = { kind: '', color: '#ffffff', size: 1, width: 0.7, y: 0.82, count: 48 };
 export const COVER = { on: false, path: '', size: 0.42, shape: 'kare', spin: false, pulse: true, y: 0.44 };
 

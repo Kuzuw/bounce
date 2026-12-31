@@ -1,4 +1,5 @@
 /** Diskteki video çalışmaları, yayın takvimi ve hangi çekimin şarkının neresinde olduğu. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 import { attempt } from '../dom.js';
 import { remind } from '../reminders.js';
@@ -33,7 +34,7 @@ export function setSync(song, clip, value) { data.synced[pairOf(song, clip)] = v
 const waiting = (post) => !Object.values(post.done).some(Boolean);
 export function savePosts() {
   soon();
-  attempt(() => remind('video', data.posts.filter(waiting).map((post) => ({ at: post.at, title: `${post.name} yayına hazır` }))));
+  attempt(() => remind('video', data.posts.filter(waiting).map((post) => ({ at: post.at, title: tx`${post.name} yayına hazır` }))));
 }
 /** Videoları günlere dağıtır. `perDay`: günde kaç video (0.5: iki günde bir). */
 export function spread(files, start, perDay) {

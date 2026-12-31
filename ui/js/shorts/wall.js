@@ -1,4 +1,5 @@
 /** Paket duvarı: kendi videondan paket, hazır filmler ve temalar. Seçilen paketten videolar kesilir. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 import { attempt, el, icon, toast } from '../dom.js';
 import { byTitle } from './archive.js';
@@ -28,14 +29,14 @@ export function openWall({ stage, thumb, pickClips, pickFolder, archive, back, c
     const picture = covers.get(id);
     const first = pack?.clips[0];
     const node = el('div.tile', { className: `tile${job ? ' busy' : ''}${pack && packs.isOn(id) && count ? ' on' : ''}` },
-      el('button.face', { onclick: act, ariaPressed: Boolean(pack && packs.isOn(id) && count), title: job ? 'Durdurmak için tıkla' : count ? (packs.isOn(id) ? 'Açık, kapatmak için tıkla' : 'Videolarda kullan') : 'İndir ve kullan' },
+      el('button.face', { onclick: act, ariaPressed: Boolean(pack && packs.isOn(id) && count), title: job ? tx('Durdurmak için tıkla') : count ? (packs.isOn(id) ? tx('Açık, kapatmak için tıkla') : tx('Videolarda kullan')) : tx('İndir ve kullan') },
         first ? thumb(first, 'sade', 200, 200) : picture ? el('img', { src: picture, alt: '', loading: 'lazy' }) : null,
-        el('span.tag', {}, job ? 'Durdur' : count ? `${count} ${pack.ready ? 'sahne' : 'klip'}` : note ?? ''),
+        el('span.tag', {}, job ? tx('Durdur') : count ? `${count} ${pack.ready ? tx('sahne') : tx('klip')}` : note ?? ''),
         el('b', {}, name), el('span.mood', {}, job?.text ?? mood ?? ''),
         job && el('progress', { max: 100, value: job.percent })),
       own && !job && count > 0 && el('div.tile-tools', {},
-        packs.sourceOf(id) || pack.clips.some((clip) => clip.shot) ? el('button', { onclick: () => packs.again(pack), title: 'Aynı kaynaktan başka sahneler', ariaLabel: `${name}: başka sahneler getir` }, 'Yenile') : null,
-        el('button', { onclick: () => packs.remove(pack), title: 'Paketi kaldır', ariaLabel: `${name} paketini kaldır` }, icon('trash'))));
+        packs.sourceOf(id) || pack.clips.some((clip) => clip.shot) ? el('button', { onclick: () => packs.again(pack), title: tx('Aynı kaynaktan başka sahneler'), ariaLabel: tx`${name}: başka sahneler getir` }, tx('Yenile')) : null,
+        el('button', { onclick: () => packs.remove(pack), title: tx('Paketi kaldır'), ariaLabel: tx`${name} paketini kaldır` }, icon('trash'))));
     cards.get(id)?.replaceWith(node);
     cards.set(id, node);
     return node;
@@ -52,19 +53,19 @@ export function openWall({ stage, thumb, pickClips, pickFolder, archive, back, c
     return node;
   };
   const theme = (one) => card(`tema:${one.id}`, { ...one, note: '', add: () => {
-    if (!store.key()) { keyBox.scrollIntoView({ block: 'center' }); field.focus(); return toast('Temalar için önce Pixabay anahtarını yapıştır'); }
+    if (!store.key()) { keyBox.scrollIntoView({ block: 'center' }); field.focus(); return toast(tx('Temalar için önce Pixabay anahtarını yapıştır')); }
     return packs.addTheme(one);
   } });
-  const mine = (pack) => card(pack.id, { name: pack.name, mood: pack.ready ? 'Bounce çizdi' : 'Senin videon' });
+  const mine = (pack) => card(pack.id, { name: pack.name, mood: pack.ready ? tx('Bounce çizdi') : tx('Senin videon') });
 
   // --- Stok video anahtarı ---
-  const field = el('input', { type: 'password', placeholder: 'Anahtarı buraya yapıştır', ariaLabel: 'Pixabay anahtarı', autocomplete: 'off', spellcheck: false });
+  const field = el('input', { type: 'password', placeholder: tx('Anahtarı buraya yapıştır'), ariaLabel: tx('Pixabay anahtarı'), autocomplete: 'off', spellcheck: false });
   const keyBox = el('div.key-box');
   const go = (name) => attempt(() => call('link_open', { name }));
   function drawKey(edit = !store.key()) {
     const from = store.SITES[store.site()];
     keyBox.replaceChildren(...(edit ? [
-      el('p', {}, 'Temalardaki klipler Pixabay’den geliyor. Ücretsiz ama senin adına bir anahtar istiyor: siteye üye olup giriş yap, açılan sayfada “key (required)” satırının yanında anahtarın yazar. Kopyala, buraya yapıştır. Bir kez yapman yeter.'),
+      el('p', {}, tx('Temalardaki klipler Pixabay’den geliyor. Ücretsiz ama senin adına bir anahtar istiyor: siteye üye olup giriş yap, açılan sayfada “key (required)” satırının yanında anahtarın yazar. Kopyala, buraya yapıştır. Bir kez yapman yeter.')),
       el('form.row', { async onsubmit(event) {
         event.preventDefault();
         const value = field.value.trim();
@@ -72,12 +73,12 @@ export function openWall({ stage, thumb, pickClips, pickFolder, archive, back, c
         const works = await attempt(() => store.search('city night', 1, { from: 'pixabay', with: value }));
         if (!works || closed) return;
         store.setKey(value);
-        toast('Anahtar çalışıyor, temaları seçebilirsin');
+        toast(tx('Anahtar çalışıyor, temaları seçebilirsin'));
         drawKey(false);
         dress();
-      } }, el('button', { type: 'button', onclick: () => go('pixabay-api') }, 'Anahtar sayfasını aç'), field, el('button.main', { type: 'submit' }, 'Kaydet')),
-      el('p.dim', {}, 'Pexels yeni anahtar vermeyi durdurdu, o yüzden Pixabay’e geçtik.'),
-    ] : [el('p.dim.row', {}, el('span', {}, 'Bu bölümdeki videolar '), el('button.link', { onclick: () => go(from.home) }, from.name), el('span', {}, ' sitesinden gelir.'), el('button.link', { onclick: () => drawKey(true) }, 'Anahtarı değiştir'))]));
+      } }, el('button', { type: 'button', onclick: () => go('pixabay-api') }, tx('Anahtar sayfasını aç')), field, el('button.main', { type: 'submit' }, tx('Kaydet'))),
+      el('p.dim', {}, tx('Pexels yeni anahtar vermeyi durdurdu, o yüzden Pixabay’e geçtik.')),
+    ] : [el('p.dim.row', {}, el('span', {}, tx('Bu bölümdeki videolar ')), el('button.link', { onclick: () => go(from.home) }, from.name), el('span', {}, tx(' sitesinden gelir.')), el('button.link', { onclick: () => drawKey(true) }, tx('Anahtarı değiştir')))]));
   }
 
   /** Temaların kapakları sırayla gelir; her biri bir kez sorulup hatırlanır. */
@@ -125,15 +126,15 @@ export function openWall({ stage, thumb, pickClips, pickFolder, archive, back, c
   drawKey();
   drawOwn();
   stage.replaceChildren(el('div.packs', {},
-    el('div.row', {}, el('button', { onclick: close }, back), el('h1', {}, 'Paketler'), el('span.dim.grow', {}, 'Tıkladığın paket iner ve sahnelerine ayrılır. Birden çok paketi açık tutabilirsin.')),
-    el('section', {}, el('h2', {}, 'Kendi videondan'),
-      el('p.dim', {}, 'Film, dizi bölümü, klip ya da indirdiğin bir scenepack: içindeki sahneleri ben bulup ayırırım. Pencereye sürükleyip bırakabilirsin.'),
-      el('div.row.wrap', {}, el('button.main', { onclick: pickClips }, 'Video seç'), el('button', { onclick: pickFolder }, 'Klasör seç'), el('button', { onclick: archive }, 'Arşivde ara'),
-        el('label.row', {}, el('input', { type: 'checkbox', checked: trim, onchange() { trim = this.checked; } }), 'Altyazılı, alt kısmı kırp')),
+    el('div.row', {}, el('button', { onclick: close }, back), el('h1', {}, tx('Paketler')), el('span.dim.grow', {}, tx('Tıkladığın paket iner ve sahnelerine ayrılır. Birden çok paketi açık tutabilirsin.'))),
+    el('section', {}, el('h2', {}, tx('Kendi videondan')),
+      el('p.dim', {}, tx('Film, dizi bölümü, klip ya da indirdiğin bir scenepack: içindeki sahneleri ben bulup ayırırım. Pencereye sürükleyip bırakabilirsin.')),
+      el('div.row.wrap', {}, el('button.main', { onclick: pickClips }, tx('Video seç')), el('button', { onclick: pickFolder }, tx('Klasör seç')), el('button', { onclick: archive }, tx('Arşivde ara')),
+        el('label.row', {}, el('input', { type: 'checkbox', checked: trim, onchange() { trim = this.checked; } }), tx('Altyazılı, alt kısmı kırp'))),
       own),
-    el('section', {}, el('h2', {}, 'Filmler'), el('p.dim', {}, 'Telifi bitmiş filmler ve herkese açık Blender filmleri. Hesap istemez. Adı yazılması gerekenleri kaydederken ayrıca listelerim.'), el('div.tiles', {}, FILMS.map(film))),
-    el('section', {}, el('h2', {}, 'Temalar'), keyBox, el('div.tiles', {}, THEMES.map(theme))),
-    el('section', {}, el('h2', {}, 'Çizilmiş sahneler'), el('div.tiles', {}, packs.READY.map(mine)))));
+    el('section', {}, el('h2', {}, tx('Filmler')), el('p.dim', {}, tx('Telifi bitmiş filmler ve herkese açık Blender filmleri. Hesap istemez. Adı yazılması gerekenleri kaydederken ayrıca listelerim.')), el('div.tiles', {}, FILMS.map(film))),
+    el('section', {}, el('h2', {}, tx('Temalar')), keyBox, el('div.tiles', {}, THEMES.map(theme))),
+    el('section', {}, el('h2', {}, tx('Çizilmiş sahneler')), el('div.tiles', {}, packs.READY.map(mine)))));
   stock();
   dress();
 

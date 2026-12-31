@@ -1,3 +1,4 @@
+import { tx } from './words.js';
 import { call, listen, saveFile } from './backend.js';
 import { setCover, songTile } from './covers.js';
 import { accent, attempt, dialog, el, iconButton, toast } from './dom.js';
@@ -7,7 +8,7 @@ import { bundledReady, fontAdd, fontSelect, loadFonts } from './typefaces.js';
 
 /** Dışa aktarılan kapağın kenarı. Yer ve boyutlar bu ölçüde saklanır. */
 const SIZE = 3000;
-const BLENDS = [['source-over', 'Normal'], ['multiply', 'Çarp'], ['screen', 'Perde'], ['overlay', 'Kaplama'], ['soft-light', 'Yumuşak ışık'], ['difference', 'Fark'], ['luminosity', 'Parlaklık']];
+const BLENDS = [['source-over', 'Normal'], ['multiply', tx('Çarp')], ['screen', tx('Perde')], ['overlay', tx('Kaplama')], ['soft-light', tx('Yumuşak ışık')], ['difference', tx('Fark')], ['luminosity', tx('Parlaklık')]];
 const LOOK = { brightness: 100, contrast: 100, saturate: 100, hue: 0, blur: 0 };
 
 // Sayfadan çıkıp dönünce kapak kaybolmasın diye modülde yaşar.
@@ -176,12 +177,12 @@ function add(layer) {
   save();
   refresh();
 }
-async function addImage(blob, name = 'Görsel') {
+async function addImage(blob, name = tx('Görsel')) {
   const bitmap = await attempt(async () => {
     try {
       return await createImageBitmap(blob);
     } catch {
-      throw 'Bu görsel açılamadı';
+      throw tx('Bu görsel açılamadı');
     }
   });
   if (!bitmap) return;
@@ -189,11 +190,11 @@ async function addImage(blob, name = 'Görsel') {
   // İlk görsel kapağı tamamen kaplar, sonrakiler ortaya yarı boyda gelir.
   const covers = !layers.some((layer) => layer.type === 'image');
   add({ type: 'image', name, blob, bitmap, scale: covers ? small : small / 2, flip: false, look: { ...LOOK } });
-  if (covers && small > 1.8) toast('Bu görsel kapak için küçük, bulanık görünebilir. Daha büyüğünü bulursan iyi olur.');
+  if (covers && small > 1.8) toast(tx('Bu görsel kapak için küçük, bulanık görünebilir. Daha büyüğünü bulursan iyi olur.'));
 }
 
 export function show(view, picked) {
-  const canvas = el('canvas', { tabIndex: 0, ariaLabel: 'Kapak. Sürükleyerek taşı, fare tekerleğiyle büyüt.' });
+  const canvas = el('canvas', { tabIndex: 0, ariaLabel: tx('Kapak. Sürükleyerek taşı, fare tekerleğiyle büyüt.') });
   const side = el('aside');
   const file = el('input', {
     type: 'file', accept: 'image/*', multiple: true, hidden: true,
@@ -315,49 +316,49 @@ export function show(view, picked) {
       update(layer.id, { look: { ...now.look, [key]: value } });
     });
     const typed = layer.type === 'text' && el('textarea', {
-      value: layer.text, rows: 2, ariaLabel: 'Yazı',
+      value: layer.text, rows: 2, ariaLabel: tx('Yazı'),
       onfocus() { remember(); },
       oninput() { update(layer.id, { text: this.value }); draw(); },
     });
     return [
-      el('div.row', {}, el('h2.grow', {}, { image: 'Görsel', text: 'Yazı', fill: 'Renk' }[layer.type]),
-        iconButton('up', 'Öne getir', () => index < layers.length - 1 && reorder(1)),
-        iconButton('down', 'Arkaya gönder', () => index > 0 && reorder(-1)),
-        iconButton('copy', 'Çoğalt', () => add({ ...layer, id: crypto.randomUUID(), x: layer.x + 80, y: layer.y + 80 })),
-        iconButton('close', 'Sil', removeSelected)),
+      el('div.row', {}, el('h2.grow', {}, { image: tx('Görsel'), text: tx('Yazı'), fill: tx('Renk') }[layer.type]),
+        iconButton('up', tx('Öne getir'), () => index < layers.length - 1 && reorder(1)),
+        iconButton('down', tx('Arkaya gönder'), () => index > 0 && reorder(-1)),
+        iconButton('copy', tx('Çoğalt'), () => add({ ...layer, id: crypto.randomUUID(), x: layer.x + 80, y: layer.y + 80 })),
+        iconButton('close', tx('Sil'), removeSelected)),
       ...(layer.type === 'text' ? [
         typed,
-        el('label.field', {}, 'Yazı tipi', fontSelect(layer.font, (font) => set({ font }))), el('div', {}, fontAdd((font) => set({ font }))),
-        el('div.row', {}, color('Renk', layer.color, live('color')),
-          toggle('Kalın', layer.bold, () => set({ bold: !layer.bold })),
-          toggle('İtalik', layer.italic, () => set({ italic: !layer.italic }))),
-        el('div.row', {}, [['left', 'Sola'], ['center', 'Ortala'], ['right', 'Sağa']].map(([align, name]) => toggle(name, layer.align === align, () => set({ align })))),
-        slider('Boyut', layer.size, [20, 1500], live('size')),
-        slider('Harf arası', layer.spacing, [-60, 300], live('spacing')),
-        slider('Satır arası', layer.leading, [0.6, 2, 0.05], live('leading')),
-        slider('Kenar çizgisi', layer.outline, [0, 80], live('outline')),
-        layer.outline > 0 && color('Çizgi rengi', layer.outlineColor, live('outlineColor')),
+        el('label.field', {}, tx('Yazı tipi'), fontSelect(layer.font, (font) => set({ font }))), el('div', {}, fontAdd((font) => set({ font }))),
+        el('div.row', {}, color(tx('Renk'), layer.color, live('color')),
+          toggle(tx('Kalın'), layer.bold, () => set({ bold: !layer.bold })),
+          toggle(tx('İtalik'), layer.italic, () => set({ italic: !layer.italic }))),
+        el('div.row', {}, [['left', tx('Sola')], ['center', tx('Ortala')], ['right', tx('Sağa')]].map(([align, name]) => toggle(name, layer.align === align, () => set({ align })))),
+        slider(tx('Boyut'), layer.size, [20, 1500], live('size')),
+        slider(tx('Harf arası'), layer.spacing, [-60, 300], live('spacing')),
+        slider(tx('Satır arası'), layer.leading, [0.6, 2, 0.05], live('leading')),
+        slider(tx('Kenar çizgisi'), layer.outline, [0, 80], live('outline')),
+        layer.outline > 0 && color(tx('Çizgi rengi'), layer.outlineColor, live('outlineColor')),
       ] : []),
       ...(layer.type === 'image' ? [
-        slider('Boyut', Math.round(layer.scale * 100), [2, 1000], (value) => update(layer.id, { scale: value / 100 })),
-        look('Parlaklık', 'brightness', [0, 200]), look('Kontrast', 'contrast', [0, 200]), look('Doygunluk', 'saturate', [0, 200]),
-        look('Renk kayması', 'hue', [-180, 180]), look('Bulanıklık', 'blur', [0, 120]),
-        el('div.row.wrap', {}, toggle('Aynala', layer.flip, () => set({ flip: !layer.flip })),
-          el('button', { onclick: () => set({ x: SIZE / 2, y: SIZE / 2, rotation: 0, scale: Math.max(SIZE / layer.bitmap.width, SIZE / layer.bitmap.height) }) }, 'Kapağı doldur'),
-          el('button', { onclick: () => set({ look: { ...LOOK } }) }, 'Ayarları sıfırla')),
+        slider(tx('Boyut'), Math.round(layer.scale * 100), [2, 1000], (value) => update(layer.id, { scale: value / 100 })),
+        look(tx('Parlaklık'), 'brightness', [0, 200]), look(tx('Kontrast'), 'contrast', [0, 200]), look(tx('Doygunluk'), 'saturate', [0, 200]),
+        look(tx('Renk kayması'), 'hue', [-180, 180]), look(tx('Bulanıklık'), 'blur', [0, 120]),
+        el('div.row.wrap', {}, toggle(tx('Aynala'), layer.flip, () => set({ flip: !layer.flip })),
+          el('button', { onclick: () => set({ x: SIZE / 2, y: SIZE / 2, rotation: 0, scale: Math.max(SIZE / layer.bitmap.width, SIZE / layer.bitmap.height) }) }, tx('Kapağı doldur')),
+          el('button', { onclick: () => set({ look: { ...LOOK } }) }, tx('Ayarları sıfırla'))),
       ] : []),
       ...(layer.type === 'fill' ? [
-        el('div.row', {}, color('Renk', layer.color, live('color')), layer.gradient && color('İkinci renk', layer.color2, live('color2'))),
-        toggle('Renk geçişi', layer.gradient, () => set({ gradient: !layer.gradient })),
+        el('div.row', {}, color(tx('Renk'), layer.color, live('color')), layer.gradient && color(tx('İkinci renk'), layer.color2, live('color2'))),
+        toggle(tx('Renk geçişi'), layer.gradient, () => set({ gradient: !layer.gradient })),
       ] : []),
-      (layer.type !== 'fill' || layer.gradient) && slider('Döndür', layer.rotation, [-180, 180], live('rotation')),
-      slider('Görünürlük', layer.opacity, [0, 100], live('opacity')),
-      option(BLENDS, layer.blend, 'Karışım', (blend) => set({ blend })),
+      (layer.type !== 'fill' || layer.gradient) && slider(tx('Döndür'), layer.rotation, [-180, 180], live('rotation')),
+      slider(tx('Görünürlük'), layer.opacity, [0, 100], live('opacity')),
+      option(BLENDS, layer.blend, tx('Karışım'), (blend) => set({ blend })),
     ].filter(Boolean);
   }
 
-  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, 'Geri al');
-  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, 'Yinele');
+  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, tx('Geri al'));
+  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, tx('Yinele'));
   function refreshHistory() {
     undoButton.disabled = !undo.length;
     redoButton.disabled = !redo.length;
@@ -372,28 +373,28 @@ export function show(view, picked) {
   }
   const nameOf = (layer) => {
     if (layer.type === 'image') return layer.name;
-    if (layer.type === 'text') return layer.text.split('\n')[0] || 'Boş yazı';
-    return layer.gradient ? 'Renk geçişi' : 'Düz renk';
+    if (layer.type === 'text') return layer.text.split('\n')[0] || tx('Boş yazı');
+    return layer.gradient ? tx('Renk geçişi') : tx('Düz renk');
   };
 
   async function exportCover(type) {
     const out = new OffscreenCanvas(SIZE, SIZE);
     paint(out.getContext('2d'), SIZE);
     const blob = await out.convertToBlob({ type: `image/${type}`, quality: 0.92 });
-    const saved = await attempt(() => saveFile(`kapak.${type === 'jpeg' ? 'jpg' : 'png'}`, blob));
-    if (saved) toast(`Kapak kaydedildi, ${(blob.size / 1e6).toFixed(1)} MB`, { action: 'Klasörde göster', run: () => attempt(() => call('track_reveal', { path: saved })) });
+    const saved = await attempt(() => saveFile(tx`kapak.${type === 'jpeg' ? 'jpg' : 'png'}`, blob));
+    if (saved) toast(tx`Kapak kaydedildi, ${(blob.size / 1e6).toFixed(1)} MB`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path: saved })) });
   }
 
   /** Kapağı kütüphanedeki bir şarkıya takar: MP3'e çıkarken ve SoundCloud'a giderken onunla gider. */
   function giveTo() {
     const songs = library.all();
-    dialog('pick', (close) => [el('h2', {}, 'Hangi şarkının kapağı olsun?'), el('div.scroll', {}, songs.length ? songs.map((track) => el('div.idea-row', {}, songTile(track, () => player.play(track)), el('button.quiet', { onclick: async () => {
+    dialog('pick', (close) => [el('h2', {}, tx('Hangi şarkının kapağı olsun?')), el('div.scroll', {}, songs.length ? songs.map((track) => el('div.idea-row', {}, songTile(track, () => player.play(track)), el('button.quiet', { onclick: async () => {
       close();
       const out = new OffscreenCanvas(1400, 1400);
       paint(out.getContext('2d'), 1400);
       const blob = await out.convertToBlob({ type: 'image/png' });
-      if (await attempt(() => setCover(track, blob))) toast(`${track.name} kapağını aldı`);
-    } }, el('span', {}, track.name), el('span.dim', {}, track.cover ? 'kapağı var, yenisi yerine geçer' : 'kapağı yok')))) : el('p.dim', {}, 'Kütüphanende şarkı yok. Önce export klasörünü ekle.')), el('div.row', {}, el('span.grow'), el('button', { onclick: () => close() }, 'Vazgeç'))]);
+      if (await attempt(() => setCover(track, blob))) toast(tx`${track.name} kapağını aldı`);
+    } }, el('span', {}, track.name), el('span.dim', {}, track.cover ? tx('kapağı var, yenisi yerine geçer') : tx('kapağı yok'))))) : el('p.dim', {}, tx('Kütüphanende şarkı yok. Önce export klasörünü ekle.'))), el('div.row', {}, el('span.grow'), el('button', { onclick: () => close() }, tx('Vazgeç')))]);
   }
 
   refresh = () => {
@@ -401,20 +402,20 @@ export function show(view, picked) {
     const layer = current();
     side.replaceChildren(
       el('div.row.wrap', {},
-        el('button', { onclick: () => file.click() }, 'Görsel ekle'),
-        el('button', { onclick: () => add({ type: 'text', text: 'BAŞLIK', font: 'Bahnschrift', size: 420, bold: true, italic: false, spacing: 0, leading: 1, align: 'center', color: layers.some((one) => one.type !== 'text') ? '#ffffff' : '#14151a', outline: 0, outlineColor: '#000000' }) }, 'Yazı ekle'),
-        el('button', { onclick: () => add({ type: 'fill', color: '#2b3a67', color2: '#d8a48f', gradient: true, rotation: 90 }) }, 'Renk ekle')),
+        el('button', { onclick: () => file.click() }, tx('Görsel ekle')),
+        el('button', { onclick: () => add({ type: 'text', text: tx('BAŞLIK'), font: 'Bahnschrift', size: 420, bold: true, italic: false, spacing: 0, leading: 1, align: 'center', color: layers.some((one) => one.type !== 'text') ? '#ffffff' : '#14151a', outline: 0, outlineColor: '#000000' }) }, tx('Yazı ekle')),
+        el('button', { onclick: () => add({ type: 'fill', color: '#2b3a67', color2: '#d8a48f', gradient: true, rotation: 90 }) }, tx('Renk ekle'))),
       ...(layer ? layerPanel(layer) : []),
-      el('h2', {}, 'Katmanlar'),
+      el('h2', {}, tx('Katmanlar')),
       layers.length
         ? el('div.layers', {}, layers.toReversed().map((one) => el('button', { ariaPressed: one.id === selected, onclick() { selected = one.id; refresh(); } }, nameOf(one))))
-        : el('p.dim', {}, 'Bir sitede resme sağ tıklayıp "Resmi kopyala" de, buraya gelip Ctrl+V ile yapıştır. Dosyaları sürükleyip bırakabilirsin de.'),
-      el('h2', {}, 'Bütün kapak'),
-      slider('Gren', effects.grain, [0, 60], (grain) => { effects = { ...effects, grain }; save(); }),
-      slider('Kenar karartma', effects.vignette, [0, 100], (vignette) => { effects = { ...effects, vignette }; save(); }),
+        : el('p.dim', {}, tx('Bir sitede resme sağ tıklayıp "Resmi kopyala" de, buraya gelip Ctrl+V ile yapıştır. Dosyaları sürükleyip bırakabilirsin de.')),
+      el('h2', {}, tx('Bütün kapak')),
+      slider(tx('Gren'), effects.grain, [0, 60], (grain) => { effects = { ...effects, grain }; save(); }),
+      slider(tx('Kenar karartma'), effects.vignette, [0, 100], (vignette) => { effects = { ...effects, vignette }; save(); }),
       el('div.row.wrap', {}, undoButton, redoButton),
-      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, 'JPG kaydet'), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, 'PNG kaydet'), el('button', { onclick: giveTo, disabled: !layers.length }, 'Şarkıya tak')),
-      el('p.dim', {}, `${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`));
+      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak'))),
+      el('p.dim', {}, tx`${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`));
     draw();
   };
 
@@ -435,8 +436,8 @@ export function show(view, picked) {
   const paste = async (event) => {
     if (typing(event)) return;
     const image = [...event.clipboardData.items].find((item) => item.type.startsWith('image/'))?.getAsFile();
-    if (image) await addImage(image, 'Yapıştırılan görsel');
-    else toast('Panoda görsel yok. Resme sağ tıklayıp "Resmi kopyala" seçeneğini kullan.');
+    if (image) await addImage(image, tx('Yapıştırılan görsel'));
+    else toast(tx('Panoda görsel yok. Resme sağ tıklayıp "Resmi kopyala" seçeneğini kullan.'));
   };
   addDropped = async (paths) => {
     for (const path of paths) {
@@ -450,7 +451,7 @@ export function show(view, picked) {
   resize.observe(canvas);
   view.replaceChildren(el('section.cover', {}, el('div.stage', {}, el('div.fit', {}, canvas)), side, file));
   refresh();
-  restore().then(() => picked && addImage(picked, 'Kopyaladığın görsel'));
+  restore().then(() => picked && addImage(picked, tx('Kopyaladığın görsel')));
 
   // Yazı tipleri sonradan açılınca kapaktaki yazılar doğru harflerle yeniden çizilir.
   Promise.all([bundledReady(), loadFonts()]).then(() => refresh());

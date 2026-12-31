@@ -1,3 +1,4 @@
+import { tx } from './words.js';
 const core = globalThis.__TAURI_INTERNALS__;
 
 /** Dosyanın kendisini getiren komutlar: Rust'ta `Response` döndürenlerin hepsi. Yalnızca okurlar. */
@@ -11,7 +12,7 @@ const FILES = new Set(['track_audio', 'montage_read', 'sc_bytes', 'file_read', '
 let slow = '', tell;
 function broke(name, error) {
   if (slow) return;
-  slow = `Hızlı yol kapandı: ${name}, ${error?.message ?? error}`;
+  slow = tx`Hızlı yol kapandı: ${name}, ${error?.message ?? error}`;
   tell?.(slow);
 }
 export const onSlow = (handler) => { tell = handler; if (slow) handler(slow); };
@@ -19,7 +20,7 @@ export const onSlow = (handler) => { tell = handler; if (slow) handler(slow); };
 const HOME = /^(?:https?:\/\/ipc\.|ipc:\/\/)localhost\//;
 const send = window.fetch.bind(window);
 /** Uzantıların süzgeçleri komut adına takılmasın diye adın her harfi %XX yazılır; Tauri Rust'ta çözer. */
-const hidden = (home, name) => home + Array.from(new TextEncoder().encode(name), (byte) => `%${byte.toString(16).padStart(2, '0')}`).join('');
+const hidden = (home, name) => home + Array.from(new TextEncoder().encode(name), (byte) => tx`%${byte.toString(16).padStart(2, '0')}`).join('');
 window.fetch = async (address, options) => {
   const home = typeof address === 'string' && HOME.exec(address)?.[0];
   if (!home) return send(address, options);
@@ -37,7 +38,7 @@ window.fetch = async (address, options) => {
   const read = answer.arrayBuffer.bind(answer);
   answer.arrayBuffer = () => read().catch(async () => {
     const other = await again();
-    if (other.headers.get('Tauri-Response') !== 'ok') throw new Error('ikinci istek de olmadı');
+    if (other.headers.get('Tauri-Response') !== 'ok') throw new Error(tx('ikinci istek de olmadı'));
     return other.arrayBuffer();
   }).catch(failed);
   return answer;
@@ -46,7 +47,7 @@ window.fetch = async (address, options) => {
 export async function call(command, args, options) {
   const answer = await core.invoke(command, args, options);
   if (!FILES.has(command) || !Array.isArray(answer)) return answer;
-  broke(command, 'sayı dizisi geldi');
+  broke(command, tx('sayı dizisi geldi'));
   return new Uint8Array(answer).buffer;
 }
 

@@ -1,0 +1,1845 @@
+backend.js | tagged | Hızlı yol kapandı: {0}, {1}
+beat.js | tagged | {0} yayına hazır
+beat.js | tagged | {0} seçili
+beat.js | tagged | {0} beatin videosu yok, onlar atlandı
+beat.js | tagged | {0} seç
+beat.js | tagged | {0} beate uygulandı
+beat.js | tagged | Kendi görüntülerim ({0})
+beat.js | tagged | {0} kanalını aç
+beat.js | tagged | {0} aç
+beat.js | tagged | {0}: dosyası bulunamadı
+beat.js | tagged | {0} - yazılar.txt
+beat.js | tagged | {0}{1} dosya hazır, {2} saniye sürdü
+beat.js | tagged | {0} beat takvime dağıtıldı
+beat.js | tagged | Seçili {0} beati
+beat.js | tagged | Günü geçmiş {0} beat var: {1}
+beat.js | tagged | {0}: yüklendi
+beat.js | tagged | {0} aç
+beat.js | tagged | {0} - {1} sözleşme.pdf
+beat.js | tagged | {0} lisans sözleşmesi
+beat.js | tagged | Kullanabileceğin alanlar: {0}. Boş kalan alanın satırı kendiliğinden d
+beat/pro.js | tagged | {0} dosyayı çıkar
+beat/pro.js | tagged | {0} uygulandı
+browser/bar.js | tagged | {0}: engelleme açık
+browser/bar.js | tagged | {0}: engelleme kapalı
+browser/downloads.js | tagged | {0} kütüphanede
+browser/pages.js | tagged | {0}: engellemeyi yeniden aç
+browser/pages.js | tagged | Kısa yollar: {0}. Örneğin “yt travis type beat”.
+browser/pages.js | tagged | {0} sayfa, yalnızca bu bilgisayarda
+browser/pages.js | tagged | {0} ayarları
+browser/pages.js | tagged | {0} uzantısını kaldır
+browser/pages.js | tagged | {0} eklendi. Açık sekmeleri yenileyince geçerli olur.
+browser/settle.js | tagged | {0} kopyalandı
+browser/settle.js | tagged | Şifrelerin taşınmaz, hiçbir dosyaya da yazılmaz. {0}
+browser/tailor.js | tagged | {0}: kaldır
+browser/welcome.js | call toggle | Sıkı izleme koruması
+browser/welcome.js | call toggle | Bilinen takipçiler bütünüyle durur. Bazı girişler bozulabilir.
+browser/welcome.js | call toggle | Yazarken arama önerileri
+browser/welcome.js | call toggle | Yazdıkların öneri için arama motoruna gider. Gizli sekmede hiç gitmez.
+compare.js | tagged | Çalarken 1-{0} tuşlarıyla geç
+cover.js | call toggle | Kalın
+cover.js | call toggle | İtalik
+cover.js | call toggle | Renk geçişi
+cover.js | tagged | {0} kapağını aldı
+cover.js | tagged | {0} × {1} piksel. Başkasının görselini kapakta kullanmak için iznin ol
+covers.js | tagged | {0} çal
+diary.js | call note | açıldı, ekran {0}x{1} @{2}
+diary.js | tagged | 
+Söz motorunun son hatası:
+{0}
+editor.js | tagged | {0} parça kaldı, {1} sessizlik atıldı
+editor.js | tagged | {0} saniye boşluk atıldı
+editor.js | tagged | {0} bölüm. Birine tıklayıp taşıyabilir ya da silebilirsin.
+editor.js | tagged | {0} – {1} arası seçildi
+editor.js | tagged | Seçim, {0}
+editor.js | tagged | Parça {0}
+en.js | key | Şarkının sesi bozuk geldi. Bounce’u kapatıp yeniden aç.
+en.js | key | Hızlı yol kapandı: {0}, {1}
+en.js | key | ikinci istek de olmadı
+en.js | key | sayı dizisi geldi
+en.js | key | {0} yayına hazır
+en.js | key | Hazırla
+en.js | key | Satışlar
+en.js | key | Kopyalandı
+en.js | key | Kütüphanede şarkı yok. Önce export klasörünü ekle.
+en.js | key | Vazgeç
+en.js | key | Beatini yayına hazırla
+en.js | key | Beati seç; BPM ve tonu ben doldururum. Sen “type” yazarsın, YouTube vi
+en.js | key | Beat seç
+en.js | key | {0} seçili
+en.js | key | Videolarını yap
+en.js | key | Seçtiklerinin videosu yok, önce “Videolarını yap”a bas
+en.js | key | {0} beatin videosu yok, onlar atlandı
+en.js | key | YouTube’a yükle
+en.js | key | Takvime dağıt
+en.js | key | Listeden çıkar
+en.js | key | {0} seç
+en.js | key | type yazılmadı
+en.js | key | {0} beate uygulandı
+en.js | key | mesela: karanlık drill
+en.js | key | Stilin adı
+en.js | key | Renk, efekt, yazı, dalga, paket ve tempo saklanır. Yeni eklediğin beat
+en.js | key | Kayıtlıları temizle
+en.js | key | Seçili görüntüyü Bounce çiziyor, dosyası yok. Bir film paketi ya da ke
+en.js | key |  kısa
+en.js | key | Beat adı
+en.js | key | Type (birden çoksa virgülle)
+en.js | key | Yarısı ya da iki katı için çift tıkla
+en.js | key | Seçilmedi
+en.js | key | Yayın zamanı
+en.js | key | Görüntü
+en.js | key | Kendi görüntülerim ({0})
+en.js | key | Kendi videom ya da kapağım…
+en.js | key | Görünüm
+en.js | key | Beat adının yazısı
+en.js | key | Başka dizilim dene
+en.js | key | Video önizlemesi
+en.js | key | Çal veya duraklat
+en.js | key | Elle yazdığını sil, şablona dön
+en.js | key | Şablon
+en.js | key | Önizleme
+en.js | key | Videoları yap
+en.js | key | Yalnız YouTube
+en.js | key | Yalnız dikey
+en.js | key | Bilgilerim’den etiket sesini seç
+en.js | key | Bu beatin dosyası kütüphanede bulunamadı. Taşındıysa klasörünü kütüpha
+en.js | key | YouTube başlığı
+en.js | key | Açıklama
+en.js | key | TikTok ve Instagram yazısı
+en.js | key | Yayınla
+en.js | key | Video hazır. Site açılınca dosyanın yolu ve yazılar yanında durur.
+en.js | key | Önce “Videoları yap”a bas. Site açılınca dosyanın yolu ve yazılar yanı
+en.js | key | Yüklenen video
+en.js | key | {0} kanalını aç
+en.js | key | {0} aç
+en.js | key | Yayınlandı
+en.js | key | Başlık
+en.js | key | Yazı
+en.js | key | Önce süren iş bitsin
+en.js | key | {0}: dosyası bulunamadı
+en.js | key | {0} - yazılar.txt
+en.js | key | BAŞLIK
+en.js | key | AÇIKLAMA
+en.js | key | ETİKETLER
+en.js | key | {0}{1} dosya hazır, {2} saniye sürdü
+en.js | key | Klasörde göster
+en.js | key | İlk yayın
+en.js | key | her gün
+en.js | key | iki günde bir
+en.js | key | üç günde bir
+en.js | key | günde iki
+en.js | key | Dağıtılacak beat yok
+en.js | key | {0} beat takvime dağıtıldı
+en.js | key | Seçili {0} beati
+en.js | key | Zamanı olmayan bütün beatleri
+en.js | key | tarihinden başlayarak
+en.js | key | Dağıt
+en.js | key | Zamanı gelince Windows bildirimi gelir, Bounce tepside dursa da. Short
+en.js | key | Günü geçmiş {0} beat var: {1}
+en.js | key | Önceki ay
+en.js | key | Çar
+en.js | key | Açıklama ve etiketler
+en.js | key | Videonun altına yazılacak yazı
+en.js | key | Uygulama açılınca videonun yolu ve yazısı yanında hazır durur.
+en.js | key | Videoyu göster
+en.js | key | Yazıyı kopyala
+en.js | key | {0}: yüklendi
+en.js | key | Takvimden çıkar
+en.js | key | Önce beat ekle
+en.js | key | Alıcının adı
+en.js | key | Alıcı
+en.js | key | {0} - {1} sözleşme.pdf
+en.js | key | {0} lisans sözleşmesi
+en.js | key | Sözleşme kaydedildi
+en.js | key | Ödenmemiş
+en.js | key | En çok satan
+en.js | key | Yayınlanan beat
+en.js | key | Satış ekle
+en.js | key | Sözleşmede adının çıkması için Bilgilerim kısmına yapımcı adını yaz.
+en.js | key | Satış ekleyince burada durur; tek tıkla sözleşme PDF’i çıkar.
+en.js | key | Ödendi
+en.js | key | Sözleşme
+en.js | key | Satışı sil
+en.js | key | Satış silindi
+en.js | key | Kaldır
+en.js | key | Yapımcı adın
+en.js | key | İletişim (e-posta, Instagram…)
+en.js | key | YouTube kanalların
+en.js | key | Beat eklerken hangisine gideceğini seçersin. Adres olarak YouTube Stud
+en.js | key | Kanal adı
+en.js | key | Yapımcı etiketi (tag)
+en.js | key | Başka ses seç
+en.js | key | Ses dosyası seç
+en.js | key | Seçilmedi, videolarda etiket duyulmaz
+en.js | key | Kaç ölçüde bir
+en.js | key | Şablonlar
+en.js | key | Kullanabileceğin alanlar: {0}. Boş kalan alanın satırı kendiliğinden d
+en.js | key | Etiketler, virgülle
+en.js | key | Videonun altındaki bilgi satırı
+en.js | key | Lisans adı
+en.js | key | Şartlar
+en.js | key | Sözleşme metni
+en.js | key | Bu yalnızca bir başlangıç metni, hukuki danışmanlık değil. Büyük satış
+en.js | key | Metinler ilk haline döndü
+en.js | key | Metinleri ilk haline döndür
+en.js | key | Kapak görseli bulunamadı, taşınmış olabilir
+en.js | key | Bir ya da birkaç paket seç; hiçbiri seçili değilse basit ayardaki görü
+en.js | key | Kendi dosyalarını ekle
+en.js | key | {0} dosyayı çıkar
+en.js | key | Hangi görüntüler kullanılsın?
+en.js | key | Tıkladığın görüntü videodan çıkar, tekrar tıklayınca geri gelir.
+en.js | key | Kısa videoda kadraj
+en.js | key | Boş kalan yer
+en.js | key | Yakınlık
+en.js | key | Kısa videonun temposu
+en.js | key | Kurgu tarzı
+en.js | key | Kısa video
+en.js | key | Süre
+en.js | key | Bölümü Bounce seçsin (en vurucu yer)
+en.js | key | Başlangıç
+en.js | key | Montaja gönder
+en.js | key | Kısasını montaja gönder
+en.js | key | Tek tek kesim oynamak için montaj masasına gönder: her kesim ayrı klip
+en.js | key | Hazır görünüm
+en.js | key | İnce ayar
+en.js | key | Işık
+en.js | key | Sıcaklık
+en.js | key | Renk kayması
+en.js | key | Sıfırla
+en.js | key | Işık taşması
+en.js | key | Yumuşatma
+en.js | key | Ekran çizgisi
+en.js | key | Vuruşla hareket
+en.js | key | Yaklaşma
+en.js | key | Renk ayrılması
+en.js | key | Kesmede flaş
+en.js | key | Hep görünsün
+en.js | key | Başta görünsün
+en.js | key | Görünmesin
+en.js | key | Kaç saniye
+en.js | key | Yazı tipi
+en.js | key | Stilin kendi yazısı
+en.js | key | Yukarı aşağı
+en.js | key | Sağa sola
+en.js | key | Alt bilgi satırı
+en.js | key | Göster
+en.js | key | Boş bırakırsan ayarlardaki şablon kullanılır. {bpm}, {key} gibi alanla
+en.js | key | Kısa videonun üst yazısı
+en.js | key | Ses dalgası
+en.js | key | Yükseklik
+en.js | key | Genişlik
+en.js | key | Çubuk sayısı
+en.js | key | Kapak için bir görsel seç
+en.js | key | Başka görsel
+en.js | key | Kapak görseli seç
+en.js | key | Dönsün
+en.js | key | Basla nabız gibi atsın
+en.js | key | İlerleme çizgisi
+en.js | key | Üstte
+en.js | key | Ses ve çıkış
+en.js | key | Yapımcı etiketi
+en.js | key | Etiket sesini Beat > Ayarlar’dan seçersin.
+en.js | key | Geçiş
+en.js | key | Yumuşak giriş
+en.js | key | Yumuşak bitiş
+en.js | key | YouTube büyük videoyu daha az sıkıştırır, ama hazırlaması daha uzun sü
+en.js | key | {0} uygulandı
+en.js | key | Bütün beatlere uygula
+en.js | key | Bütün dosyalar. Sınırsız kullanım. Bu satıştan sonra beat başkasına sa
+en.js | key | # Beat lisans sözleşmesi
+
+Tarih: {date}
+
+Yapımcı: {producer}
+Alıcı: {b
+en.js | key | Seçtiğin görüntüler bulunamadı, taşınmış olabilir
+en.js | key | Önce Ayarlar kısmından etiket sesini seç
+en.js | key | İleri (Alt + →)
+en.js | key | İndirilenler (Ctrl + J)
+en.js | key | Menü
+en.js | key | Favorilerden çıkar (Ctrl + D)
+en.js | key | Güvenli değil
+en.js | key | Bu sekme geçmişe yazılmaz, kapanınca girişleri de silinir
+en.js | key | Bu site bağlantıyı şifrelemiyor. Şifre ya da kart bilgisi yazma.
+en.js | key | Açık sekme
+en.js | key | Kütüphanende
+en.js | key | Kütüphaneye al
+en.js | key | Bütün indirilenler
+en.js | key | Windows tam uBlock Origin’i artık çalıştırmıyor. Yerine Lite sürümü ge
+en.js | key | Uzantının ayarları
+en.js | key | Çubuktan gizle
+en.js | key | Bütün uzantılar
+en.js | key | {0}: engelleme açık
+en.js | key | {0}: engelleme kapalı
+en.js | key | Başka seçenekler
+en.js | key | Kapatılan sekmeyi aç
+en.js | key | Geçmiş
+en.js | key | İndirilenler
+en.js | key | Bu sitenin görünümü
+en.js | key | Reklam engellemeyi aç
+en.js | key | Reklamları burada engelleme
+en.js | key | Büyüt
+en.js | key | Küçült
+en.js | key | Yazdır
+en.js | key | Özelleştir
+en.js | key | Kütüphanede
+en.js | key | {0} kütüphanede
+en.js | key | Aç
+en.js | key | Altın
+en.js | key | Eski yerleşik tarayıcı
+en.js | key | Yeni tarayıcı açılmadı, sayfa burada açıldı
+en.js | key | Yeni sekmede aç
+en.js | key | Düzenle
+en.js | key | Öne al
+en.js | key | Gizli sekme: geçmişe yazılmaz, kapanınca çerezleri silinir. İndirdiğin
+en.js | key | Shorts, beat, visualizer ve şarkıların sol üstteki Bounce işaretinde.
+en.js | key | Stüdyoyu aç
+en.js | key | Çal
+en.js | key | Favoriyi düzenle
+en.js | key | Bugün
+en.js | key | Dün
+en.js | key | Geçmişte ara
+en.js | key | Geçmişten sil
+en.js | key | Bulunamadı.
+en.js | key | Geçmiş boş.
+en.js | key | Bir siteden indirdiğin dosyalar burada görünür. Şarkıları tek tıkla kü
+en.js | key | Başka tarayıcıdan al
+en.js | key | Yukarı al
+en.js | key | Bir sitedeyken yıldıza basınca buraya eklenir.
+en.js | key | Bu bilgisayarda başka tarayıcının favorisini bulamadım
+en.js | key | Bounce’un sunucusu yok. Kullanımın, geçmişin, şarkıların ve hataların 
+en.js | key | Yazarken arama önerileri açıksa yazdıkların seçtiğin arama motoruna gi
+en.js | key | Favorilerin simgesi, o sitenin kendisinden bir kez alınır.
+en.js | key | Güncelleme bağladıysan yeni sürüm GitHub’a sorulur. Tek tıkla eklediği
+en.js | key | Söz modelleri, klipler ve şarkı yükleme yalnızca sen düğmeye basınca ç
+en.js | key | Gittiğin adresler kontrol için Microsoft’a gitmez. Bu yüzden “bu site 
+en.js | key | Sayfaları Windows’un içindeki motor (WebView2) açar. Onun güncellemesi
+en.js | key | Bilinen reklam ve takip adreslerine gidilmez, bağlantılardaki takip ek
+en.js | key | Hiçbiri
+en.js | key | Açık sekmeleri yenileyince geçerli olur
+en.js | key | Şifreleri kim saklasın
+en.js | key | Giriş yaparken Bounce sorar, Windows hesabınla kilitli olarak bu bilgi
+en.js | key | Çubuktaki Bitwarden düğmesinden kendi hesabınla girersin. Bounce şifre
+en.js | key | Hiç sorulmaz, hiç saklanmaz.
+en.js | key | Şifreler
+en.js | key | Sıkı izleme koruması
+en.js | key | Bilinen takipçiler bütünüyle durur. Bazı girişler ve gömülü oynatıcıla
+en.js | key |  engelleme kapalı
+en.js | key | {0}: engellemeyi yeniden aç
+en.js | key | Tarayıcı ayarları
+en.js | key | Siteleri kim açsın
+en.js | key | Kendi derlediğimiz tarayıcı bu bilgisayarda kurulu. Seçim ve taşınma s
+en.js | key | Yazarken arama önerileri
+en.js | key | Yazdıkların öneri için arama motoruna gider. Gizli sekmede hiç gitmez.
+en.js | key | Kısa yollar: {0}. Örneğin “yt travis type beat”.
+en.js | key | Açılış
+en.js | key | Kaldığım sekmelerle aç
+en.js | key | Sayfalar ancak sekmesine tıklayınca yüklenir.
+en.js | key | Varsayılan tarayıcı
+en.js | key | Başka programlarda tıkladığın bağlantılar Bounce’ta açılır. Windows so
+en.js | key | Windows ayarını aç
+en.js | key | Her açılışta temiz başla
+en.js | key | Bounce açılırken geçmiş, çerezler ve önbellek silinir; yalnızca sabitl
+en.js | key | {0} sayfa, yalnızca bu bilgisayarda
+en.js | key | Geçmiş silindi
+en.js | key | Çerezler
+en.js | key | Bütün sitelerden çıkış yaparsın
+en.js | key | Bütün sitelerdeki girişlerin silinecek. Yeniden giriş yapman gerekir.
+en.js | key | Çerezler silindi
+en.js | key | Önbellek
+en.js | key | Sayfaların saklanan resimleri ve dosyaları
+en.js | key | Önbellek silindi
+en.js | key | Bilgisayarından neler çıkar?
+en.js | key | Uzantılar
+en.js | key | Bitwarden, uBlock, Dark Reader, SponsorBlock ve klasörden kendi ekledi
+en.js | key | Görünüm ve gerisi
+en.js | key | Tarayıcının biçimi
+en.js | key | Sekmeler, çubuk, yeni sekme, arama, uygulama simgesi, skin dosyası
+en.js | key | Renk, yazı, arka plan, kısayollar
+en.js | key | Tarayıcı ve stüdyo aynı görünümü kullanır
+en.js | key | Karşılama ekranı
+en.js | key | İlk açılıştaki soruların hepsi
+en.js | key | Yeniden göster
+en.js | key | SoundCloud’da kullanıcı adının menüsünden hesap değiştirir.
+en.js | key | {0} ayarları
+en.js | key | {0} uzantısını kaldır
+en.js | key | {0} eklendi. Açık sekmeleri yenileyince geçerli olur.
+en.js | key | Klasörden ekle
+en.js | key | Tek tıkla ekle
+en.js | key | Hepsi açık kaynak. Kendi geliştiricisinin GitHub sayfasından iner, ine
+en.js | key | Uzantılar gittiğin sayfaları görebilir, yalnızca güvendiğini ekle. Giz
+en.js | key | Siteler, bağlantılar ve yeni sekme kendi derlediğimiz tarayıcıda açılı
+en.js | key | Siteler, bağlantılar ve yeni sekme Firefox’tan derlediğimiz tarayıcıda
+en.js | key | Siteler eskisi gibi bu pencerenin içindeki sekmelerde açılır.
+en.js | key | İçe aktarma sayfasının adresini kopyala, yeni tarayıcının adres kutusu
+en.js | key | Listeden “Bounce Studio”u seç, içe aktar’a bas. Favorilerin ve geçmişi
+en.js | key | Listede yoksa “Yer işaretleri HTML dosyası”nı seç ve favori dosyasını 
+en.js | key | Ayarlar sayfasının adresini kopyala, yeni tarayıcının adres kutusuna y
+en.js | key | Listeden “Yer imleri HTML dosyası”nı seç ve favori dosyasını göster. Ş
+en.js | key | Yeni tarayıcı şifre saklamaz. Bitwarden uzantısını kurup giriş yaparsa
+en.js | key | Bitwarden uzantısını kurup giriş yapabilirsin. Elinde CSV dosyası vars
+en.js | key | {0} kopyalandı
+en.js | key | Hazırlanan dosyalar silindi
+en.js | key | Yeni tarayıcı bu bilgisayarda kurulu değil.
+en.js | key | Yeni tarayıcıya taşın
+en.js | key | Favorilerin, geçmişin, arama motorların ve görünümün bir klasöre hazır
+en.js | key | Ayarlar sayfası
+en.js | key | İçe aktarma sayfası
+en.js | key | Favori dosyası
+en.js | key | Dosyanın yolu
+en.js | key | Görünümün
+en.js | key | Renklerin, yazıların ve yeni sekmenin biçimi, skin dosyası olarak.
+en.js | key | İşin bitti mi?
+en.js | key | Klasörde geçmişin de var. Silmezsen bir hafta sonra kendiliğinden sili
+en.js | key | Dosyaları sil
+en.js | key | Şifrelerin taşınmaz, hiçbir dosyaya da yazılmaz. {0}
+en.js | key | Bounce’un sakladığı bir şifre lazım olursa yukarıdan eski yerleşik tar
+en.js | key | Altı çizili
+en.js | key | Üstüne gelince
+en.js | key | Hiç
+en.js | key | Köşeli
+en.js | key | Çerçeveli
+en.js | key | Yukarıda
+en.js | key | Aşağıda
+en.js | key | Saat ve gün
+en.js | key | Sesi aç
+en.js | key | Çoğalt
+en.js | key | Sabitlemeyi kaldır
+en.js | key | Diğerlerini kapat
+en.js | key | Kapatılanı geri aç
+en.js | key | Tarayıcı
+en.js | key | Tarayıcıyı aç (Ctrl + T)
+en.js | key | Büyüt ya da eski boyuta dön
+en.js | key | Hoş geldin
+en.js | key | Ad ve adres yaz. Aranan sözün yerine %s koyabilirsin.
+en.js | key | {0}: kaldır
+en.js | key | Simgedeki yazı
+en.js | key | Simge değişti. Görev çubuğunda birkaç saniye sürebilir.
+en.js | key | Şekil
+en.js | key | Köşeler
+en.js | key | Sol üstteki işaret de bu olsun
+en.js | key | Renk, yazı tipi ve CSS
+en.js | key | Her şey nerede dursun
+en.js | key | Karşılayan yazı
+en.js | key | Bugün ne yapıyoruz?
+en.js | key | Başka arka plan
+en.js | key | Altta son şarkımın dalgası
+en.js | key | Yeni sekmede bunun yerine açılsın
+en.js | key | Kutucuğun biçimi
+en.js | key | En çok
+en.js | key | Adları görünsün
+en.js | key | Adresin altında favoriler çubuğu
+en.js | key | Çubukta adları da yazsın
+en.js | key | Biçimi
+en.js | key | Eni (üstteyken)
+en.js | key | Kapatma düğmesi
+en.js | key | Stüdyo işareti
+en.js | key | Çalan şarkı
+en.js | key | Adres çubuğu
+en.js | key | Kutunun biçimi
+en.js | key | Çubuğun boyu
+en.js | key | Adresin tamamı yazsın
+en.js | key | Favori yıldızı
+en.js | key | Uzantı düğmeleri
+en.js | key | Gizlenen uzantıları geri getir
+en.js | key | Boşsa yeni sekme
+en.js | key | Kısa yollar: “yt travis type beat” gibi
+en.js | key | Her açılışta bunlar da açılsın (her satıra bir adres)
+en.js | key | Sakla ve paylaş
+en.js | key | Skin dosyası renkleri, yazıları, CSS’i ve buradaki bütün ayarları taşı
+en.js | key | Skin dosyası kaydedildi
+en.js | key | Skin dosyası aç
+en.js | key | Tarayıcının biçimi ilk hâline döndü
+en.js | key | Biçimi ilk hâline döndür
+en.js | key | Kâğıt
+en.js | key | Bitwarden hazır. Çubuktaki düğmesinden giriş yaparsın.
+en.js | key | Hazırlanıyor…
+en.js | key | Bounce’a hoş geldin
+en.js | key | Bir dakikada sana göre olsun. Hepsini sonra ayarlardan değiştirebilirs
+en.js | key | Chrome, Edge, Brave, Opera, Vivaldi ve Yandex’teki favorilerini alır. 
+en.js | key | Bu bilgisayarda başka tarayıcının favorisini bulamadım.
+en.js | key | Nerede arayalım?
+en.js | key | Adres kutusuna yazdıkların burada aranır.
+en.js | key | Reklamı kim engellesin?
+en.js | key | Sonra Ayarlar > Gizlilik’ten değiştirebilirsin.
+en.js | key | Tam sürümü. Bütün listeler, site site ayar.
+en.js | key | Hazır gelir. Hafif, ayarı yok.
+en.js | key | Reklamlar görünür.
+en.js | key | Şifrelerin nerede dursun?
+en.js | key | Bounce’un sunucusu yok, seçimin ne olursa olsun şifrelerin bize gelmez
+en.js | key | Bu bilgisayarda, Windows hesabınla kilitli.
+en.js | key | Kendi kasan. Uzantısı iner, hesabınla girersin.
+en.js | key | Bounce’un sunucusu yok, hiçbir verin bize gelmez. Bunlar siteler ve ar
+en.js | key | Rengini seç
+en.js | key | Tarayıcı da stüdyo da bu görünümü giyer.
+en.js | key | Müziğin nerede duruyor?
+en.js | key | Export klasörünü göster. Şarkıların BPM’i ve tonuyla kütüphaneye gelir
+en.js | key | Klasör seç
+en.js | key | Varsayılan tarayıcın olsun mu?
+en.js | key | Başka programlarda tıkladığın bağlantılar Bounce’ta açılır. Son onayı 
+en.js | key | Kurmadan geç
+en.js | key | Başlayalım
+en.js | key | Bounce’u aç
+en.js | key | Karşılaştır
+en.js | key | Çalarken 1-{0} tuşlarıyla geç
+en.js | key | Ses yüksekliğini eşitle
+en.js | key | Baştaki boşlukları hizala
+en.js | key | Çarp
+en.js | key | Yumuşak ışık
+en.js | key | Parlaklık
+en.js | key | Görsel
+en.js | key | Bu görsel açılamadı
+en.js | key | Bu görsel kapak için küçük, bulanık görünebilir. Daha büyüğünü bulursa
+en.js | key | Kapak. Sürükleyerek taşı, fare tekerleğiyle büyüt.
+en.js | key | Öne getir
+en.js | key | Arkaya gönder
+en.js | key | Sağa
+en.js | key | Harf arası
+en.js | key | Satır arası
+en.js | key | Kenar çizgisi
+en.js | key | Çizgi rengi
+en.js | key | Bulanıklık
+en.js | key | Kapağı doldur
+en.js | key | Ayarları sıfırla
+en.js | key | İkinci renk
+en.js | key | Döndür
+en.js | key | Görünürlük
+en.js | key | Karışım
+en.js | key | Boş yazı
+en.js | key | Renk geçişi
+en.js | key | Düz renk
+en.js | key | Hangi şarkının kapağı olsun?
+en.js | key | {0} kapağını aldı
+en.js | key | kapağı var, yenisi yerine geçer
+en.js | key | kapağı yok
+en.js | key | Kütüphanende şarkı yok. Önce export klasörünü ekle.
+en.js | key | Görsel ekle
+en.js | key | Yazı ekle
+en.js | key | Bir sitede resme sağ tıklayıp "Resmi kopyala" de, buraya gelip Ctrl+V 
+en.js | key | Bütün kapak
+en.js | key | Şarkıya tak
+en.js | key | {0} × {1} piksel. Başkasının görselini kapakta kullanmak için iznin ol
+en.js | key | Yapıştırılan görsel
+en.js | key | Panoda görsel yok. Resme sağ tıklayıp "Resmi kopyala" seçeneğini kulla
+en.js | key | Kopyaladığın görsel
+en.js | key | {0} çal
+en.js | key | «şarkı»
+en.js | key | Ne yapıyordun, ne oldu? Mesela: Shorts’ta videoyu kaydederken dondu.
+en.js | key | Toplanıyor…
+en.js | key | yazılmadı
+en.js | key | Sürüm, bilgisayarın özellikleri ve son hatalar. Şarkı adların, Windows
+en.js | key | Kopyaladığını Claude ile sohbetine yapıştır. Ekran görüntüsü de iyi ol
+en.js | key | Rapor kopyalandı, sohbete Ctrl + V ile yapıştır
+en.js | key | kayıt yok
+en.js | key | 
+Söz motorunun son hatası:
+{0}
+en.js | key | Bilgiler okunamadı
+en.js | key | Bir şeyler ters gitti
+en.js | key | az önce
+en.js | key | İndirici kurulsun mu?
+en.js | key | İndirici kuruluyor
+en.js | key | Bağlantı
+en.js | key | İndir
+en.js | key | Görüntü boyu
+en.js | key | Önce bir bağlantı yapıştır
+en.js | key | Dosya seç
+en.js | key | İndirici
+en.js | key | Bağlantıdan indir
+en.js | key | Herkese açık gönderiler iner. Başkasının işini kullanacaksan izni send
+en.js | key | Dosya dönüştür
+en.js | key | şuna çevir
+en.js | key | Çıkacak tür
+en.js | key | Ses, video ve görsel. Asıl dosyana dokunulmaz, yenisi İndirilenler\Bou
+en.js | key | Dalga formu. Boşluk çalar, S böler, Delete seçileni siler.
+en.js | key | Dalga formunda kaydır
+en.js | key | Şarkının tamamı silinemez
+en.js | key | {0} parça kaldı, {1} sessizlik atıldı
+en.js | key | Baş ve son boşluğu at
+en.js | key | Baş ve sonda boşluk yok
+en.js | key | {0} saniye boşluk atıldı
+en.js | key | Bölümlere ayır
+en.js | key | Ayrılacak yeni bir bölüm yok
+en.js | key | {0} bölüm. Birine tıklayıp taşıyabilir ya da silebilirsin.
+en.js | key | Bu şarkıdan kesit çıkmadı
+en.js | key | {0} – {1} arası seçildi
+en.js | key | Seçim, {0}
+en.js | key | Parça {0}
+en.js | key | Yalnızca bunu bırak
+en.js | key | Şarkı
+en.js | key | Giriş geçişi
+en.js | key | Çıkış geçişi
+en.js | key | Biçim
+en.js | key | Dalga formunda sürükleyerek bir yer seç. Ctrl ve fare tekerleğiyle yak
+en.js | key | Dışa aktar
+en.js | key | Buradan böl
+en.js | key | Baştan başla
+en.js | key | Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının t
+en.js | key | Vokali ayır
+en.js | key | Vuruşa yapış
+en.js | key | Açılıyor…
+en.js | key | En yüksek MP3 kalitesi. Mağaza, DJ ve paylaşım için.
+en.js | key | 320 kadar iyi duyulur, dosyası biraz daha küçük.
+en.js | key | Hızlı göndermek için küçük dosya.
+en.js | key | Kayıpsız. Master ya da dağıtım için.
+en.js | key | Kayıpsız, CD biçimi.
+en.js | key | Kapak seç
+en.js | key | Kapağı kaldır
+en.js | key | Sanatçı
+en.js | key | Sahne adın
+en.js | key | Albüm
+en.js | key | Tür
+en.js | key | Türkçe Rap
+en.js | key | Yıl
+en.js | key | Dağıtıcının verdiği kod
+en.js | key | Sözleri de içine koy ({0} satır)
+en.js | key |  (düzenlenmiş)
+en.js | key | {0} çıkarılıyor
+en.js | key | Ad, BPM, ton, kapak ve sözler her şarkının kendisinden alınır.
+en.js | key | {0} şarkıyı dışa aktar
+en.js | key | {0} şarkı çıkarılıyor
+en.js | key | {0} dosya hazır
+en.js | key | Klasör seç ve başlat
+en.js | key | Sırada
+en.js | key | Başlıyor
+en.js | key | {0} hazır
+en.js | key | Olmadı
+en.js | key | İndiriliyor, bitince haber veririm
+en.js | key | Yükleme yardımcısı
+en.js | key | Sitede dosya seç penceresi açılınca yolu yapıştırıp Enter’a bas ya da 
+en.js | key | Yayınlandı olarak işaretlendi
+en.js | key | Yükledim, işaretle
+en.js | key | açılıyor
+en.js | key | Kaydı bitir
+en.js | key | Boşluk
+en.js | key | Mikrofondan ses gelmedi. Kapalı ya da kısık olabilir, başka mikrofon s
+en.js | key | Kayıt sırasında kulaklıkta çalar
+en.js | key | Metronom kapalı
+en.js | key | Aklına gelen kaybolmasın
+en.js | key | Ezgiyi mırıldan, sözü oku ya da ritmi masada çal. Bounce tonunu ve tem
+en.js | key | İlk fikrini kaydet
+en.js | key | nakarat, drill, hüzünlü
+en.js | key | Sözler, akorlar, ne düşündüğün…
+en.js | key | Fikrin adı
+en.js | key | Klasörde göster; FL Studio’ya oradan sürükle
+en.js | key | ölçülüyor
+en.js | key | Söylediğimi yaz
+en.js | key | Etiketler (virgülle)
+en.js | key | {0} nota bulundu, MIDI kaydın yanında
+en.js | key | Notaları dinle
+en.js | key | Mırıldandığın ezgi
+en.js | key | Yeniden çıkar
+en.js | key | MIDI’ye çevir
+en.js | key | Notaların oturacağı ızgara
+en.js | key | MIDI dosyasını göster
+en.js | key | Tek sesle mırıldan ya da ıslık çal. {0} oturtulur.
+en.js | key | Hangi şarkının?
+en.js | key | Bir şarkıya bağlı değil
+en.js | key | Bağlı şarkı
+en.js | key | Editörde aç
+en.js | key | Tonu ve temposu bu fikre uyan şarkıların:
+en.js | key | aynı tempo
+en.js | key | tempo farkı %{0}
+en.js | key | Önce bir söz modeli inmeli
+en.js | key | Modelleri aç
+en.js | key | Kayıtta söz duyulmadı
+en.js | key | Fikir silindi, kaydı Geri Dönüşüm Kutusu’nda
+en.js | key | Mikrofon bulunamadı
+en.js | key | Mikrofon izni yok. Windows Ayarlar, Gizlilik, Mikrofon bölümünden masa
+en.js | key | Seçtiğin mikrofon takılı değil
+en.js | key | Mikrofon açılamadı. Başka bir program kullanıyor olabilir.
+en.js | key | {0} işini durdur
+en.js | key | Kömür
+en.js | key | Mürdüm
+en.js | key | En doğru
+en.js | key | Vokali beatten ayırır, en büyük modelle üç ayrı biçimde dinler. 4 GB e
+en.js | key | Vokali ayırır, daha küçük modelle üç ayrı biçimde dinler
+en.js | key | Hızlı
+en.js | key | Vokali ayırmaz; ekran kartı olmayan bilgisayarlar için
+en.js | key | Türkçe
+en.js | key | İngilizce
+en.js | key | İspanyolca
+en.js | key | Fransızca
+en.js | key | Sözler {0} olarak kaydedildi
+en.js | key | Şarkının dili
+en.js | key | Söz kalitesi
+en.js | key | Elindeki sözler
+en.js | key | Sözler sende varsa buraya yapıştır. Yazım birebir seninki kalır, ben h
+en.js | key | Şarkıya oturt
+en.js | key | Sözleri çıkar
+en.js | key | {0} iniyor ({1}). Yalnızca ilk seferde.
+en.js | key | İnen dosya doğrulanıyor…
+en.js | key | Vokal beatten ayrılıyor…
+en.js | key | Vokal beatten ayrılıyor. Ekran kartı kullanılamadı, işlemciyle biraz u
+en.js | key | Vokal birkaç ayrı biçimde dinleniyor, duyulanlar karşılaştırılacak…
+en.js | key | Söz modelleri
+en.js | key | Bu şarkıda vokal duyulmadı
+en.js | key | Sözleri seçemedim. Sözler sendeyse kutuya yapıştır, vokale oturtayım.
+en.js | key | Kelimeleri tek tek duyamadım, satırları vokale sırayla dağıttım. Kayan
+en.js | key | Yapıştırdığın sözler bu şarkıya pek uymadı. Doğru şarkı mı?
+en.js | key | Sözler şarkıya oturtuldu
+en.js | key | {0} satır söz çıktı.{1}
+en.js | key |  Emin olmadığım {0} kelimenin altı çizili, tıklayınca öbür duyduklarım
+en.js | key | Kelime zamanlayıcı
+en.js | key | Bu sözleri vokalde bulamadım, zamanları olduğu gibi bıraktım
+en.js | key | Var olan sözlerin yerine yenisi yazılacak
+en.js | key | Sözler oturdu
+en.js | key | Bu bölümün aynısı şarkıda başka yerde geçmiyor
+en.js | key | Söz {0} yere daha yazıldı
+en.js | key | Bu bölüm şarkıda {0} yerde daha geçiyor: {1}
+en.js | key | Aynı satır {0} yerde düzeldi
+en.js | key | Yalnızca burada
+en.js | key | {0}. satır
+en.js | key | Emin değilim. Tıkla, öbür duyduklarımı göster
+en.js | key | Bundan emin değilim
+en.js | key | Yazılan doğru
+en.js | key | Bu kısım kesilmiş
+en.js | key | Sözler
+en.js | key | Yazıya dokunmaz; her kelimeyi vokalde harf harf arayıp yerine oturtur
+en.js | key | Zamanları düzelt
+en.js | key | Şarkı ağır akarken her yeni sözde boşluğa bas; en kesin zamanlama
+en.js | key | Boşlukla oturt
+en.js | key | Bu bölümün aynısı şarkıda başka nerede geçiyorsa sözü oraya da yaz
+en.js | key | LRC (şarkı sözü dosyası)
+en.js | key | SRT (altyazı)
+en.js | key | Düz metin
+en.js | key | Bu sözler eski zamanlama ile duruyor. “Zamanları düzelt” her kelimeyi 
+en.js | key | Sözler sende varsa yapıştır
+en.js | key | Boş bırakırsan vokali beatten ayırıp dinler, sözleri kelime kelime yaz
+en.js | key | Kütüphane
+en.js | key | Araçlar
+en.js | key | {0} sürüm
+en.js | key | Google bu girişi Bounce’ta kabul etmedi
+en.js | key | Öbür tarayıcında aç
+en.js | key | {0} şarkı geldi
+en.js | key | Görsel geldi
+en.js | key | {0} bağlantısı geldi
+en.js | key | {0} bağlantı geldi
+en.js | key | Panodaki görseli aldım
+en.js | key | Gelişmiş
+en.js | key | Projenin adı
+en.js | key | Montaj masası yeniden açıldı
+en.js | key | Montaj masası açılamadı: {0}
+en.js | key | Montaj masası
+en.js | key | {0} çok büyük, masaya alınmadı
+en.js | key | {0} açılamadı: {1}
+en.js | key | {0} projenin yanına kopyalanıyor
+en.js | key | {0} dosya eski yerinde yok, masada boş görünür
+en.js | key | Yüksek kalite (MP4)
+en.js | key | En yüksek kalite (MP4)
+en.js | key | Küçük dosya (MP4)
+en.js | key | Yeniden kurgulamak için (ProRes)
+en.js | key | Yalnız ses (WAV)
+en.js | key | Çıkış biçimi
+en.js | key | Videoyu çıkar
+en.js | key | Video hazırlanıyor, {0} sn{1}
+en.js | key | Video hazır, {0} saniye sürdü
+en.js | key | Bitmiş video için üstteki “Videoyu çıkar” düğmesini kullan, ekran kart
+en.js | key | Proje aç
+en.js | key | Montaj masası açılıyor…
+en.js | key | İniyor, %{0}
+en.js | key | İndir ve aç
+en.js | key | Çok kanallı kurgu, geçişler, efektler, renk, yazı ve anahtar kareler. 
+en.js | key | {0} kesim, şarkı{1} masada.{2}
+en.js | key |  ve {0} söz satırı
+en.js | key |  Bounce’un çizdiği {0} kesim boş kaldı.
+en.js | key |  İstediğini kaydır, kırp, efekt ekle.
+en.js | key | Önceki
+en.js | key | Sıradaki
+en.js | key | Şarkının SoundCloud sayfasını aç
+en.js | key | SoundCloud’da aç
+en.js | key | Söz stili
+en.js | key | Kesim hızı
+en.js | key | Seçtiğin yeri dinle
+en.js | key | {0} bu şarkıyla mı çekilmiş, bakıyorum
+en.js | key | {0} klip bu şarkıyla çekilmiş, dudaklar sözle tutacak
+en.js | key | {0} hazırlanıyor, %{1}
+en.js | key | Bu klasörde video ya da görsel yok
+en.js | key | Klipleri göster
+en.js | key | {0}, kaldırmak için tıkla
+en.js | key | {0} klibini kaldır
+en.js | key | Başka sahneler getir
+en.js | key | Paketi kaldır
+en.js | key | İngilizce ararsan daha çok çıkar
+en.js | key | Arşivde ara
+en.js | key | Aranıyor…
+en.js | key | Bir şey çıkmadı, başka kelime dene
+en.js | key | Arşivden
+en.js | key | Videolara dön
+en.js | key | Wikimedia Commons arşivi. “İsim yazman gerek” diyen klipleri kullanırs
+en.js | key | Çekimlerim
+en.js | key | Paketin açılıyor, videolar hemen arkasından gelecek
+en.js | key | Önce bir paket seç, videolar onunla kesilecek
+en.js | key | {0} paketinde {1} ayrı görüntü var, bir video {2} kesim istiyor. Birka
+en.js | key | Görüntü ekle
+en.js | key | {0}/{1} video hazırlanıyor
+en.js | key | {0} - görüntü kaynakları.txt
+en.js | key | Görüntüler: {0}
+
+en.js | key | Sıklık
+en.js | key | günde bir
+en.js | key | günde üç
+en.js | key | {0} video kaydedildi, {1} saniye sürdü
+en.js | key | Takvime dağıt:
+en.js | key | {0} video takvimde, zamanı gelince haber veririm
+en.js | key | Takvimi aç
+en.js | key | En az biri seçili kalmalı
+en.js | key | 1. Şarkı
+en.js | key | Video süresi
+en.js | key | 2. Görüntüler
+en.js | key | Paket seç
+en.js | key | Kamerayla çek
+en.js | key | 3. Sözler
+en.js | key | Bu bölümde {0} kelime var
+en.js | key | Bu bölüm için söz yok
+en.js | key | Yükleniyor…
+en.js | key | Düzelt
+en.js | key | Şarkıdan çıkar
+en.js | key | Ya da buraya yaz, vuruşlara dağıtayım. Her satır ayrı çıkar.
+en.js | key | Vuruşlara dağıtılacak yazı
+en.js | key | Tarz, üst yazı ve ince ayar
+en.js | key | Her videoya başka bir dikkat çekici cümle; editörde değiştirirsin
+en.js | key | Her videoya kanca cümlesi yaz
+en.js | key | Bölüm tam ölçüde biter; video başa dönünce şarkı kesilmeden sürer
+en.js | key | Kusursuz döngü
+en.js | key | Hareketler ve yazı daha akıcı olur, kaydetmesi iki kat sürer
+en.js | key | Kesimler birbirine bundan yakın olmaz
+en.js | key | En kısa kesim
+en.js | key | Sanatçı adın (müzik kartında görünür)
+en.js | key | Sanatçı adı
+en.js | key | Görüntünün üstünde sabit cümle
+en.js | key | Üstte sabit yazı
+en.js | key | Kaç video
+en.js | key | Baştan üret
+en.js | key | Videoları üret
+en.js | key | Bir şarkıdan bir sürü short
+en.js | key | Şarkıyı ve görüntü paketini seç. Bounce klipleri vuruşa göre rastgele 
+en.js | key | Kaldığın çalışmalar
+en.js | key | {0} çalışmasını çoğalt
+en.js | key | {0} çalışmasını sil
+en.js | key | Çalışma silindi
+en.js | key | Çalışmanın adı
+en.js | key | Beğenmediklerinin işaretini kaldır, birini açıp düzenle.
+en.js | key | Çalışmalar
+en.js | key | Bu videoyu düzenle
+en.js | key | {0} kütüphanede yok, klasörünü ekleyip tekrar dene
+en.js | key | Bu videonun görüntülerini Bounce çiziyor, dosyası yok. Kendi videonu y
+en.js | key | Kopyasını düzenliyorsun
+en.js | key | Görünüm {0} videoya geçti
+en.js | key | Önce bir şarkı lazım
+en.js | key | Kütüphaneye bir şarkı ekle, sonra buraya dön.
+en.js | key | Gece şehri
+en.js | key | Yağmur
+en.js | key | Kuşlar
+en.js | key | Çiçek
+en.js | key | Balık
+en.js | key | Kalabalık
+en.js | key | Ateş
+en.js | key | Film arşivine ulaşılamadı. İnternetini kontrol edip tekrar dene.
+en.js | key | Arşive ulaşılamadı. İnternetini kontrol edip tekrar dene.
+en.js | key | Arşiv şu an çok yoğun. Birazdan tekrar dene.
+en.js | key | Bu videoda görüntü bulunamadı
+en.js | key | Çekime başla
+en.js | key | Kulaklıkla dinle ya da hoparlörden çal, fark etmez: kaydedilen yalnızc
+en.js | key | Kamera bulunamadı. Telefonla çekip klip olarak ekle, şarkının neresind
+en.js | key | Kamera izni yok. Windows Ayarlar, Gizlilik, Kamera bölümünden masaüstü
+en.js | key | Kamera açılamadı. Başka bir program kullanıyor olabilir.
+en.js | key | Yeniden çek
+en.js | key | Çekim kaydedilemedi
+en.js | key | Çekim çok kısa sürdü, kaydetmedim
+en.js | key | {0} çekim {1}.mp4
+en.js | key | Çekim eklendi, dudakların sözle tutacak
+en.js | key | Çekilecek yer
+en.js | key | Seçtiğin bölüm ({0} sn)
+en.js | key | Bütün şarkı
+en.js | key | Altyazı
+en.js | key | Sarı, eğik, altta
+en.js | key | Satır durur, söylenen kelime renge boyanır
+en.js | key | Söylenen kelime renkli kutuya girer
+en.js | key | Zıplayan
+en.js | key | Kalın kelimeler birer birer zıplayıp oturur
+en.js | key | Renkli ışık saçan yazı
+en.js | key | Kırmızı damga
+en.js | key | Tek kelime, kalın ve dar
+en.js | key | Uzatılmış
+en.js | key | Bandı boydan boya kaplayan, görüntüyü ters çeviren kelime
+en.js | key | Bandın tamamı kadar uzun harfler
+en.js | key | İnce kelime
+en.js | key | Küçük harf, tek kelime
+en.js | key | Satır satır
+en.js | key | Kelimeler sola yaslı birikir
+en.js | key | Açık aralık
+en.js | key | Kelimeler iki yana açılır
+en.js | key | Fısıltı
+en.js | key | İtalik
+en.js | key | İnce tırnaklı yazı
+en.js | key | Kamera yazısı
+en.js | key | Köşede, eski kamera harfleri
+en.js | key | El yazısı
+en.js | key | Netliği kaçmış, küçük harf
+en.js | key | Düz zemin
+en.js | key | Görüntü yok: düz renk üstünde siyah yazı. Renk seçersen zemin değişir
+en.js | key | Yazısız
+en.js | key | Yalnızca görüntü
+en.js | key | Satır
+en.js | key | Satır bir kerede çıkar
+en.js | key | Kelimeler söylendikçe birikir
+en.js | key | Yazıldığı gibi
+en.js | key | Hepsi büyük
+en.js | key | Hepsi küçük
+en.js | key | Çal, durdur
+en.js | key | İmlecin olduğu yerden kes
+en.js | key | Sözleri boşlukla oturt
+en.js | key | Seçili kesimi ya da kelimeyi sil
+en.js | key | Sol, sağ ok
+en.js | key | Videoyu çoğalt
+en.js | key | Zaman çizelgesine yakınlaş
+en.js | key | Alt basılı sürükle
+en.js | key | Vuruşa yapışmadan taşı
+en.js | key | Çift tık
+en.js | key | Kelimeyi yaz; kesim noktasını sil; sürgüyü sıfırla
+en.js | key | Sarı
+en.js | key | Kırmızı
+en.js | key | Yeşil
+en.js | key | Bu çekim şarkının o anını kapsamıyor
+en.js | key | {0}. Tıkla: seçili kesime koy. Sürükle: istediğin kesime.
+en.js | key | şarkıyla
+en.js | key | Başka görüntü
+en.js | key | Tıkladığın görüntü seçili kesime girer.
+en.js | key | Tıkla: imlecin olduğu kesime girer. Şeride de sürükleyebilirsin.
+en.js | key | Ekranı böl
+en.js | key | Kendi ayarın
+en.js | key | Müzik kartı
+en.js | key | Kapak, ad ve ilerleme çizgisi göster
+en.js | key | Şarkının adı
+en.js | key | Karttaki şarkı adı
+en.js | key | kart adı
+en.js | key | Karttaki sanatçı
+en.js | key | kart sanatçı
+en.js | key | Drop’a geri sayım
+en.js | key | Bu bölümde belirgin bir drop bulamadım
+en.js | key | Sayacın üstündeki yazı
+en.js | key | sayaç
+en.js | key | Dudaklar geç kalıyorsa sola, erken geliyorsa sağa
+en.js | key | Dudak kayması
+en.js | key | Kendin çiz
+en.js | key | Bu yazıyı kaldır
+en.js | key | Seçili kelime
+en.js | key | yazı{0}.{1}
+en.js | key | Satırı buradan böl
+en.js | key | Önceki satıra ekle
+en.js | key | Burada yer yok, imleci boş bir yere getir
+en.js | key | Bütün sözler
+en.js | key | Sözleri şarkıdan çıkar
+en.js | key | Şarkı daha açılmadı, birazdan dene
+en.js | key | Sözler oturdu, bu şarkının bütün videolarında geçerli
+en.js | key | Söz
+en.js | key | Nasıl çıksın
+en.js | key | Görüntüyü ters çevirir
+en.js | key | Aşağıdaki şeritte kelimeyi sürükle, kenarından uzat, çift tıklayıp yaz
+en.js | key | Üst yazı
+en.js | key | Video boyunca duran cümle. İnsanı ilk saniyede durduran şey çoğu zaman
+en.js | key | mesela: şarkıyı duyan ilk 100 kişidensin
+en.js | key | üst yazı
+en.js | key | Bana bir cümle bul
+en.js | key | Yerini Bounce seçsin
+en.js | key | Görüntüler
+en.js | key | Videonun adı
+en.js | key | Seçileni sil (Delete)
+en.js | key | Zaman çizelgesi yakınlığı
+en.js | key | Uygulama görünümü
+en.js | key | O uygulamanın düğmeleri videonun neresini kapatıyor? Kaydedilen dosyay
+en.js | key | Uygulama görünümü yok
+en.js | key | {0} üstünde
+en.js | key | Kısayollar
+en.js | key | Sözler uymuyorsa: video ağır akarken her yeni sözde boşluğa bas (T)
+en.js | key | İmlecin olduğu yerden kes (S)
+en.js | key | Görüntüleri karıştır
+en.js | key | Sürüklerken vuruşlara oturur; Alt basılıyken oturmaz
+en.js | key | Bütün videolar
+en.js | key | Panelleri gizle ya da göster
+en.js | key | Yazı, renk, kadraj ve efektler bütün videolara geçer; kesimler ve görü
+en.js | key | Görünümü hepsine ver
+en.js | key | Kesimler, şarkı ve sözler ayrı ayrı montaj masasına dizilir
+en.js | key | dosya okunamadı ({0})
+en.js | key | dosya yarım
+en.js | key | çözülemiyor
+en.js | key | kare hızı yok
+en.js | key | Bu dosya açılamadı. Telefondan çekilen HEVC videolarda olur; H.264 ola
+en.js | key | El yazım {0}
+en.js | key | Yazı tipinin adı
+en.js | key | Harfi buraya çiz
+en.js | key | yolu gözlemekten
+yandı bu lamba
+en.js | key | Deneme yazısı
+en.js | key | {0}: çizildi
+en.js | key | {0}: başka harften geliyor, istersen çiz
+en.js | key | {0}: çizilmedi
+en.js | key | {0} harfini çiz
+en.js | key | En az büyük harfleri çiz, küçükler ve Ç Ğ İ Ö Ş Ü onlardan çıkar. {0} 
+en.js | key | Bütün harfler hazır. Küçük harfleri ayrıca çizersen onlar kullanılır.
+en.js | key | Yazı tipine bir ad ver
+en.js | key | Önce bir harf çiz
+en.js | key | Bu adda bir yazı tipin var, başka ad ver
+en.js | key | {0} hazır. Dosyasına çift tıklarsan Windows’a da kurulur.
+en.js | key | Dosyayı göster
+en.js | key | Yazı tipini kaydet
+en.js | key | Son çizgiyi sil
+en.js | key | Sıradaki harf
+en.js | key | Kalınlık
+en.js | key | El kamerası
+en.js | key | Eski dijital kamera, patlak ışık, canlı renk
+en.js | key | Isı kamerası renkleri
+en.js | key | Gece görüşü
+en.js | key | Yeşil, karlı, parlak
+en.js | key | Soğuk
+en.js | key | Mavi gölgeler, solgun ten
+en.js | key | Siyah ve kırmızı
+en.js | key | Sıcak film
+en.js | key | Işık taşması, gren, sıcak ton
+en.js | key | Ters çevrilmiş, soğuk
+en.js | key | Görüntünün kendi rengi
+en.js | key | Canlı
+en.js | key | Sert kontrast, dolu gölgeler
+en.js | key | Sıcak
+en.js | key | Güneş tonu, temiz görüntü
+en.js | key | sürükleme
+en.js | key | yer değiştirme
+en.js | key | {0}. kesim. Başka kesimin üstüne sürüklersen yer değiştirir.
+en.js | key | Kesimi kaydır (Alt: vuruşa oturmadan)
+en.js | key | Boş yere tıkla: kesim ekle. Noktayı sürükle: taşı. Noktaya çift tıkla:
+en.js | key | bölme
+en.js | key | {0}. Sürükle: taşı. Kenarından çek: uzat. Çift tıkla: yaz.
+en.js | key | Bulanık
+en.js | key | Geniş 16:9
+en.js | key | Yalnızca vuruşta kesme, süs yok
+en.js | key | Vuruşta yaklaş
+en.js | key | Her vuruşta hafifçe içeri girer
+en.js | key | Kick’te içeri vurur, clap’te sarsılır
+en.js | key | Zoom geçişi
+en.js | key | Klip büyüyerek çıkar, öbürü büyükten oturur
+en.js | key | Dönerek
+en.js | key | Yeni klip dönerek yerine oturur
+en.js | key | Flaş
+en.js | key | Sert vuruşlarda ışık patlar
+en.js | key | Bilerek takılır: saniyede 8 kare
+en.js | key | Başa sar
+en.js | key | Her vuruşta aynı an yeniden başlar
+en.js | key | Hız rampası
+en.js | key | Hızlı girer, normale düşer
+en.js | key | Kesmeden önce bir an kararır
+en.js | key | Klip yana doğru bulanık girer
+en.js | key | Kesmede renkler ayrılır
+en.js | key | Hazırlanıyor
+en.js | key | {0} hazırlanıyor
+en.js | key | {0} içinde kullanılabilir sahne bulamadım
+en.js | key | {0} açılıyor
+en.js | key | Aynı anda en fazla {0} klip açık durabilir. Kullanmadığın paketi kapat
+en.js | key | İniyor, {0} / {1} MB
+en.js | key | Kamu malı
+en.js | key | {0} / {1} sahne seçildi
+en.js | key | {0} / {1} klip hazır
+en.js | key | Film aranıyor
+en.js | key | Bu film arşivden kalkmış. Başka bir tane dene.
+en.js | key | Klipler aranıyor
+en.js | key | Bu temada klip çıkmadı, birazdan tekrar dene
+en.js | key | Bu kaynaktan kullanılabilir sahne çıkmadı
+en.js | key | {0} / {1} klip açılıyor
+en.js | key | Her ölçüde başka bir kesme düzeni; hep duyulan vuruşa oturur
+en.js | key | Davula göre
+en.js | key | Izgaraya değil şarkıdaki kick ve trampetlere keser
+en.js | key | Akıllı
+en.js | key | Sakin yerde uzun, güçlü yerde sık keser
+en.js | key | Her iki vuruşta bir
+en.js | key | Yoğun
+en.js | key | Her vuruşta, ölçü sonlarında daha da sık
+en.js | key | Dört ölçüde bir
+en.js | key | Camda yağmur
+en.js | key | Tünel
+en.js | key | Şehir silueti
+en.js | key | Tren camı
+en.js | key | Fırtına
+en.js | key | Kır çiçekleri
+en.js | key | Karda sokak lambası
+en.js | key | Yıldızlar
+en.js | key | Karıncalı ekran
+en.js | key | Su ışığı
+en.js | key | Boş koridor
+en.js | key | Gece sürüşü
+en.js | key | Karanlık
+en.js | key | Rüya
+en.js | key | Bu sahne açılamadı
+en.js | key | Ruhların Karnavalı
+en.js | key | Yaşayan Ölüler
+en.js | key | 1920, çarpık
+en.js | key | Kameralı Adam
+en.js | key | 1929, şehir ve tren
+en.js | key | Blender, çizim
+en.js | key | Blender, çizgi film
+en.js | key | Blender, koşu
+en.js | key | Güneş
+en.js | key | Denizanaları
+en.js | key | Tokyo, kalabalık
+en.js | key | El Kamerası
+en.js | key | Gündüz Düşü
+en.js | key | Hülyalı
+en.js | key | Yeraltı
+en.js | key | Kalabalıkta
+en.js | key | Gece Hayatı
+en.js | key | Işıltılı
+en.js | key | Hüzünlü
+en.js | key | Tuhaf boşluk
+en.js | key | Çayır
+en.js | key | Rüya gibi
+en.js | key | Dijital Anılar
+en.js | key | Pırıltılı
+en.js | key | Flaşlı
+en.js | key | Dijital Dünya
+en.js | key | Fütüristik
+en.js | key | Açan
+en.js | key | Lastik dumanı
+en.js | key | Süper Araba
+en.js | key | Sürüş
+en.js | key | DJ ve Kulüp
+en.js | key | Gökyüzü
+en.js | key | Lüks
+en.js | key | Gösterişli
+en.js | key | Stüdyo
+en.js | key | Uçuş
+en.js | key | Ağırlıksız
+en.js | key | Uçsuz
+en.js | key | Büyük harf
+en.js | key | Küçük harf
+en.js | key | Rakam ve işaret
+en.js | key | Karışık
+en.js | key | Aşağıda seçtiğin tarzlardan rastgele
+en.js | key | Satır ekranda durur, söylenen kelime boyanır
+en.js | key | Vurgulu söz
+en.js | key | Üstte geri sayım; drop anında görüntü patlar
+en.js | key | Kapak, şarkı adı ve ilerleme çizgisi
+en.js | key | Üçlü ekran
+en.js | key | Aynı görüntü üst üste üç pencerede
+en.js | key | Görüntü ortadan aynalanır
+en.js | key | Davula keser, sarsar, patlatır
+en.js | key | Az kesme, sakin yazı
+en.js | key | İkili
+en.js | key | Üçlü
+en.js | key | Dörtlü
+en.js | key | bunu ilk duyan 100 kişidensin
+en.js | key | bu şarkıyı daha kimse bilmiyor
+en.js | key | kulaklığını tak, sonra dinle
+en.js | key | gece 3’te çalan o şarkı
+en.js | key | bunu ona gönder, bir şey yazma
+en.js | key | bir kere dinle, diline takılır
+en.js | key | pov: her şey bitti ama şarkı çalıyor
+en.js | key | pov: arabada tek başınasın
+en.js | key | bu kısmı herkes ezberleyecek
+en.js | key | yayınlayayım mı, yayınlamayayım mı?
+en.js | key | odamda yaptım, sen karar ver
+en.js | key | {ad} çıkınca ilk sen hatırlarsın
+en.js | key | bu şarkı kimi hatırlattı?
+en.js | key | sesi aç, yanındakiler alışır
+en.js | key | bunu yazarken ağladım
+en.js | key | 1 mi 2 mi? devamı profilde
+en.js | key | bu şarkı
+en.js | key | Çubuk
+en.js | key | Aynalı çubuk
+en.js | key | Çizgi
+en.js | key | Durdurmak için tıkla
+en.js | key | Açık, kapatmak için tıkla
+en.js | key | İndir ve kullan
+en.js | key | Aynı kaynaktan başka sahneler
+en.js | key | {0}: başka sahneler getir
+en.js | key | {0} paketini kaldır
+en.js | key | Temalar için önce Pixabay anahtarını yapıştır
+en.js | key | Bounce çizdi
+en.js | key | Anahtarı buraya yapıştır
+en.js | key | Pixabay anahtarı
+en.js | key | Temalardaki klipler Pixabay’den geliyor. Ücretsiz ama senin adına bir 
+en.js | key | Anahtar çalışıyor, temaları seçebilirsin
+en.js | key | Anahtar sayfasını aç
+en.js | key | Pexels yeni anahtar vermeyi durdurdu, o yüzden Pixabay’e geçtik.
+en.js | key | Bu bölümdeki videolar 
+en.js | key | Anahtarı değiştir
+en.js | key | Tıkladığın paket iner ve sahnelerine ayrılır. Birden çok paketi açık t
+en.js | key | Film, dizi bölümü, klip ya da indirdiğin bir scenepack: içindeki sahne
+en.js | key | Video seç
+en.js | key | Altyazılı, alt kısmı kırp
+en.js | key | Telifi bitmiş filmler ve herkese açık Blender filmleri. Hesap istemez.
+en.js | key | Çizilmiş sahneler
+en.js | key | Dinlenme ve beğeni sayıları
+en.js | key | Üstteki duyuru şeridi
+en.js | key | Uygulama indirme ve yasal bağlantılar
+en.js | key | Sağ panel
+en.js | key | Uygulama yükle düğmesi
+en.js | key | Sağ sütun (gündem, öneriler)
+en.js | key | Beğeni ve görüntülenme sayıları
+en.js | key | Premium çağrıları
+en.js | key | {0} görünümü
+en.js | key | Skin adı
+en.js | key | Görünüm açık
+en.js | key | Rastgele renk ve yazı
+en.js | key | Şaşırt beni
+en.js | key | Bu sitenin renkleri tek tek boyanamıyor. Yazısını, tonunu, parlaklığın
+en.js | key | Yazı rengi
+en.js | key | Yazı rengi (kendiliğinden)
+en.js | key | Yazı rengini Bounce seçsin
+en.js | key | Bağlantıları vurgu rengine boya
+en.js | key | Sitenin kendi yazısı
+en.js | key | Başlıkların yazısı
+en.js | key | Ötekilerle aynı
+en.js | key | hepsi küçük
+en.js | key | HEPSİ BÜYÜK
+en.js | key | Büyüklük
+en.js | key | Kaydırma çubuğu
+en.js | key | İnce, renkli
+en.js | key | Kapaklar ve fotoğraflar
+en.js | key | Gri, üstüne gelince renkli
+en.js | key | Çalan kapak plak gibi dönsün
+en.js | key | Animasyonları kapat
+en.js | key | Görsel seç
+en.js | key | Saydamlık
+en.js | key | Görüntü ayarı
+en.js | key | Bu bir Bounce skini değil
+en.js | key | Skin ya da CSS aç
+en.js | key | Renkler, yazı ve biçim öteki sitelere de geçer; gizlediklerin ve CSS’i
+en.js | key | Görünüm {0} siteye daha geçti
+en.js | key | Favorilerinde ve sekmelerinde başka site yok
+en.js | key | Sitenin kendi hâline dön
+en.js | key | Ayırma zaten sürüyor
+en.js | key | Vokal ayırıcı
+en.js | key | Ayırma modeli iniyor ({0} MB, yalnızca ilk seferde)
+en.js | key | İnen dosya doğrulanıyor
+en.js | key | Vokal ayrılıyor
+en.js | key | Ekran kartı kullanılamadı, işlemciyle ayrılıyor
+en.js | key | Dosyalar yazılıyor
+en.js | key | Vokal ve altyapı ayrı ayrı kaydedildi
+en.js | key | Dosyalar taşınıyor, %{0}
+en.js | key | Klasör hazırlanıyor…
+en.js | key | , {0} boş
+en.js | key | Başka yer seç
+en.js | key |  {0} diskinde {1} boş yer var, orayı seç.
+en.js | key |  Önce yer açman gerek.
+en.js | key | {0} kullanıyor. {1}
+en.js | key | Klasörü aç
+en.js | key | Paketler yeni yerine taşındı
+en.js | key | Yeni klipler artık oraya inecek
+en.js | key | Yerini değiştir
+en.js | key | Bounce kapanıyor. Taşıma bitince kendisi açılır, birkaç dakika sürebil
+en.js | key | {0} diskinde az yer kaldı
+en.js | key | Bounce’un oradaki her şeyi ({0}) {1} diskine geçer, yeni inenler de or
+en.js | key | Hepsini {0} diskine taşı
+en.js | key | En doğru sözler
+en.js | key | Vokali ayırır, büyük modelle üç ayrı biçimde dinler, kelimeleri sese o
+en.js | key | Dengeli sözler
+en.js | key | Aynısı, daha küçük modelle. İki kat hızlı.
+en.js | key | Hızlı sözler
+en.js | key | Ayırma yapmaz, en küçük model. Konuşma ve sakin vokalde iyi.
+en.js | key | Her kelimeyi vokalde harf harf arar, tam söylendiği ana oturtur.
+en.js | key | Şarkıyı vokal ve altyapı diye ikiye böler.
+en.js | key | Hazır
+en.js | key | Kaldığı yerden sürdür
+en.js | key | {0} boş
+en.js | key | Söz modelleri ve montaj masası
+en.js | key | Yerini değiştirince inenler de taşınır.
+en.js | key | İnmiş paketler eski yerinde çalışmaya devam eder.
+en.js | key | Kayıtların ve site verisi
+en.js | key | {0} kullanıyor. Sözlerin, çalışmaların, sitelerdeki oturumların. Taşır
+en.js | key | Editör > Video. Çok kanallı kurgu, geçiş, efekt, yazı, renk.
+en.js | key | Montaj masası iniyor
+en.js | key | Söz motorunu dene
+en.js | key | Altı saniyelik bir sesle gerçekten çalıştırır; ekran kartının kullanıl
+en.js | key | İnmiş dosyalar
+en.js | key | yarım, {0} / {1}
+en.js | key | Deneniyor, bir dakika sürebilir…
+en.js | key | Vokal ayırıcı çalışıyor: {0}, {1}
+en.js | key | Söz modeli çalışıyor: {0}
+en.js | key | Programlar yerinde ama model inmemiş. Önce yukarıdan bir paket indir.
+en.js | key | Motorun yazdıkları
+en.js | key | Akış
+en.js | key | Beğeniler
+en.js | key | Şarkılarım
+en.js | key | Tarayıcıda SoundCloud açıldı, izin verip buraya dön. 
+en.js | key | {0} bağlandı
+en.js | key | SoundCloud, senin arayüzünle
+en.js | key | Akışın, beğenilerin, listelerin ve kendi şarkıların Bounce’un içinde; 
+en.js | key | SoundCloud’da uygulama kaydı aç. 
+en.js | key | Sayfayı aç
+en.js | key | Ad olarak “Bounce” yaz, dönüş adresine (redirect URI) şunu yapıştır: 
+en.js | key | Adres kopyalandı
+en.js | key | Sayfada çıkan Client ID ve Client Secret’ı buraya yapıştır.
+en.js | key | Hesabımı bağla
+en.js | key | Şifreni Bounce’a yazmazsın, giriş tarayıcıda olur. Anahtar yalnızca bu
+en.js | key | SoundCloud sitesini Bounce’un içinde aç. Rengini, yazısını ve arka pla
+en.js | key | SoundCloud sitesini aç
+en.js | key | {0} hesabı
+en.js | key | Profilini tarayıcıda aç
+en.js | key | Hesabın bağlantısını kes
+en.js | key | Görünüş
+en.js | key | Düzen
+en.js | key | Yükle
+en.js | key | Hangi şarkıyı yükleyelim?
+en.js | key | {0} sekmesini öne al
+en.js | key | Sık
+en.js | key | Geniş
+en.js | key | Şarkının yanında
+en.js | key | Dinlenme ve beğeni
+en.js | key | Ne zaman yüklendiği
+en.js | key | Renkler ve yazı Ayarlar > Görünüm’den gelir.
+en.js | key | Burada henüz şarkı yok.
+en.js | key | Devamı geliyor…
+en.js | key | Beğeni
+en.js | key | {0} beğen
+en.js | key |  (yeniden paylaşım)
+en.js | key | Diğer işlemler
+en.js | key | Beğenmekten vazgeç
+en.js | key | Beğen
+en.js | key | Yeniden paylaş
+en.js | key | Yeniden paylaşıldı
+en.js | key | Yorumlar ve ayrıntı
+en.js | key | Benzer şarkılar
+en.js | key | {0} şarkısına benzeyenler
+en.js | key | Bağlantıyı kopyala
+en.js | key | Bağlantı kopyalandı
+en.js | key | Yeni listenin adı
+en.js | key | Bu şarkı o listede zaten var
+en.js | key |  {0} şarkı
+en.js | key | {0} listesi açıldı
+en.js | key | Beğendiğin listeler
+en.js | key | Henüz listen yok. Bir şarkının menüsünden “Listeye ekle”ye bas.
+en.js | key | {0} şarkı
+en.js | key | Henüz yüklediğin şarkı yok. Sağ üstteki Yükle ile kütüphanenden gönder
+en.js | key | dünden beri
+en.js | key | son {0} günde
+en.js | key | Son {0} gün
+en.js | key | En çok dinlenen
+en.js | key | En düşük BPM
+en.js | key | en çok
+en.js | key | En yüksek BPM
+en.js | key | Şarkılar
+en.js | key | Kişiler
+en.js | key | Ne aransın
+en.js | key | “{0}” için şarkı bulunamadı.
+en.js | key | “{0}” için sonuç yok.
+en.js | key | {0} takipçi
+en.js | key | Takibi bırak
+en.js | key | Yorumlar yükleniyor…
+en.js | key | Ayrıntıyı kapat
+en.js | key | Gönder
+en.js | key | Silinmiş hesap
+en.js | key | Henüz yorum yok.
+en.js | key | Yorumlar okunamadı
+en.js | key | Bu şarkı korumalı, yalnızca SoundCloud’un kendi sitesinde çalar
+en.js | key | Bu şarkının akışı Bounce’un tanıdığı biçimde değil
+en.js | key | Bu şarkının yalnızca kısa önizlemesi dinlenebiliyor
+en.js | key | Önizleme açılamadı
+en.js | key | Şarkı başlatılamadı
+en.js | key | Şarkının bir parçası çözülemedi
+en.js | key | Akış koptu, şarkıyı yeniden başlat
+en.js | key | SoundCloud işliyor
+en.js | key | Önce SoundCloud hesabını bağla
+en.js | key | Bağla
+en.js | key | Bir yükleme zaten sürüyor
+en.js | key | SoundCloud’a yükle
+en.js | key | {0}, {1} hesabına gidecek.
+en.js | key | türkçe rap, drill
+en.js | key | Herkese açık
+en.js | key | Kim görsün
+en.js | key | İndirilebilsin
+en.js | key | Şarkının adını yaz
+en.js | key | {0} yükleniyor
+en.js | key | Bu bölümde söylenen sözleri yaz. Her satır ayrı çıkar.
+en.js | key | Önce sözleri yaz ya da yapıştır
+en.js | key | Hız
+en.js | key | Şarkı açılıyor…
+en.js | key | {0} kelimeye sıra gelmedi, onlar yazılmayacak. Kaldığın kelimeye tıkla
+en.js | key | Kaçan bir yer varsa kelimeye tıkla, yalnızca oradan yeniden bas. Hepsi
+en.js | key | Baştan bas
+en.js | key | Kaydır
+en.js | key | Bastığın sözleri kaydır
+en.js | key | Bastığın yerin yakınında kelimeyi vokalde arar, tam oraya oturtur
+en.js | key | Vokale yapıştır
+en.js | key | Her yeni {0} boşluğa bas. Kaçırırsan geri silme tuşu bir adım geri alı
+en.js | key | satır başlarken
+en.js | key | sözde
+en.js | key | Sıradaki satır (boşluk)
+en.js | key | Sıradaki söz (boşluk)
+en.js | key | Boşluğa basınca az geriden sürer.
+en.js | key | Yazım birebir seninki kalır.
+en.js | key | Bu kelimeden öncekiler olduğu gibi kalır.
+en.js | key | Şarkı ağır akar, her sözde boşluğa basarsın. Yalnızca bir yer kaymışsa
+en.js | key | Şarkı ağır akar, her sözde boşluğa basarsın. Aynı nakarat şarkıda tekr
+en.js | key | Buradan başla
+en.js | key | Başla
+en.js | key | Neye göre
+en.js | key | Sözü düzelt
+en.js | key | Neresinden başlasın
+en.js | key | Görünüm ilk hâline döndü
+en.js | key | Bounce’u aç ya da gizle
+en.js | key | Tuşlara bas…
+en.js | key | Değiştir
+en.js | key | Güncelleme ve yardım
+en.js | key | Tema adı
+en.js | key | Hazır temalar
+en.js | key | {0} temasını sil
+en.js | key | Şarkı çalarken vurgu, şarkının ton rengi olsun
+en.js | key | Yazı tipi, arka plan ve başka ayarlar
+en.js | key | Arka plan görseli
+en.js | key | Başka görsel seç
+en.js | key | Yazı ve biçim
+en.js | key | Aynı yazı
+en.js | key | Windows’ta kurulu başka bir yazı
+en.js | key | Başka yazı tipi
+en.js | key | Bounce’un her yerini değiştirir. Renkler: --lime, --ink, --rail, --rai
+en.js | key | Temanı sakla ve paylaş
+en.js | key | Bounce teması
+en.js | key | Tema dosyası kaydedildi
+en.js | key | Tema dosyası aç
+en.js | key | İlk hâline döndür
+en.js | key | Başka programdayken de çalışır. Ctrl, Alt ya da bir F tuşu içermeli.
+en.js | key | İşaretsizler kaybolmaz, menüde “Daha fazla”nın altına iner. Stüdyo en 
+en.js | key | Güncelleme
+en.js | key | Bir şey mi bozuldu?
+en.js | key | Son hataları ve bilgisayarın özelliklerini toplar, kopyalayıp gönderir
+en.js | key | Rapor hazırla
+en.js | key | Hakkında
+en.js | key | Şarkıların, videoların, sözlerin ve fikirlerin bu bilgisayarda durur; 
+en.js | key | Bounce açık kaynak
+en.js | key | GitHub’da aç
+en.js | key | İçindeki açık kaynak işler
+en.js | key | Montaj masası ve video çıkarma motoru. ArtCraft ekibi, MIT / Apache-2.
+en.js | key | SoundCloud hesap değiştirici. Özgün hâli sad, bu sürüm Kuzuw, MIT
+en.js | key | Söz çıkarma. ggml ekibi ve OpenAI, MIT
+en.js | key | Vokal ayırma. MIT
+en.js | key | MP3 çıkarma. LAME ekibi, LGPL; ayrı bir program olarak gelir, kaynağı 
+en.js | key | Yazı tipleri
+en.js | key | Bounce’la gelen 45 yazı tipi Google Fonts’tan, SIL Open Font License; 
+en.js | key | Uygulama kabuğu ve ses açma. MIT, Apache-2.0, MPL-2.0
+en.js | key | Herkesin adı, lisansı ve Bounce’taki yeri
+en.js | key | Sayfası
+en.js | key | , {0} şarkın var
+en.js | key | Ton çemberi
+en.js | key | Şarkıdan al
+en.js | key | Şarkıyla birlikte üç kez ya da daha çok bas
+en.js | key | {0} ile uyan tonlar parlak: {1}. Rakam, kütüphanende o tonda kaç şarkı
+en.js | key | hızlı
+en.js | key | yavaş
+en.js | key | Kütüphanende bu tona ve tempoya yakın başka şarkı yok.
+en.js | key | Kütüphaneye klasör ekleyince uyan şarkıların burada çıkar.
+en.js | key | Delay ve reverb süreleri
+en.js | key | Milisaniye. Tıkladığın kopyalanır, eklentiye yapıştırırsın.
+en.js | key | Düz
+en.js | key | Noktalı
+en.js | key | Üçleme
+en.js | key | Reverb için başlangıç: pre-delay {0} ms, bir ölçüde sönsün diye decay 
+en.js | key | {0} kök notası
+en.js | key | 808 örneğinin notası
+en.js | key | {0}{1} yarım ses kaydır
+en.js | key | Şarkının detune’u
+en.js | key | Bu yazı tipi dosyası açılamadı
+en.js | key | Senin yazı tiplerin
+en.js | key | TTF, OTF ya da WOFF dosyası
+en.js | key | Bounce {0} hazır
+en.js | key | {0} hazır, kur
+en.js | key | Küçük düzeltmeler.
+en.js | key | Önce şu işin bitmesini bekle: {0}
+en.js | key | Bounce kapanır, yarım dakika içinde yeni sürümle kendisi açılır. Kayıt
+en.js | key | Şimdi kur
+en.js | key | {0} indi, kurulmayı bekliyor
+en.js | key | Yeni sürüm iniyor, %{0}
+en.js | key | Bakılıyor…
+en.js | key | En yeni sürüm sende, son bakış {0}
+en.js | key | Yeni sürüme kendisi bakar
+en.js | key | Şimdi bak
+en.js | key | Nefes alan ışık halkası
+en.js | key | Her vuruş üstüne gelen halkalar
+en.js | key | Fosfor ışığından dönen kabuk
+en.js | key | Kick’te birleşen siyah sıvı
+en.js | key | Şimşek
+en.js | key | Kick yırtar, trampet ark atar
+en.js | key | Spektrumdan dağlar, batan güneş
+en.js | key | Yaratık
+en.js | key | Yüz bin ışık noktası
+en.js | key | Her vuruşta bir halka fırlar
+en.js | key | Gerçek ışınlı tüp
+en.js | key | Prizma renginde çizgiler
+en.js | key | Akan kalın dalga formu
+en.js | key | Hücreler
+en.js | key | Kıpırdayan vitray
+en.js | key | Akıntı
+en.js | key | Rüzgârla akan parçacıklar
+en.js | key | Vuruşta çekilen teller
+en.js | key | Işık kalemi
+en.js | key | Uzun pozlama çizgisi
+en.js | key | Kendini tekrar eden ağ
+en.js | key | Perdeyi izleyen düğüm
+en.js | key | Bas salladıkça dağılan toz
+en.js | key | İz
+en.js | key | Sesin ham çizgisi
+en.js | key | Üç kart
+en.js | key | Gün batımı yolu
+en.js | key | Gün batımı
+en.js | key | Bu dosya bir Signalform sahnesi değil.
+en.js | key | Video hazırlanamadı
+en.js | key | Visualizer açılamadı. Sayfadan çıkıp yeniden gir.
+en.js | key | Dosya yazılıyor
+en.js | key | , {0} sn kaldı
+en.js | key | Kütüphanede şarkı yok, örnek beat çalıyor.
+en.js | key | Hazır sahneler
+en.js | key | Ayarları karıştır
+en.js | key | Müziğe tepki
+en.js | key | Parıltı
+en.js | key | YouTube’un yükleme sayfası Bounce’un içinde açılır. Dosyanın yolu, baş
+en.js | key | Yükleme sayfasını aç
+en.js | key | YouTube, denetiminden geçmemiş bir Google anahtarıyla yüklenen videoyu
+en.js | key | Anahtarım denetimden geçti
+en.js | key | Bu kanalı kaldır
+en.js | key | Yayın
+en.js | key | Hemen herkese açık
+en.js | key | Zamanlı: {0}
+en.js | key | Zamanlı (önce yayın zamanı seç)
+en.js | key | Bağlantısı olan görür
+en.js | key | Başlık: {0}
+en.js | key | Google Cloud’da ücretsiz bir proje aç ve YouTube Data API v3’ü etkinle
+en.js | key | İzin ekranını “External” yap ve “Publish app”e bas; test modunda kalır
+en.js | key | Kimlik bilgilerinden “OAuth client ID, Desktop app” oluşturup buraya y
+en.js | key | Kanalımı bağla
+en.js | key | Tarayıcıda Google açıldı, kanalını seçip izin ver. 
+en.js | key | Yayın zamanı geçmiş ya da seçilmemiş
+en.js | key | {0} YouTube’a yükleniyor
+en.js | key | Video yüklendi ama YouTube gizliye kilitledi, çünkü anahtar denetimden
+en.js | key | Videoyu aç
+en.js | key | Studio’da yükle
+en.js | key | Bounce yüklesin
+en.js | key | Nasıl yüklensin
+en.js | key | Önce bir videonun “YouTube’a yükle” penceresinden kanalını bağla
+en.js | key | {0} video {1} kanalına
+en.js | key | {0} video yüklendi, {1} tanesini YouTube gizliye kilitledi (anahtar de
+en.js | key | {0} video yüklendi, {1} sürdü
+en.js | key | Diğer
+en.js | key | Tamamı
+en.js | key | Windows anahtarı kilitleyemedi
+en.js | key | Önce hesabını bağla
+en.js | key | Bağlantının süresi doldu. Hesabı kaldırıp yeniden bağla.
+en.js | key | Site şu an cevap vermiyor ({0}). Birazdan tekrar dene.
+en.js | key | Site giriş anahtarı vermedi
+en.js | key | Client ID ve Client Secret’ı eksiksiz yapıştır
+en.js | key | Giriş kapısı ({0}) meşgul. Diğer programları kapatıp tekrar dene.
+en.js | key | Tarayıcı açılamadı
+en.js | key | Site girişi kabul etmedi ({0}). Client Secret’ı ve dönüş adresini kont
+en.js | key | Giriş iptal edildi
+en.js | key | Beş dakikada izin gelmedi, baştan dene
+en.js | key | İzin verilmedi
+en.js | key | Tarayıcıda izin verilmedi
+en.js | key | Windows rastgele sayı vermedi
+en.js | key | Dosya bulunamadı
+en.js | key | Bu ses dosyası okunamadı ({0})
+en.js | key | Dosya açılamadı
+en.js | key | Ses biçimi tanınmadı
+en.js | key | Dosyanın ortasında ses biçimi değişiyor
+en.js | key | 20 dakikadan uzun dosyalar açılamıyor
+en.js | key | Bilinmeyen tarayıcı
+en.js | key | Adres geçersiz
+en.js | key | Uzantı daha hazır değil. Birkaç saniye sonra yeniden dene.
+en.js | key | Uzantının sayfası açılamadı
+en.js | key | {0} diskinde {1} boş yer var, {2} lazım. Ayarlar > Depolama’dan başka 
+en.js | key | Bu klasöre yazılamıyor: {0}
+en.js | key | Bilinmeyen klasör
+en.js | key | Taşınamadı: {0}
+en.js | key | Kütüphaneye alınamadı: {0}
+en.js | key | Uzantı bulunamadı
+en.js | key | Kaldırılamadı: {0}
+en.js | key | Bu klasörde manifest.json yok ya da okunamıyor
+en.js | key | Uzantı kopyalanamadı: {0}
+en.js | key | Bu klasör bir uzantı için fazla derin
+en.js | key | Bu klasör bir uzantı için fazla büyük
+en.js | key | Bu resimden simge yapılamadı
+en.js | key | Bilinmeyen yazı tipi
+en.js | key | Yazı tipi bulunamadı
+en.js | key | Dosya içeriği yok
+en.js | key | Taşınma klasörü hazırlanamadı: {0}
+en.js | key | Taşınma klasörü silinemedi: {0}
+en.js | key | Bu klasörde çok fazla Bounce verisi var
+en.js | key | Bounce kendi klasörünün içine taşınamaz
+en.js | key | Taşınamayan kısım eski yerinde duruyor, bir şey kaybolmadı: {0}
+en.js | key | Klasör açılamadı: {0}
+en.js | key | Bu kayıtta net bir ezgi duyulmadı. Tek sesle, beatsiz mırıldan ya da ı
+en.js | key | Kapak okunamadı
+en.js | key | Yalnızca 100 MB'tan küçük görseller açılabilir
+en.js | key | Arama başlatılamadı: {0}
+en.js | key | Sitenin cevabı okunamadı
+en.js | key | Site bu anahtarı kabul etmedi. Yeniden kopyalayıp yapıştır.
+en.js | key | Sitenin arama sınırı doldu. Birazdan tekrar dene.
+en.js | key | Siteye ulaşılamadı. İnternetini kontrol edip tekrar dene.
+en.js | key | Bu adres açılamaz
+en.js | key | Dosyanın parçası karıştı
+en.js | key | Klasör yok
+en.js | key | Klasör bulunamadı
+en.js | key | Ekran kartı yok
+en.js | key | Başka bir indirme ya da çözümleme sürüyor. Önce o bitsin ya da durdur.
+en.js | key | Program başlatılamadı: {0}
+en.js | key | Vokal ayırıcı (ekran kartı)
+en.js | key | Vokal ayırıcı (işlemci)
+en.js | key | En doğru söz modeli
+en.js | key | Dengeli söz modeli
+en.js | key | Hızlı söz modeli
+en.js | key | {0} kurulumda yok. Virüs programı silmiş olabilir; Bounce’u yeniden ku
+en.js | key | Ayırıcı ekran kartını göremedi, işlemciyle çalışacak (yavaş ama olur).
+en.js | key | Vokal ayırıcı ekran kartında çalışmadı, işlemciyle çalışacak. {0}
+en.js | key | Kelime zamanlayıcı çalışmadı; kelimelerin yeri kaba kalır.
+en.js | key | Önce ayırma modelini indir
+en.js | key | Bu adda çok fazla dosya var
+en.js | key | Dosya yazılamadı. Disk dolu ya da klasör korumalı olabilir; Ayarlar > 
+en.js | key | Model sunucusu şu an dosyayı vermedi. Birkaç dakika sonra tekrar dene,
+en.js | key | Bağlantı koptu. İnternetini kontrol edip tekrar başlat, kaldığı yerden
+en.js | key | İndirme tamamlanmadı. Tekrar başlatırsan kaldığı yerden sürer.
+en.js | key | İnen dosya beklenenle aynı değil, silindi. Tekrar dene.
+en.js | key | Önce söz modelini indir
+en.js | key | Dil geçersiz
+en.js | key | işlemci
+en.js | key | Önce kelime zamanlayıcıyı indir
+en.js | key | Kelime zamanlayıcı çalışmadı
+en.js | key | Vokal ayrılamadı. Sözler için “Hızlı” kaliteyi deneyebilirsin.
+en.js | key | Sözler çıkarılamadı. Daha küçük bir kaliteyi deneyebilirsin.
+en.js | key | Söz motoru sonuç üretmedi
+en.js | key | Sözler okunamadı: {0}
+en.js | key | Bilinmeyen kısayol
+en.js | key | Bu kısayolu başka bir program kullanıyor, başka bir tane dene
+en.js | key | İndirici programın özeti okunamadı
+en.js | key | İndirici programlar alınamadı. İnternetini kontrol edip yeniden dene.
+en.js | key | İndirici kurulamadı: {0}
+en.js | key | İnen program beklenenle aynı değil, silindi. Yeniden dene.
+en.js | key | İndirici açılamadı. Diskte yer olduğuna bak.
+en.js | key | Önce indiriciyi kur
+en.js | key | Bakılıyor
+en.js | key | Dosya oluşmadı
+en.js | key | Bağlantıdan yalnızca ses ya da MP4 inebilir
+en.js | key | İniyor
+en.js | key | Bu sayfada indirilecek bir şey bulamadım
+en.js | key | Bu video korumalı, indirilemez.
+en.js | key | Site şu an izin vermiyor, çok istek gelmiş görünüyor. Biraz sonra yeni
+en.js | key | Bu gönderi gizli ya da sitesi giriş istiyor. Bounce yalnızca herkese a
+en.js | key | Bu sayfada indirilecek bir şey bulamadım. Gönderinin kendi bağlantısın
+en.js | key | Bu video yok ya da bulunduğun ülkede açık değil.
+en.js | key | Siteye ulaşılamadı. İnternetini kontrol edip yeniden dene.
+en.js | key | İndirilemedi: {0}
+en.js | key | Bu dosya açılamıyor
+en.js | key | Bu türe çevrilemez
+en.js | key | Çevriliyor
+en.js | key | Bu dosya çevrilemedi. Bozuk ya da seçtiğin türe uymuyor olabilir.
+en.js | key | Montaj masası açılamadı. Diskte yer olduğuna bakıp tekrar dene.
+en.js | key | Montaj masası kurulamadı: {0}
+en.js | key | Dosya okunamadı: {0}
+en.js | key | Bu bir montaj projesi değil
+en.js | key | Proje okunamadı: {0}
+en.js | key | Bu adda çok fazla proje var
+en.js | key | Önce montaj masasını indir
+en.js | key | Ayarlar okunamadı
+en.js | key | Video çıkarılamadı. {0}
+en.js | key | Motor bir neden yazmadı.
+en.js | key | Geçici dosya yazılamadı: {0}
+en.js | key | MP3 motoru açılamadı: {0}
+en.js | key | MP3 yapılamadı, diskte yer kaldığından emin ol
+en.js | key | Orijinal dosyanın üstüne yazılmaz, başka bir ad seç
+en.js | key | Dışa aktarılacak ses kalmamış
+en.js | key | Site adı geçersiz
+en.js | key | Reklam engelleyici. Raymond Hill'in tam sürümü; bütün listeleri ve aya
+en.js | key | uBlock'un yeni uzantı düzeniyle çalışan hafif sürümü.
+en.js | key | Şifre kasası. Kendi hesabınla girersin; şifrelerin Bounce'a uğramaz.
+en.js | key | Her siteyi koyu yapar; parlaklığı ve renkleri sen ayarlarsın.
+en.js | key | YouTube videolarındaki sponsor bölümlerini atlar.
+en.js | key | YouTube'da beğenmeme sayısını geri getirir.
+en.js | key | Sitelere başkalarının yaptığı görünümleri giydirir.
+en.js | key | Çerez onayı pencerelerini kapatır.
+en.js | key | GitHub şu an cevap vermiyor ({0}). Biraz sonra yeniden dene.
+en.js | key | {0} için uygun dosya bulunamadı
+en.js | key | {0} kurulamadı: {1}
+en.js | key | {0} açılamadı. Diskte yer olduğuna bak.
+en.js | key | Bu uzantı listede yok
+en.js | key | uBlock Lite alınamadı: {0}
+en.js | key | SoundCloud girişi kabul etmedi. Hesabı kaldırıp yeniden bağla.
+en.js | key | SoundCloud buna izin vermedi. Uygulama kaydının ve Artist Pro’nun açık
+en.js | key | SoundCloud’da bulunamadı, silinmiş ya da gizlenmiş olabilir
+en.js | key | SoundCloud’un günlük sınırı doldu. Bir süre sonra tekrar dene.
+en.js | key | Geçersiz istek
+en.js | key | Geçersiz adres
+en.js | key | Geçersiz şarkı
+en.js | key | Bu şarkı SoundCloud dışında çalınamıyor
+en.js | key | Şarkının akışı okunamadı
+en.js | key | Bu bir ses dosyası değil
+en.js | key | SoundCloud dosyayı ya da bilgileri kabul etmedi. Yükleme hakkın dolmuş
+en.js | key | Bu adres sekmede açılamaz
+en.js | key | Sekme açık değil
+en.js | key | Bu adres dışarıda açılamaz
+en.js | key | GitHub’a kısa sürede çok soruldu. Bir saat sonra yeniden denenecek.
+en.js | key | GitHub şu an cevap vermiyor ({0}). Birazdan yeniden denenecek.
+en.js | key | Önce yeni sürüme bakılmalı
+en.js | key | Yeni sürüm kaydedilemedi: {0}
+en.js | key | Yeni sürüm eksik indi. Birazdan yeniden indirilecek.
+en.js | key | Kurulum başlatılamadı: {0}
+en.js | key | Önce Google anahtarını yapıştır
+en.js | key | Bu Google hesabında YouTube kanalı yok
+en.js | key | Google’ın günlük sınırı doldu, yarın yeniden dene
+en.js | key | Kanalın günlük video sınırı doldu, yarın yeniden dene
+en.js | key | Google projesinde “YouTube Data API v3” açık değil. Açıp birkaç dakika
+en.js | key | Yayın zamanı geçmiş ya da geçersiz
+en.js | key | YouTube başlığı, açıklamayı ya da etiketleri kabul etmedi. Uzunlukları
+en.js | key | Google girişi kabul etmedi. Kanalı kaldırıp yeniden bağla.
+en.js | key | Video dosyası bulunamadı
+en.js | key | YouTube yükleme adresi vermedi
+en.js | key | Video yüklendi ama YouTube’un cevabı okunamadı
+en.js | key | YouTube videonun numarasını vermedi, Studio’dan kontrol et
+en.js | key | Kapak konamadı: YouTube özel kapak için kanalın telefonla doğrulanması
+en.js | key | Stüdyo (Ctrl + Shift + B)
+en.js | key | Stüdyo menüsü
+en.js | key | Menüyü daralt ya da genişlet
+en.js | key | Süren işler
+en.js | key | Favoriler çubuğu
+en.js | key | Bounce yeniden açılır
+en.js | key | Arayüzün dili
+en.js | key | İkisi de Bounce’un içinde, istediğin zaman değiştir.
+export.js | tagged | Sözleri de içine koy ({0} satır)
+export.js | tagged | {0} çıkarılıyor
+export.js | tagged | {0} şarkıyı dışa aktar
+export.js | tagged | {0} şarkı çıkarılıyor
+export.js | tagged | {0} dosya hazır
+grab.js | tagged | {0} hazır
+helper.js | tagged | {0} kopyalandı
+ideas.js | tagged | {0} nota bulundu, MIDI kaydın yanında
+ideas.js | tagged | Tek sesle mırıldan ya da ıslık çal. {0} oturtulur.
+ideas.js | tagged | tempo farkı %{0}
+jobs.js | tagged | {0} işini durdur
+lyrics.js | tagged | Sözler {0} olarak kaydedildi
+lyrics.js | tagged | {0} iniyor ({1}). Yalnızca ilk seferde.
+lyrics.js | tagged | {0} satır söz çıktı.{1}
+lyrics.js | tagged |  Emin olmadığım {0} kelimenin altı çizili, tıklayınca öbür duyduklarım
+lyrics.js | tagged | Söz {0} yere daha yazıldı
+lyrics.js | tagged | Bu bölüm şarkıda {0} yerde daha geçiyor: {1}
+lyrics.js | tagged | Aynı satır {0} yerde düzeldi
+lyrics.js | tagged | {0}. satır
+main.js | tagged | {0} sürüm
+main.js | tagged | {0} şarkı geldi
+main.js | tagged | {0} bağlantısı geldi
+main.js | tagged | {0} bağlantı geldi
+montage.js | tagged | Montaj masası açılamadı: {0}
+montage.js | tagged | {0} çok büyük, masaya alınmadı
+montage.js | tagged | {0} açılamadı: {1}
+montage.js | tagged | {0} projenin yanına kopyalanıyor
+montage.js | tagged | {0} dosya eski yerinde yok, masada boş görünür
+montage.js | tagged | Video hazırlanıyor, {0} sn{1}
+montage.js | tagged | Video hazır, {0} saniye sürdü
+montage.js | tagged | İniyor, %{0}
+montage.js | tagged | Çok kanallı kurgu, geçişler, efektler, renk, yazı ve anahtar kareler. 
+montage.js | tagged | {0} kesim, şarkı{1} masada.{2}
+montage.js | tagged |  ve {0} söz satırı
+montage.js | tagged |  Bounce’un çizdiği {0} kesim boş kaldı.
+shorts.js | tagged | {0} bu şarkıyla mı çekilmiş, bakıyorum
+shorts.js | tagged | {0} klip bu şarkıyla çekilmiş, dudaklar sözle tutacak
+shorts.js | tagged | {0} hazırlanıyor, %{1}
+shorts.js | tagged | {0}, kaldırmak için tıkla
+shorts.js | tagged | {0} klibini kaldır
+shorts.js | tagged | {0} paketinde {1} ayrı görüntü var, bir video {2} kesim istiyor. Birka
+shorts.js | tagged | {0}/{1} video hazırlanıyor
+shorts.js | tagged | {0} - görüntü kaynakları.txt
+shorts.js | tagged | Görüntüler: {0}
+
+shorts.js | tagged | {0} video kaydedildi, {1} saniye sürdü
+shorts.js | tagged | {0} video takvimde, zamanı gelince haber veririm
+shorts.js | tagged | Bu bölümde {0} kelime var
+shorts.js | tagged | {0} çalışmasını çoğalt
+shorts.js | tagged | {0} çalışmasını sil
+shorts.js | tagged | {0} kütüphanede yok, klasörünü ekleyip tekrar dene
+shorts.js | tagged | Görünüm {0} videoya geçti
+shorts/camera.js | tagged | {0} çekim {1}.mp4
+shorts/camera.js | tagged | Seçtiğin bölüm ({0} sn)
+shorts/editor.js | tagged | {0}. Tıkla: seçili kesime koy. Sürükle: istediğin kesime.
+shorts/editor.js | tagged | yazı{0}.{1}
+shorts/editor.js | tagged | {0} üstünde
+shorts/film.js | tagged | dosya okunamadı ({0})
+shorts/fontmaker.js | call includes | El yazım {0}
+shorts/fontmaker.js | member | El yazım {0}
+shorts/fontmaker.js | tagged | El yazım {0}
+shorts/fontmaker.js | tagged | {0}: çizildi
+shorts/fontmaker.js | tagged | {0}: başka harften geliyor, istersen çiz
+shorts/fontmaker.js | tagged | {0}: çizilmedi
+shorts/fontmaker.js | tagged | {0} harfini çiz
+shorts/fontmaker.js | tagged | En az büyük harfleri çiz, küçükler ve Ç Ğ İ Ö Ş Ü onlardan çıkar. {0} 
+shorts/fontmaker.js | tagged | {0} hazır. Dosyasına çift tıklarsan Windows’a da kurulur.
+shorts/lanes.js | tagged | {0}. kesim. Başka kesimin üstüne sürüklersen yer değiştirir.
+shorts/lanes.js | tagged | {0}. Sürükle: taşı. Kenarından çek: uzat. Çift tıkla: yaz.
+shorts/packs.js | tagged | {0} hazırlanıyor
+shorts/packs.js | tagged | {0} içinde kullanılabilir sahne bulamadım
+shorts/packs.js | tagged | {0} açılıyor
+shorts/packs.js | tagged | Aynı anda en fazla {0} klip açık durabilir. Kullanmadığın paketi kapat
+shorts/packs.js | tagged | İniyor, {0} / {1} MB
+shorts/packs.js | tagged | {0} / {1} sahne seçildi
+shorts/packs.js | tagged | {0} / {1} klip hazır
+shorts/packs.js | tagged | {0} / {1} sahne seçildi
+shorts/packs.js | tagged | {0} / {1} klip açılıyor
+shorts/store.js | tagged | {0} yayına hazır
+shorts/tezgah.js | call warn | atölye
+shorts/ttf.js | compare | ı
+shorts/wall.js | tagged | {0}: başka sahneler getir
+shorts/wall.js | tagged | {0} paketini kaldır
+skins.js | key | Kâğıt
+skins.js | key | Mürekkep
+skins.js | key | Kulüp
+skins.js | tagged | {0} görünümü
+skins.js | tagged | {0} görünümü
+skins.js | tagged | Görünüm {0} siteye daha geçti
+stems.js | tagged | Ayırma modeli iniyor ({0} MB, yalnızca ilk seferde)
+storage.js | tagged | Dosyalar taşınıyor, %{0}
+storage.js | tagged | , {0} boş
+storage.js | tagged |  {0} diskinde {1} boş yer var, orayı seç.
+storage.js | tagged | {0} kullanıyor. {1}
+storage.js | tagged | {0} diskinde az yer kaldı
+storage.js | tagged | Bounce’un oradaki her şeyi ({0}) {1} diskine geçer, yeni inenler de or
+storage.js | tagged | Hepsini {0} diskine taşı
+storage.js | tagged | {0} boş
+storage.js | tagged | {0} kullanıyor. Sözlerin, çalışmaların, sitelerdeki oturumların. Taşır
+storage.js | tagged | yarım, {0} / {1}
+storage.js | tagged | Vokal ayırıcı çalışıyor: {0}, {1}
+storage.js | tagged | Söz modeli çalışıyor: {0}
+stream.js | tagged | {0} bağlandı
+stream.js | tagged | {0} hesabı
+stream.js | tagged | {0} sekmesini öne al
+stream.js | tagged | {0} beğen
+stream.js | tagged | {0} şarkısına benzeyenler
+stream.js | tagged |  {0} şarkı
+stream.js | tagged | {0} listesi açıldı
+stream.js | tagged | {0} şarkı
+stream.js | tagged | son {0} günde
+stream.js | tagged | Son {0} gün
+stream.js | tagged | “{0}” için şarkı bulunamadı.
+stream.js | tagged | “{0}” için sonuç yok.
+stream.js | tagged | {0} takipçi
+stream.js | tagged | {0} takipçi
+stream.js | tagged | {0} şarkı
+stream/upload.js | tagged | {0}, {1} hesabına gidecek.
+stream/upload.js | tagged | {0} yükleniyor
+tap.js | tagged | {0} kelimeye sıra gelmedi, onlar yazılmayacak. Kaldığın kelimeye tıkla
+tap.js | tagged | Her yeni {0} boşluğa bas. Kaçırırsan geri silme tuşu bir adım geri alı
+theme.js | tagged | {0} temasını sil
+theme.js | tagged | {0} sekmesini öne al
+tools.js | tagged | , {0} şarkın var
+tools.js | tagged | {0} kopyalandı
+tools.js | tagged | {0} ile uyan tonlar parlak: {1}. Rakam, kütüphanende o tonda kaç şarkı
+tools.js | tagged | Reverb için başlangıç: pre-delay {0} ms, bir ölçüde sönsün diye decay 
+tools.js | tagged | {0} kök notası
+tools.js | tagged | {0}{1} yarım ses kaydır
+typefaces.js | key | Dar ve afiş
+typefaces.js | key | El yazısı
+typefaces.js | call load | Aağİ
+update.js | tagged | Bounce {0} hazır
+update.js | tagged | {0} hazır, kur
+update.js | tagged | Önce şu işin bitmesini bekle: {0}
+update.js | tagged | {0} indi, kurulmayı bekliyor
+update.js | tagged | Yeni sürüm iniyor, %{0}
+update.js | tagged | En yeni sürüm sende, son bakış {0}
+visual.js | tagged | , {0} sn kaldı
+youtube.js | tagged | Zamanlı: {0}
+youtube.js | tagged | Başlık: {0}
+youtube.js | tagged | {0} YouTube’a yükleniyor
+youtube.js | tagged | {0} video {1} kanalına
+youtube.js | tagged | {0} video yüklendi, {1} tanesini YouTube gizliye kilitledi (anahtar de
+youtube.js | tagged | {0} video yüklendi, {1} sürdü

@@ -1,4 +1,5 @@
 /** Söz stilleri. Yazı küçük ve ölçülü durur, bandın içine oturur. Ölçüler 1080 genişlik üzerinden. */
+import { tx } from '../words.js';
 import { bundledReady } from '../typefaces.js';
 import { decay } from './look.js';
 
@@ -28,19 +29,19 @@ const STYLES = {
   defter: { font: 'Caveat', size: 122, tall: 1, place: 'orta', count: 4, gap: 0.26, ink: '#ffffff' },
 };
 export const CAPTIONS = [
-  ['sade', 'Sade', 'Beyaz, ortada'], ['altyazi', 'Altyazı', 'Sarı, eğik, altta'],
-  ['karaoke', 'Karaoke', 'Satır durur, söylenen kelime renge boyanır'], ['kutu', 'Vurgulu kutu', 'Söylenen kelime renkli kutuya girer'], ['zipla', 'Zıplayan', 'Kalın kelimeler birer birer zıplayıp oturur'], ['neon', 'Neon', 'Renkli ışık saçan yazı'],
-  ['damga', 'Kırmızı damga', 'Tek kelime, kalın ve dar'], ['uzun', 'Uzatılmış', 'Bandı boydan boya kaplayan, görüntüyü ters çeviren kelime'], ['dev', 'Dev ince', 'Bandın tamamı kadar uzun harfler'],
-  ['ince', 'İnce kelime', 'Küçük harf, tek kelime'], ['satir', 'Satır satır', 'Kelimeler sola yaslı birikir'], ['yayik', 'Açık aralık', 'Kelimeler iki yana açılır'],
-  ['fisilti', 'Fısıltı', 'Minik pembe, harf harf'], ['italik', 'İtalik', 'İnce tırnaklı yazı'], ['gotik', 'Gotik', 'Eski harf'], ['kamera', 'Kamera yazısı', 'Köşede, eski kamera harfleri'], ['defter', 'Defter', 'El yazısı'], ['flu', 'Flu', 'Netliği kaçmış, küçük harf'], ['plaka', 'Düz zemin', 'Görüntü yok: düz renk üstünde siyah yazı. Renk seçersen zemin değişir'],
-  ['yok', 'Yazısız', 'Yalnızca görüntü'],
+  ['sade', tx('Sade'), tx('Beyaz, ortada')], ['altyazi', tx('Altyazı'), tx('Sarı, eğik, altta')],
+  ['karaoke', 'Karaoke', tx('Satır durur, söylenen kelime renge boyanır')], ['kutu', tx('Vurgulu kutu'), tx('Söylenen kelime renkli kutuya girer')], ['zipla', tx('Zıplayan'), tx('Kalın kelimeler birer birer zıplayıp oturur')], ['neon', 'Neon', tx('Renkli ışık saçan yazı')],
+  ['damga', tx('Kırmızı damga'), tx('Tek kelime, kalın ve dar')], ['uzun', tx('Uzatılmış'), tx('Bandı boydan boya kaplayan, görüntüyü ters çeviren kelime')], ['dev', tx('Dev ince'), tx('Bandın tamamı kadar uzun harfler')],
+  ['ince', tx('İnce kelime'), tx('Küçük harf, tek kelime')], ['satir', tx('Satır satır'), tx('Kelimeler sola yaslı birikir')], ['yayik', tx('Açık aralık'), tx('Kelimeler iki yana açılır')],
+  ['fisilti', tx('Fısıltı'), tx('Minik pembe, harf harf')], ['italik', tx('İtalik'), tx('İnce tırnaklı yazı')], ['gotik', tx('Gotik'), tx('Eski harf')], ['kamera', tx('Kamera yazısı'), tx('Köşede, eski kamera harfleri')], ['defter', tx('Defter'), tx('El yazısı')], ['flu', tx('Flu'), tx('Netliği kaçmış, küçük harf')], ['plaka', tx('Düz zemin'), tx('Görüntü yok: düz renk üstünde siyah yazı. Renk seçersen zemin değişir')],
+  ['yok', tx('Yazısız'), tx('Yalnızca görüntü')],
 ];
 export const styleFont = (id) => STYLES[id]?.font;
 /** Bandı kaplayan stiller yalnızca tek kelimeyle anlamlı. */
 export const onlySingle = (id) => STYLES[id]?.place === 'tek';
 export const revealOf = ({ caption, reveal }) => (onlySingle(caption) ? 'tek' : reveal || STYLES[caption]?.reveal || 'kelime');
-export const REVEALS = [['satir', 'Satır', 'Satır bir kerede çıkar'], ['kelime', 'Kelime', 'Kelimeler söylendikçe birikir'], ['tek', 'Tek', 'Ekranda hep tek kelime']];
-export const CASES = [['asil', 'Aa', 'Yazıldığı gibi'], ['buyuk', 'AA', 'Hepsi büyük'], ['kucuk', 'aa', 'Hepsi küçük']];
+export const REVEALS = [['satir', tx('Satır'), tx('Satır bir kerede çıkar')], ['kelime', tx('Kelime'), tx('Kelimeler söylendikçe birikir')], ['tek', tx('Tek'), tx('Ekranda hep tek kelime')]];
+export const CASES = [['asil', 'Aa', tx('Yazıldığı gibi')], ['buyuk', 'AA', tx('Hepsi büyük')], ['kucuk', 'aa', tx('Hepsi küçük')]];
 /** '' stilin kendi rengi, 'ters' arkasındaki görüntüyü ters çevirir. */
 export const INKS = ['#ffffff', '#000000', '#ffd84d', '#ff9a3d', '#ff3b47', '#ff5fd0', '#3fe08a', '#4aa3ff', '#a98bff'];
 /** Yazı tipleri uygulamayla gelir; ilk kare onlar yüklenmeden çizilirse yanlış harf görünür. */

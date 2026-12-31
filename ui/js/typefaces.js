@@ -1,4 +1,5 @@
 /** Yazı tipleri: Bounce'la gelenler, Windows'unkiler ve kullanıcının ekledikleri. Bütün sayfalar bu listeyi kullanır. */
+import { tx } from './words.js';
 import { call } from './backend.js';
 import { attempt, el, toast } from './dom.js';
 
@@ -42,7 +43,7 @@ export const myFonts = () => [...faces.keys()];
 export async function addFonts() {
   let last;
   for (const file of await call('font_add')) {
-    try { last = await open(file); } catch { await call('font_remove', { name: file }); throw 'Bu yazı tipi dosyası açılamadı'; }
+    try { last = await open(file); } catch { await call('font_remove', { name: file }); throw tx('Bu yazı tipi dosyası açılamadı'); }
   }
   return last;
 }
@@ -61,14 +62,14 @@ export async function removeFont(family) {
 
 const option = (font, value, name = font) => { const one = el('option', { value: font, selected: font === value }, name); if (font) one.style.fontFamily = `"${font}"`; return one; };
 /** Her adı kendi harfleriyle gösteren seçim kutusu. `none`: "seçilmedi"nin adı; verilmezse o seçenek olmaz. */
-export function fontSelect(value, onpick, { none, label = 'Yazı tipi' } = {}) {
+export function fontSelect(value, onpick, { none, label = tx('Yazı tipi') } = {}) {
   const mine = myFonts();
   const known = !value || FONTS.includes(value);
   const box = el('select', { ariaLabel: label, onchange() { this.style.fontFamily = this.value ? `"${this.value}"` : ''; onpick(this.value); } },
     none !== undefined && option('', value, none), !known && option(value, value),
-    [...(mine.length ? [['Senin yazı tiplerin', mine]] : []), ...Object.entries(BUNDLED), ['Windows', WINDOWS]].map(([title, fonts]) => el('optgroup', { label: title }, fonts.map((font) => option(font, value)))));
+    [...(mine.length ? [[tx('Senin yazı tiplerin'), mine]] : []), ...Object.entries(BUNDLED), ['Windows', WINDOWS]].map(([title, fonts]) => el('optgroup', { label: tx(title) }, fonts.map((font) => option(font, value)))));
   if (value) box.style.fontFamily = `"${value}"`;
   return box;
 }
 /** Bilgisayardan yazı tipi dosyası ekleyen düğme; eklenen hemen seçilir. */
-export const fontAdd = (onpick) => el('button', { title: 'TTF, OTF ya da WOFF dosyası', onclick: async () => { const font = await attempt(addFonts); if (font) { onpick(font); toast(`${font} eklendi`); } } }, 'Dosyadan ekle');
+export const fontAdd = (onpick) => el('button', { title: tx('TTF, OTF ya da WOFF dosyası'), onclick: async () => { const font = await attempt(addFonts); if (font) { onpick(font); toast(tx`${font} eklendi`); } } }, tx('Dosyadan ekle'));

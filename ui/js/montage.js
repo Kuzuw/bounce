@@ -1,4 +1,5 @@
 /** Editör > Video: FilmCraft montaj masası. Kurgu burada, bitmiş videoyu çıkarmak bilgisayardaki motorda. */
+import { tx, locale } from './words.js';
 import { call, listen, saveFile, writeFile } from './backend.js';
 import { stopAll } from './audio.js';
 import { accent, attempt, el, toast } from './dom.js';
@@ -15,7 +16,7 @@ const HEAVY = 900 * 1024 * 1024;
 const box = document.getElementById('montage');
 
 let frame = null, opening = null, asked = 0, dirty = false, watching = 0;
-let project = { path: null, name: 'Montaj' };
+let project = { path: null, name: tx('Montaj') };
 const waiting = new Map();
 /** Masadaki dosya yolu -> bilgisayardaki gerçek yolu. */
 const media = new Map();
@@ -25,7 +26,7 @@ let onReady = () => {}, onBroken = () => {};
 
 const note = el('span.dim');
 const say = (text) => { note.textContent = text; };
-const title = el('input.title', { ariaLabel: 'Projenin adı', maxLength: 80, oninput() { project.name = this.value.trim() || 'Montaj'; } });
+const title = el('input.title', { ariaLabel: tx('Projenin adı'), maxLength: 80, oninput() { project.name = this.value.trim() || tx('Montaj'); } });
 
 addEventListener('message', ({ source, origin, data }) => {
   if (!frame || source !== frame.contentWindow || origin !== HOME || !data?.montaj) return;
@@ -53,13 +54,13 @@ function open() {
     onReady = () => {
       // Çökünce ya da yenilenince masadaki dosyalar gider, eşleştirme de sıfırlanır.
       media.clear();
-      for (const { reject: fail } of waiting.values()) fail('Montaj masası yeniden açıldı');
+      for (const { reject: fail } of waiting.values()) fail(tx('Montaj masası yeniden açıldı'));
       waiting.clear();
       run('prefs.set', { key: 'appearance.highlightColor', value: deep(accent()) }).catch(() => {});
       resolve();
     };
-    onBroken = (text) => { opening = null; reject(`Montaj masası açılamadı: ${text}`); };
-    frame = el('iframe', { title: 'Montaj masası', allow: 'fullscreen; clipboard-read; clipboard-write; autoplay', src: `${HOME}/index.html?home=${encodeURIComponent(location.origin)}` });
+    onBroken = (text) => { opening = null; reject(tx`Montaj masası açılamadı: ${text}`); };
+    frame = el('iframe', { title: tx('Montaj masası'), allow: 'fullscreen; clipboard-read; clipboard-write; autoplay', src: `${HOME}/index.html?home=${encodeURIComponent(location.origin)}` });
     box.append(frame);
   });
   return opening;
@@ -69,7 +70,7 @@ async function fileOf({ path, name, size }) {
   const parts = [];
   for (let at = 0; at < size; at += PIECE) {
     parts.push(new Blob([await call('montage_read', { path, at, length: PIECE })]));
-    if (size > PIECE * 3) say(`${name} masaya geliyor, %${Math.round((Math.min(size, at + PIECE) / size) * 100)}`);
+    if (size > PIECE * 3) say(tx`${name} masaya geliyor, %${Math.round((Math.min(size, at + PIECE) / size) * 100)}`);
   }
   // Aynı adlı iki dosya birbirinin üstüne binmesin.
   let own = name;
@@ -82,11 +83,11 @@ async function bring(pieces) {
   for (const piece of pieces) {
     const known = [...media].find(([, real]) => real === piece.path);
     if (known && placed.has(piece.path)) continue;
-    if (piece.size > HEAVY) { toast(`${piece.name} çok büyük, masaya alınmadı`, { error: true }); continue; }
-    say(`${piece.name} masaya geliyor`);
+    if (piece.size > HEAVY) { toast(tx`${piece.name} çok büyük, masaya alınmadı`, { error: true }); continue; }
+    say(tx`${piece.name} masaya geliyor`);
     const file = await fileOf(piece);
     const { items, errors, paths } = await ask('import', { files: [file] });
-    if (errors?.length) toast(`${piece.name} açılamadı: ${errors[0]?.error ?? errors[0]?.message ?? errors[0]}`, { error: true });
+    if (errors?.length) toast(tx`${piece.name} açılamadı: ${errors[0]?.error ?? errors[0]?.message ?? errors[0]}`, { error: true });
     for (const path of paths ?? []) media.set(path, piece.path);
     placed.set(piece.path, { item: items?.[0], path: paths?.[0] });
   }
@@ -104,8 +105,8 @@ async function realize(text) {
     // Kullanıcının masaya kendi bıraktığı dosyanın yerini bilemeyiz; bir kopyası montaj klasöründe durur.
     const bytes = await ask('read', { path }).catch(() => null);
     if (!bytes) continue;
-    say(`${path.split('/').at(-1)} projenin yanına kopyalanıyor`);
-    media.set(path, await writeFile(await call('montage_folder', { inner: 'Medya' }), path.split('/').at(-1), new Blob([bytes])));
+    say(tx`${path.split('/').at(-1)} projenin yanına kopyalanıyor`);
+    media.set(path, await writeFile(await call('montage_folder', { inner: tx('Medya') }), path.split('/').at(-1), new Blob([bytes])));
   }
   let real = text;
   for (const [path, place] of media) real = real.replaceAll(JSON.stringify(path), JSON.stringify(place));
@@ -118,7 +119,7 @@ async function received({ name, bytes }) {
   if (isProject(name)) return keep(new TextDecoder().decode(bytes));
   // Kare, altyazı, ses gibi masanın kendi çıkardığı dosyalar.
   const path = await attempt(() => saveFile(name.split('/').at(-1), new Blob([bytes])));
-  if (path) toast('Kaydedildi', { action: 'Klasörde göster', run: () => attempt(() => call('track_reveal', { path })) });
+  if (path) toast(tx('Kaydedildi'), { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path })) });
 }
 async function snapshot() {
   const name = `bounce-${++asked}.fcproj`;
@@ -131,7 +132,7 @@ async function keep(text) {
   if (!path) return;
   project.path = path;
   dirty = false;
-  toast('Proje kaydedildi', { action: 'Klasörde göster', run: () => attempt(() => call('track_reveal', { path })) });
+  toast(tx('Proje kaydedildi'), { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path })) });
 }
 const save = () => attempt(async () => keep(await snapshot()));
 
@@ -149,22 +150,22 @@ async function openProject() {
     await ask('open', { name: `${found.name}.fcproj`, bytes: new TextEncoder().encode(text).buffer });
     project = { path: found.path, name: found.name };
     title.value = found.name;
-    if (pieces.length < paths.length) toast(`${paths.length - pieces.length} dosya eski yerinde yok, masada boş görünür`, { error: true });
+    if (pieces.length < paths.length) toast(tx`${paths.length - pieces.length} dosya eski yerinde yok, masada boş görünür`, { error: true });
   });
   say('');
 }
 
 // --- Videoyu çıkarma ---
 const KINDS = [
-  ['iyi', 'Yüksek kalite (MP4)', { format: 'h264', hardwareEncoding: 'auto', bitrateMode: 'vbr1Pass', bitrateKbps: 16000 }, 'mp4'],
-  ['usta', 'En yüksek kalite (MP4)', { format: 'h264', hardwareEncoding: 'off', bitrateMode: 'crf', crf: 16 }, 'mp4'],
-  ['kucuk', 'Küçük dosya (MP4)', { format: 'h264', hardwareEncoding: 'auto', bitrateMode: 'vbr1Pass', bitrateKbps: 6000 }, 'mp4'],
-  ['prores', 'Yeniden kurgulamak için (ProRes)', { format: 'prores', proresProfile: 'hq' }, 'mov'],
-  ['ses', 'Yalnız ses (WAV)', { format: 'wav' }, 'wav'],
+  ['iyi', tx('Yüksek kalite (MP4)'), { format: 'h264', hardwareEncoding: 'auto', bitrateMode: 'vbr1Pass', bitrateKbps: 16000 }, 'mp4'],
+  ['usta', tx('En yüksek kalite (MP4)'), { format: 'h264', hardwareEncoding: 'off', bitrateMode: 'crf', crf: 16 }, 'mp4'],
+  ['kucuk', tx('Küçük dosya (MP4)'), { format: 'h264', hardwareEncoding: 'auto', bitrateMode: 'vbr1Pass', bitrateKbps: 6000 }, 'mp4'],
+  ['prores', tx('Yeniden kurgulamak için (ProRes)'), { format: 'prores', proresProfile: 'hq' }, 'mov'],
+  ['ses', tx('Yalnız ses (WAV)'), { format: 'wav' }, 'wav'],
 ];
-const kind = el('select', { ariaLabel: 'Çıkış biçimi', onchange() { localStorage.setItem('montaj-bicim', this.value); } }, KINDS.map(([id, name]) => el('option', { value: id }, name)));
+const kind = el('select', { ariaLabel: tx('Çıkış biçimi'), onchange() { localStorage.setItem('montaj-bicim', this.value); } }, KINDS.map(([id, name]) => el('option', { value: id }, name)));
 kind.value = localStorage.getItem('montaj-bicim') ?? 'iyi';
-const exportButton = el('button.main', { onclick: exportVideo }, 'Videoyu çıkar');
+const exportButton = el('button.main', { onclick: exportVideo }, tx('Videoyu çıkar'));
 let exporting = false;
 listen('montage-progress', (mb) => { if (exporting) exporting(mb); });
 
@@ -173,22 +174,22 @@ async function exportVideo() {
   const [, , settings, extension] = KINDS.find(([id]) => id === kind.value) ?? KINDS[0];
   const began = performance.now();
   let written = 0;
-  const show = () => say(`Video hazırlanıyor, ${Math.round((performance.now() - began) / 1000)} sn${written ? `, ${written.toLocaleString('tr-TR')} MB` : ''}`);
+  const show = () => say(tx`Video hazırlanıyor, ${Math.round((performance.now() - began) / 1000)} sn${written ? `, ${written.toLocaleString(locale)} MB` : ''}`);
   exporting = (mb) => { written = mb; show(); };
-  exportButton.textContent = 'Durdur';
+  exportButton.textContent = tx('Durdur');
   const clock = setInterval(show, 1000);
   show();
   await attempt(async () => {
     const text = await realize(await snapshot());
     const folder = await call('montage_folder', { inner: null });
-    const stamp = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/[^0-9]+/g, '-');
+    const stamp = new Date().toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/[^0-9]+/g, '-');
     const name = project.name.replace(/[\\/:*?"<>|]/g, '_');
     const path = await call('montage_export', { text, target: `${folder}\\${name} ${stamp}.${extension}`, settings });
-    toast(`Video hazır, ${Math.round((performance.now() - began) / 1000)} saniye sürdü`, { action: 'Klasörde göster', run: () => attempt(() => call('track_reveal', { path })) });
+    toast(tx`Video hazır, ${Math.round((performance.now() - began) / 1000)} saniye sürdü`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path })) });
   });
   clearInterval(clock);
   exporting = false;
-  exportButton.textContent = 'Videoyu çıkar';
+  exportButton.textContent = tx('Videoyu çıkar');
   say('');
 }
 /** Masanın kendi "Dışa Aktar" penceresi H.264 yazamıyor; kullanıcı orada takılırsa doğru düğmeyi gösterir. */
@@ -198,7 +199,7 @@ async function watch() {
   for (const job of jobs ?? []) {
     if (told.has(job.id) || !/thread pool|not available/i.test(JSON.stringify(job))) continue;
     told.add(job.id);
-    toast('Bitmiş video için üstteki “Videoyu çıkar” düğmesini kullan, ekran kartıyla çok daha hızlı', { action: 'Videoyu çıkar', run: exportVideo });
+    toast(tx('Bitmiş video için üstteki “Videoyu çıkar” düğmesini kullan, ekran kartıyla çok daha hızlı'), { action: tx('Videoyu çıkar'), run: exportVideo });
   }
 }
 
@@ -207,8 +208,8 @@ let bar;
 function drawBar() {
   bar ??= el('div.montage-bar');
   title.value = project.name;
-  bar.replaceChildren(el('button', { onclick: async () => { const pieces = await attempt(() => call('montage_media', { paths: null })); if (pieces?.length) attempt(() => bring(pieces)); } }, 'Dosya ekle'),
-    el('button', { onclick: openProject }, 'Proje aç'), el('button', { onclick: save }, 'Kaydet'), title, note, el('span.grow'), kind, exportButton);
+  bar.replaceChildren(el('button', { onclick: async () => { const pieces = await attempt(() => call('montage_media', { paths: null })); if (pieces?.length) attempt(() => bring(pieces)); } }, tx('Dosya ekle')),
+    el('button', { onclick: openProject }, tx('Proje aç')), el('button', { onclick: save }, tx('Kaydet')), title, note, el('span.grow'), kind, exportButton);
   if (!bar.isConnected) box.prepend(bar);
 }
 
@@ -221,7 +222,7 @@ export function show(view) {
     view.replaceChildren();
     drawBar();
     box.hidden = false;
-    say('Montaj masası açılıyor…');
+    say(tx('Montaj masası açılıyor…'));
     const done = await attempt(async () => { await open(); return true; });
     say('');
     if (done && !closed) { clearInterval(watching); watching = setInterval(watch, 3000); pending?.(); }
@@ -230,21 +231,21 @@ export function show(view) {
   const offer = (state) => {
     const meter = el('progress', { max: 100, value: 0 }), text = el('p.dim');
     const button = el('button.main', { async onclick() {
-      if (!await confirmDownload('Montaj masası', state.megabytes, 240)) return;
+      if (!await confirmDownload(tx('Montaj masası'), state.megabytes, 240)) return;
       button.disabled = true;
       working.hidden = false;
       let live = true;
-      listen('lyrics-progress', ([step, percent]) => { if (!live) return; meter.value = percent; text.textContent = step === 'check' ? 'İnen dosya doğrulanıyor…' : `İniyor, %${percent}`; });
+      listen('lyrics-progress', ([step, percent]) => { if (!live) return; meter.value = percent; text.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`İniyor, %${percent}`; });
       const done = await attempt(async () => { await call('montage_download'); return true; });
       live = false;
       if (closed) return;
       button.disabled = false;
       working.hidden = true;
       if (done) start();
-    } }, 'İndir ve aç');
-    const working = el('div.panel', { hidden: true }, text, meter, el('div', {}, el('button', { onclick: () => call('lyrics_cancel') }, 'Durdur')));
-    view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, 'Montaj masası'),
-      el('p.dim', {}, `Çok kanallı kurgu, geçişler, efektler, renk, yazı ve anahtar kareler. Açık kaynak FilmCraft’ın Türkçe hâli Bounce’un içinde çalışır; videoların bilgisayarından çıkmaz. Bir kez ${state.megabytes} MB iner, hangi diske ineceğini sen seçersin.`), button, working)));
+    } }, tx('İndir ve aç'));
+    const working = el('div.panel', { hidden: true }, text, meter, el('div', {}, el('button', { onclick: () => call('lyrics_cancel') }, tx('Durdur'))));
+    view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, tx('Montaj masası')),
+      el('p.dim', {}, tx`Çok kanallı kurgu, geçişler, efektler, renk, yazı ve anahtar kareler. Açık kaynak FilmCraft’ın Türkçe hâli Bounce’un içinde çalışır; videoların bilgisayarından çıkmaz. Bir kez ${state.megabytes} MB iner, hangi diske ineceğini sen seçersin.`), button, working)));
   };
   (async () => {
     if (frame) return start();
@@ -276,7 +277,7 @@ export function send({ name, song, part, cuts, clips, lines, beats, size: [width
     if (!project.path && !dirty) project.name = name;
     title.value = project.name;
     const placed = await bring(pieces);
-    say('Kesimler diziliyor');
+    say(tx('Kesimler diziliyor'));
     await run('file.newSequence', { name, width, height, fps: 30, video: 3, audio: 2 });
     const sizes = new Map();
     for (const { clip } of used) {
@@ -318,6 +319,6 @@ export function send({ name, song, part, cuts, clips, lines, beats, size: [width
     // Bütün video zaman çizgisine sığsın.
     await ask('request', { method: 'ui.set', values: { timeline: { fit: true } } }).catch(() => {});
     const drawn = cuts.length - used.length;
-    toast(`${used.length} kesim, şarkı${lines.length ? ` ve ${lines.length} söz satırı` : ''} masada.${drawn ? ` Bounce’un çizdiği ${drawn} kesim boş kaldı.` : ' İstediğini kaydır, kırp, efekt ekle.'}`);
+    toast(tx`${used.length} kesim, şarkı${lines.length ? tx` ve ${lines.length} söz satırı` : ''} masada.${drawn ? tx` Bounce’un çizdiği ${drawn} kesim boş kaldı.` : tx(' İstediğini kaydır, kırp, efekt ekle.')}`);
   }).then(() => say('')));
 }

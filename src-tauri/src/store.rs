@@ -83,6 +83,8 @@ pub struct Settings {
     pub passwords: String,
     /// Siteleri kim açsın: "bounce", "gecko" ya da "eski". Boşsa kurulu olan tarayıcımız.
     pub browser: String,
+    /// Arayüzün dili, "tr" ya da "en". Boşsa arayüz seçip bildirir.
+    pub language: String,
 }
 
 /// Bir sitenin giydiği görünüm.

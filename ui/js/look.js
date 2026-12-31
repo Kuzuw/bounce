@@ -1,9 +1,10 @@
 /** Görünümün verisi ve hesabı: hazır temalar, renkler, skin dosyasındaki alanlar. Uygulamanın geri kalanına bağlı değildir;
     Chromium sürümünün yeni sekmesi de bu dosyayı kullanır (engine/chromium/prepare.py kopyalar). */
+import { tx } from './words.js';
 import { el } from './dom.js';
 
 export const ACCENTS = ['#d4f53c', '#5dff8f', '#3ddbc1', '#4cc9f0', '#7c9cff', '#b28dff', '#ff7ac8', '#ff2e88', '#ff5a5f', '#ff6a3d', '#ff9f43', '#ffd23f', '#f1efe9'];
-export const GROUNDS = { komur: ['Kömür', '#14151a'], siyah: ['Siyah', '#000000'], lacivert: ['Lacivert', '#0d1220'], murdum: ['Mürdüm', '#17101c'], kahve: ['Kahve', '#17130f'], orman: ['Orman', '#0e1613'], bordo: ['Bordo', '#1b0f12'], petrol: ['Petrol', '#0b1719'], gri: ['Gri', '#232427'], pembe: ['Toz pembe', '#f6e9ec'], buz: ['Buz mavisi', '#e9f0f5'], krem: ['Krem', '#f0eadd'], beyaz: ['Beyaz', '#f7f7f8'] };
+export const GROUNDS = { komur: [tx('Kömür'), '#14151a'], siyah: [tx('Siyah'), '#000000'], lacivert: [tx('Lacivert'), '#0d1220'], murdum: [tx('Mürdüm'), '#17101c'], kahve: [tx('Kahve'), '#17130f'], orman: [tx('Orman'), '#0e1613'], bordo: [tx('Bordo'), '#1b0f12'], petrol: [tx('Petrol'), '#0b1719'], gri: [tx('Gri'), '#232427'], pembe: [tx('Toz pembe'), '#f6e9ec'], buz: [tx('Buz mavisi'), '#e9f0f5'], krem: [tx('Krem'), '#f0eadd'], beyaz: [tx('Beyaz'), '#f7f7f8'] };
 export const EMPTY = { accent: ACCENTS[0], ground: GROUNDS.komur[1], font: 'Instrument Sans', head: '', gap: 0, dense: 1, radius: 8, zoom: 1, image: '', dim: 60, blur: 0, follow: false, calm: false, css: '' };
 export const READY = {
   Bounce: {}, 'Gece yolu': { accent: '#ff7ac8', ground: '#120d1f', radius: 14 }, Buz: { accent: '#8fe3ff', ground: '#0b141b', radius: 6 },

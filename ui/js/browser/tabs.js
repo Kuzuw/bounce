@@ -1,4 +1,5 @@
 /** Sekmeler. Sayfaların kendisi Rust tarafında açılır; burada liste, sıra, başlık ve kayıt durur. */
+import { tx } from '../words.js';
 import { call, listen } from '../backend.js';
 import { attempt } from '../dom.js';
 import { hostOf } from './address.js';
@@ -21,7 +22,7 @@ export const find = (id) => tabs.list.find((tab) => tab.id === id);
 export const current = () => find(tabs.active);
 /** Bounce'un kendi sayfası mı (yeni sekme, geçmiş gibi), yoksa site mi? */
 export const isWeb = (tab) => Boolean(tab) && !tab.url.startsWith('bounce:');
-const NAMES = { yeni: 'Yeni sekme', gecmis: 'Geçmiş', indirilenler: 'İndirilenler', favoriler: 'Favoriler', ayarlar: 'Tarayıcı ayarları', hosgeldin: 'Hoş geldin', uzantilar: 'Uzantılar' };
+const NAMES = { yeni: tx('Yeni sekme'), gecmis: tx('Geçmiş'), indirilenler: tx('İndirilenler'), favoriler: tx('Favoriler'), ayarlar: tx('Tarayıcı ayarları'), hosgeldin: tx('Hoş geldin'), uzantilar: tx('Uzantılar') };
 export const nameOf = (tab) => (isWeb(tab) ? tab.title || hostOf(tab.url) || tab.url : NAMES[tab.url.slice(7)]);
 
 let timer;

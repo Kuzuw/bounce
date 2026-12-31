@@ -1,4 +1,5 @@
 /** Alttaki çalar: kütüphane, fikirler ve SoundCloud aynı yerden çalar. */
+import { tx } from './words.js';
 import { open as openTab } from './browser/tabs.js';
 import { load, playClips } from './audio.js';
 import { call } from './backend.js';
@@ -14,8 +15,8 @@ export const chosen = () => track;
 const toggleButton = el('button.play', { onclick: toggle });
 const face = el('div'), title = el('div.title'), under = el('div.dim'), extra = el('div.row');
 const wave = el('canvas'), clock = el('div.clock.dim');
-const [back, next] = [iconButton('prev', 'Önceki', () => step(-1)), iconButton('next', 'Sıradaki', () => step(1))];
-const loud = el('input', { type: 'range', min: 0, max: 1, step: 0.01, value: volume, ariaLabel: 'Ses', oninput() { volume = Number(this.value); localStorage.setItem('ses', volume); handle?.volume(volume ** 2); } });
+const [back, next] = [iconButton('prev', tx('Önceki'), () => step(-1)), iconButton('next', tx('Sıradaki'), () => step(1))];
+const loud = el('input', { type: 'range', min: 0, max: 1, step: 0.01, value: volume, ariaLabel: tx('Ses'), oninput() { volume = Number(this.value); localStorage.setItem('ses', volume); handle?.volume(volume ** 2); } });
 wave.onclick = (event) => seek((event.offsetX / wave.clientWidth) * length());
 bar.append(face, el('div.names', {}, title, under), el('div.row.keys', {}, back, toggleButton, next), wave, clock, extra, el('label.row.loud', {}, icon('volume'), loud));
 new ResizeObserver(() => paint()).observe(wave);
@@ -40,7 +41,7 @@ document.addEventListener('visibilitychange', () => {
 function refresh() {
   const playing = Boolean(handle?.playing), at = list.indexOf(track);
   toggleButton.replaceChildren(icon(playing ? 'pause' : 'play'));
-  toggleButton.ariaLabel = playing ? 'Duraklat' : 'Çal';
+  toggleButton.ariaLabel = playing ? tx('Duraklat') : tx('Çal');
   back.disabled = at < 1;
   next.disabled = at < 0 || at === list.length - 1;
   if (playing && !frame) tick();
@@ -77,7 +78,7 @@ export async function play(wanted, among) {
   title.title = track.name;
   under.textContent = track.stream ? track.artist : track.folder ?? '';
   face.replaceChildren(songTile(track, toggle));
-  extra.replaceChildren(...(track.stream ? [el('button.quiet', { title: 'Şarkının SoundCloud sayfasını aç', onclick: () => openTab(track.link) }, 'SoundCloud’da aç')] : []));
+  extra.replaceChildren(...(track.stream ? [el('button.quiet', { title: tx('Şarkının SoundCloud sayfasını aç'), onclick: () => openTab(track.link) }, tx('SoundCloud’da aç'))] : []));
   refresh();
   paint();
   const loaded = await attempt(async () => (track.stream ? (await import('./stream/sound.js')).open(wanted) : load(wanted)));

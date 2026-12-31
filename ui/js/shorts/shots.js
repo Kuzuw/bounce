@@ -3,6 +3,7 @@
  * içinden rastgele anlara bakılır; kesme sınırı, siyah kare, yazı kartı ve donuk
  * görüntü elenir, kalan en iyi anlar ayrı ayrı klip olur.
  */
+import { tx } from '../words.js';
 import * as reel from './reel.js';
 import { workshop } from './tezgah.js';
 
@@ -81,7 +82,7 @@ export async function restore(file, { crop, seconds, ...segment }) {
     return clip;
   }
   const mini = await remake(clip);
-  if (!mini) throw 'Bu sahne açılamadı';
+  if (!mini) throw tx('Bu sahne açılamadı');
   const again = await shelf('readonly', (store) => store.get(clip.id));
   clip.segments[0].frames = [await reel.poster(again)];
   reel.shelve(clip.segments[0], fromShelf(clip));

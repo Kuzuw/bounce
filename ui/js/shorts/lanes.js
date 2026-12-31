@@ -1,4 +1,5 @@
 /** Videonun zaman çizelgesi: görüntü şeridi, dalga formu üstünde kesimler, kelimeler. */
+import { tx } from '../words.js';
 import { accent, el, surface, time } from '../dom.js';
 
 const SHORTEST_CUT = 0.1, SHORTEST_WORD = 0.06;
@@ -17,7 +18,7 @@ export function makeLanes(host) {
   const inner = el('div.lanes-inner', {}, ruler, film, host.full && wave, words, head);
   const scroll = el('div.lanes-scroll', {}, inner);
   const element = el(`div.lanes${host.full ? '' : '.simple'}`, {},
-    el('div.lane-names', {}, el('span'), el('span', {}, 'Görüntü'), host.full && el('span', {}, 'Kesimler'), el('span', {}, 'Sözler')), scroll);
+    el('div.lane-names', {}, el('span'), el('span', {}, tx('Görüntü')), host.full && el('span', {}, tx('Kesimler')), el('span', {}, tx('Sözler'))), scroll);
 
   const share = (seconds) => `${(seconds / length) * 100}%`;
   const place = (node, from, to) => { node.style.left = share(from); node.style.width = share(to - from); return node; };
@@ -35,7 +36,7 @@ export function makeLanes(host) {
     if (event.button) return;
     event.stopPropagation();
     inner.setPointerCapture(event.pointerId);
-    const [from, scale, tag] = [event.clientX, length / inner.clientWidth, Symbol('sürükleme')];
+    const [from, scale, tag] = [event.clientX, length / inner.clientWidth, Symbol(tx('sürükleme'))];
     let moved = false;
     inner.onpointermove = (step) => {
       if (!moved && Math.abs(step.clientX - from) < 3) return;
@@ -86,7 +87,7 @@ export function makeLanes(host) {
       // Yerleri değişir, süreleri değişmez.
       const next = [...start];
       [next[index], next[over]] = [{ ...start[over], at: start[index].at }, { ...start[index], at: start[over].at }];
-      host.setCuts(next, Symbol('yer değiştirme'));
+      host.setCuts(next, Symbol(tx('yer değiştirme')));
       choose({ kind: 'cut', index: over });
     });
   }
@@ -102,8 +103,8 @@ export function makeLanes(host) {
         const step = (image.width / image.height) * tall;
         for (let x = 0; x < canvas.width; x += step) g.drawImage(image, x, 0, step, tall);
       }
-      const node = place(el(`div.shot${picked?.kind === 'cut' && picked.index === i ? '.on' : ''}`, { title: `${i + 1}. kesim. Başka kesimin üstüne sürüklersen yer değiştirir.`, onpointerdown: (event) => moveShot(event, i) }, canvas), cut.at, endOf(cuts, i));
-      if (i) node.append(el('span.grip', { title: 'Kesimi kaydır (Alt: vuruşa oturmadan)', onpointerdown: (event) => moveCut(event, i) }));
+      const node = place(el(`div.shot${picked?.kind === 'cut' && picked.index === i ? '.on' : ''}`, { title: tx`${i + 1}. kesim. Başka kesimin üstüne sürüklersen yer değiştirir.`, onpointerdown: (event) => moveShot(event, i) }, canvas), cut.at, endOf(cuts, i));
+      if (i) node.append(el('span.grip', { title: tx('Kesimi kaydır (Alt: vuruşa oturmadan)'), onpointerdown: (event) => moveCut(event, i) }));
       return node;
     }));
   }
@@ -146,7 +147,7 @@ export function makeLanes(host) {
       g.fill();
     });
   }
-  wave.title = 'Boş yere tıkla: kesim ekle. Noktayı sürükle: taşı. Noktaya çift tıkla: sil.';
+  wave.title = tx('Boş yere tıkla: kesim ekle. Noktayı sürükle: taşı. Noktaya çift tıkla: sil.');
   wave.onpointerdown = (event) => {
     const seconds = secondsAt(event.clientX);
     const near = host.cuts().findIndex((cut, i) => i && Math.abs(cut.at - seconds) < ((DOT + 2) / inner.clientWidth) * length);
@@ -157,7 +158,7 @@ export function makeLanes(host) {
     const cuts = host.cuts();
     const index = cuts.findLastIndex((cut) => cut.at <= seconds + 1e-6);
     if (seconds - cuts[index].at < SHORTEST_CUT || endOf(cuts, index) - seconds < SHORTEST_CUT) return;
-    host.setCuts([...cuts.slice(0, index + 1), { ...cuts[index], ...host.another(cuts[index], seconds), at: seconds }, ...cuts.slice(index + 1)], Symbol('bölme'));
+    host.setCuts([...cuts.slice(0, index + 1), { ...cuts[index], ...host.another(cuts[index], seconds), at: seconds }, ...cuts.slice(index + 1)], Symbol(tx('bölme')));
     choose({ kind: 'cut', index: index + 1 });
   }
 
@@ -186,14 +187,14 @@ export function makeLanes(host) {
   }
   function drawWords() {
     words.replaceChildren(...flat().map(({ word, l, w }) => place(el(`div.word.w${l % 4}${picked?.kind === 'word' && picked.l === l && picked.w === w ? '.on' : ''}`, {
-      title: `${word.text}. Sürükle: taşı. Kenarından çek: uzat. Çift tıkla: yaz.`,
+      title: tx`${word.text}. Sürükle: taşı. Kenarından çek: uzat. Çift tıkla: yaz.`,
       onpointerdown: (event) => moveWord(event, l, w),
     }, el('span', {}, word.text), el('span.grip', { onpointerdown: (event) => moveWord(event, l, w, 'start') }), el('span.grip.end', { onpointerdown: (event) => moveWord(event, l, w, 'end') })), word.start, Math.max(word.end, word.start + SHORTEST_WORD))));
   }
   function rewrite(l, w) {
     const lines = host.lines();
     const word = lines[l][w];
-    const field = el('input', { value: word.text, ariaLabel: 'Kelime' });
+    const field = el('input', { value: word.text, ariaLabel: tx('Kelime') });
     let over = false;
     const done = (keep) => {
       if (over) return;

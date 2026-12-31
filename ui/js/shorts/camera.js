@@ -1,4 +1,5 @@
 /** Kamera çekimi: şarkı çalar, sen söylersin; çekim şarkının hangi anında başladığını bilir. */
+import { tx, locale } from '../words.js';
 import { call, writeFile } from '../backend.js';
 import { context, takeOver } from '../audio.js';
 import { attempt, el, time, toast } from '../dom.js';
@@ -16,16 +17,16 @@ export function openCamera({ stage, track, part, buffer, lines, close, done }) {
   let stream, running = null, closed = false, whole = false;
   const video = el('video', { muted: true, playsInline: true, autoplay: true });
   const words = el('div.prompter'), count = el('div.count', { hidden: true }), clock = el('span.dim');
-  const cameras = el('select', { ariaLabel: 'Kamera', onchange: () => start(cameras.value) });
-  const shoot = el('button.main', { disabled: true, onclick: () => (running ? running.stop() : record()) }, 'Çekime başla');
-  const note = el('p.dim', {}, 'Kulaklıkla dinle ya da hoparlörden çal, fark etmez: kaydedilen yalnızca görüntü, ses şarkının kendisi. Her çekim ayrı klip olur, istediğin kadar tekrar et.');
+  const cameras = el('select', { ariaLabel: tx('Kamera'), onchange: () => start(cameras.value) });
+  const shoot = el('button.main', { disabled: true, onclick: () => (running ? running.stop() : record()) }, tx('Çekime başla'));
+  const note = el('p.dim', {}, tx('Kulaklıkla dinle ya da hoparlörden çal, fark etmez: kaydedilen yalnızca görüntü, ses şarkının kendisi. Her çekim ayrı klip olur, istediğin kadar tekrar et.'));
 
   async function start(deviceId) {
     stream?.getTracks().forEach((one) => one.stop());
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false });
     } catch (error) {
-      note.textContent = error.name === 'NotFoundError' ? 'Kamera bulunamadı. Telefonla çekip klip olarak ekle, şarkının neresinde olduğunu ben bulurum.' : error.name === 'NotAllowedError' ? 'Kamera izni yok. Windows Ayarlar, Gizlilik, Kamera bölümünden masaüstü uygulamalarına izin ver.' : 'Kamera açılamadı. Başka bir program kullanıyor olabilir.';
+      note.textContent = error.name === 'NotFoundError' ? tx('Kamera bulunamadı. Telefonla çekip klip olarak ekle, şarkının neresinde olduğunu ben bulurum.') : error.name === 'NotAllowedError' ? tx('Kamera izni yok. Windows Ayarlar, Gizlilik, Kamera bölümünden masaüstü uygulamalarına izin ver.') : tx('Kamera açılamadı. Başka bir program kullanıyor olabilir.');
       return;
     }
     if (closed) return stream.getTracks().forEach((one) => one.stop());
@@ -34,7 +35,7 @@ export function openCamera({ stage, track, part, buffer, lines, close, done }) {
     shoot.disabled = false;
     const list = (await navigator.mediaDevices.enumerateDevices()).filter((one) => one.kind === 'videoinput');
     const now = stream.getVideoTracks()[0].getSettings().deviceId;
-    cameras.replaceChildren(...list.map((one, i) => el('option', { value: one.deviceId, selected: one.deviceId === now }, one.label || `Kamera ${i + 1}`)));
+    cameras.replaceChildren(...list.map((one, i) => el('option', { value: one.deviceId, selected: one.deviceId === now }, one.label || tx`Kamera ${i + 1}`)));
     cameras.hidden = list.length < 2;
   }
 
@@ -78,7 +79,7 @@ export function openCamera({ stage, track, part, buffer, lines, close, done }) {
     const finished = new Promise((resolve) => { ended = resolve; });
     running = { stop() { if (running) { running = null; ended(); } } };
     takeOver(running);
-    shoot.textContent = 'Bitir';
+    shoot.textContent = tx('Bitir');
     const take = (now, meta) => {
       if (!running || closed) return;
       handle = video.requestVideoFrameCallback(take);
@@ -107,24 +108,24 @@ export function openCamera({ stage, track, part, buffer, lines, close, done }) {
     volume.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
     source.stop(ctx.currentTime + 0.08);
     count.hidden = true;
-    shoot.textContent = 'Yeniden çek';
+    shoot.textContent = tx('Yeniden çek');
     const at = first === null ? 0 : songAt(first);
     await encoder.flush().catch((error) => { failure ??= error; });
     if (encoder.state !== 'closed') encoder.close();
     if (closed) return;
-    if (failure) return toast('Çekim kaydedilemedi', { error: true });
-    if (frames < 15) return toast('Çekim çok kısa sürdü, kaydetmedim');
+    if (failure) return toast(tx('Çekim kaydedilemedi'), { error: true });
+    if (frames < 15) return toast(tx('Çekim çok kısa sürdü, kaydetmedim'));
     parts.samples.forEach((sample, i) => { sample.duration = Math.max(1, Math.round((parts.samples[i + 1]?.at ?? sample.at + 33) - sample.at)); });
     shoot.disabled = true;
     const saved = await attempt(async () => {
       const folder = await call('takes_folder');
-      const name = `${track.name.replace(/\.[^.]+$/, '')} çekim ${new Date().toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(/[:/]/g, '.')}.mp4`;
+      const name = tx`${track.name.replace(/\.[^.]+$/, '')} çekim ${new Date().toLocaleString(locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(/[:/]/g, '.')}.mp4`;
       const path = await writeFile(folder, name, writeMp4([parts]));
       const [file] = await call('media_allow', { paths: [path] });
       return file;
     });
     shoot.disabled = false;
-    if (saved && !closed) { toast('Çekim eklendi, dudakların sözle tutacak'); done(saved, at); }
+    if (saved && !closed) { toast(tx('Çekim eklendi, dudakların sözle tutacak')); done(saved, at); }
   }
 
   const leave = () => {
@@ -133,8 +134,8 @@ export function openCamera({ stage, track, part, buffer, lines, close, done }) {
     stream?.getTracks().forEach((one) => one.stop());
   };
   stage.replaceChildren(el('div.camera', {},
-    el('div.row', {}, el('button', { onclick: () => { leave(); close(); } }, 'Geri'), cameras,
-      el('select', { ariaLabel: 'Çekilecek yer', onchange() { whole = this.value === 'hepsi'; } }, el('option', { value: 'bolum' }, `Seçtiğin bölüm (${Math.round(part.end - part.start)} sn)`), el('option', { value: 'hepsi' }, 'Bütün şarkı')),
+    el('div.row', {}, el('button', { onclick: () => { leave(); close(); } }, tx('Geri')), cameras,
+      el('select', { ariaLabel: tx('Çekilecek yer'), onchange() { whole = this.value === 'hepsi'; } }, el('option', { value: 'bolum' }, tx`Seçtiğin bölüm (${Math.round(part.end - part.start)} sn)`), el('option', { value: 'hepsi' }, tx('Bütün şarkı'))),
       el('span.grow'), clock, shoot),
     el('div.camera-view', {}, video, count, words), note));
   start();

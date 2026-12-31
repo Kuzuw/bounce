@@ -1,3 +1,4 @@
+import { tx } from '../words.js';
 /**
  * Hazır klip paketleri. Görüntüler dosya değil, ekran kartında o anda çizilen sahneler;
  * bu yüzden kimsenin telifi yok, uygulamayı büyütmez ve hiç tekrar etmez.
@@ -28,7 +29,7 @@ void main() {
 }`;
 
 const SCENES = {
-  yol: ['Gece yolu', `
+  yol: [tx('Gece yolu'), `
 vec3 scene(vec2 p, float t, float s) {
   p.x += .03 * sin(t * .7); p.y += .012 * noise(vec2(t * 9., 1.));
   float horizon = .08; vec3 c = mix(vec3(.012, .016, .035), vec3(.075, .04, .035), exp(-abs(p.y - horizon) * 5.));
@@ -70,7 +71,7 @@ vec3 scene(vec2 p, float t, float s) {
   float dark = max(max(dash, smoothstep(.055, .04, wheel)), smoothstep(.02, .0, 1.5 - abs(p.x + p.y * .22) ));
   return mix(c, vec3(.008, .009, .012) + vec3(.05, .025, .012) * smoothstep(.05, .0, abs(wheel - .03)) * dark, dark);
 }`],
-  yagmur: ['Camda yağmur', `
+  yagmur: [tx('Camda yağmur'), `
 vec3 lights(vec2 p, float t, float s) {
   vec3 c = mix(vec3(.02, .025, .05), vec3(.05, .04, .06), p.y * .5 + .5);
   for (int i = 0; i < 40; i++) {
@@ -97,7 +98,7 @@ vec3 scene(vec2 p, float t, float s) {
   c += wet * .16 * smoothstep(.2, 1., dot(normalize(bend + 1e-4), vec2(-.5, .8))) * length(bend);
   return c * (.9 + .2 * noise(p * 3. + t * .1));
 }`],
-  tunel: ['Tünel', `
+  tunel: [tx('Tünel'), `
 vec3 scene(vec2 p, float t, float s) {
   p += vec2(.18 * sin(t * .4), .06 * cos(t * .5)); vec2 q = p; q.y += .15;
   float r = pow(pow(abs(q.x) * .8, 4.) + pow(abs(q.y), 4.), .25), z = .7 / max(r, .01), go = z + t * 7.;
@@ -111,7 +112,7 @@ vec3 scene(vec2 p, float t, float s) {
   c *= smoothstep(26., 3., z); c += tint * .9 * exp(-r * 7.);
   return c;
 }`],
-  sehir: ['Şehir silueti', `
+  sehir: [tx('Şehir silueti'), `
 vec3 scene(vec2 p, float t, float s) {
   vec3 sky = mix(vec3(.3, .16, .12), vec3(.02, .028, .07), smoothstep(-.6, .7, p.y)); vec3 c = sky + .05 * fbm(p * 1.4 + t * .03) * vec3(1., .7, .6);
   if (s == 1.) c = mix(vec3(.08, .15, .19), vec3(.015, .024, .045), smoothstep(-.6, .7, p.y));
@@ -129,7 +130,7 @@ vec3 scene(vec2 p, float t, float s) {
   }
   return c;
 }`],
-  tren: ['Tren camı', `
+  tren: [tx('Tren camı'), `
 float tree(vec2 p, float id) {
   float x = fract(p.x) - .5, h = .3 + .6 * h1(id), trunk = smoothstep(.035, .02, abs(x + .05 * sin(p.y * 6. + id))) * step(p.y, h);
   vec2 q = vec2(x, p.y - h); float leaf = length(q * vec2(.95, mix(.55, 1.1, h1(id + 3.)))) + .5 * (fbm(p * 5.) - .5);
@@ -150,7 +151,7 @@ vec3 scene(vec2 p, float t, float s) {
   vec2 pole = vec2(fract(p.x * .35 + t * 1.1) - .5, p.y); c = mix(c, vec3(.01), smoothstep(.022, .008, abs(pole.x)) * .85);
   return c;
 }`],
-  deniz: ['Gece denizi', `
+  deniz: [tx('Gece denizi'), `
 float wave(vec2 q, float t) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * (1. - abs(sin(q.x + 1.7 * noise(q + t * .4)) )); q = R(.9) * q * 1.75 + t * .35; a *= .52; } return v; }
 vec3 scene(vec2 p, float t, float s) {
   p.y += .02 * sin(t * .6); float horizon = s == 1. ? .45 : .12; vec3 tone = s == 2. ? vec3(1., .45, .25) : vec3(.62, .75, 1.);
@@ -165,14 +166,14 @@ vec3 scene(vec2 p, float t, float s) {
   vec3 c = tone * (.012 + .13 * fres) + tone * glint + vec3(.5) * smoothstep(.93, 1.15, a) * .12 * exp(-z * .12);
   return mix(c, tone * .15, smoothstep(9., 45., z));
 }`],
-  duman: ['Duman', `
+  duman: [tx('Duman'), `
 vec3 scene(vec2 p, float t, float s) {
   t = t * .35 + s * 40.; p *= 1.1; p.y -= t * .25;
   vec2 q = vec2(fbm(p * 1.2 + t * .3), fbm(p * 1.2 - t * .25 + 5.)); vec2 r = vec2(fbm(p + 2.6 * q + t * .2), fbm(p + 2.6 * q + 8.));
   float f = fbm(p * 1.1 + 3. * r), g = fbm(p * 1.1 + 3. * r + vec2(.06, .08)); float light = clamp((f - g) * 9. + .5, 0., 1.);
   float body = smoothstep(.33, .8, f); return vec3(.95, .97, 1.) * (body * (.22 + 1.1 * light) + .35 * pow(body, 3.));
 }`],
-  karga: ['Kargalar', `
+  karga: [tx('Kargalar'), `
 float bird(vec2 p, float beat, float size) {
   p /= size; float soft = .012 / size + .004, flap = sin(beat), open = 1. - .38 * abs(flap) - .1 * flap;
   float body = length(p * vec2(1., 3.1)) - .15; body = min(body, length((p - vec2(.15, .0)) * vec2(1., 1.2)) - .045); body = min(body, max(abs(p.y) - .012 - .045 * smoothstep(-.12, -.27, p.x), abs(p.x + .18) - .1));
@@ -190,7 +191,7 @@ vec3 scene(vec2 p, float t, float s) {
   return c;
 }
 `],
-  konser: ['Konser', `
+  konser: [tx('Konser'), `
 vec3 scene(vec2 p, float t, float s) {
   vec3 tint = s == 0. ? vec3(1., .12, .1) : s == 1. ? vec3(.35, .55, 1.) : vec3(1., .9, .8); vec3 c = tint * .03;
   float haze = .45 + .9 * fbm(vec2(p.x * 1.5 - t * .25, p.y * 1.5 + t * .1)); float hit = pow(fract(-t * (s == 2. ? 3.2 : 1.55)), 3.);
@@ -212,7 +213,7 @@ vec3 scene(vec2 p, float t, float s) {
   }
   return c;
 }`],
-  firtina: ['Fırtına', `
+  firtina: [tx('Fırtına'), `
 vec3 scene(vec2 p, float t, float s) {
   float beat = floor(t * 1.1 + s * 3.), f = fract(t * 1.1 + s * 3.), go = step(.42, h1(beat + 1.)), flash = go * exp(-f * 6.) * (.55 + .45 * step(.4, fract(f * 13.)));
   vec2 q = vec2(p.x + t * .07, p.y * 1.7); float a = fbm(q * 1.3 + fbm(q * 1.5 + t * .05) * 1.4), b = fbm(q * 1.3 + fbm(q * 1.5 + t * .05) * 1.4 + vec2(.05, .12));
@@ -223,7 +224,7 @@ vec3 scene(vec2 p, float t, float s) {
   c += vec3(.85, .9, 1.) * bolt * (.006 / (w + .003) + .0022 / (branch + .004) * step(p.y, .35) * step(-.1, p.y));
   float land = -.86 + .1 * fbm(vec2(p.x * 2. + s * 9., 2.)) + .03 * noise(vec2(p.x * 26., 1.)); return mix(c, vec3(.004), smoothstep(.006, -.006, p.y - land));
 }`],
-  cicek: ['Kır çiçekleri', `
+  cicek: [tx('Kır çiçekleri'), `
 vec3 scene(vec2 p, float t, float s) {
   vec3 low = s == 1. ? vec3(.72, .8, .62) : s == 2. ? vec3(.95, .55, .5) : vec3(1., .6, .24), up = s == 1. ? vec3(.3, .42, .4) : s == 2. ? vec3(.24, .24, .42) : vec3(.36, .24, .27);
   vec2 sun = vec2(s == 1. ? .7 : -.45, .2); float far = fbm(vec2(p.x * 2.2 + s * 7., p.y * 5.)); vec3 c = mix(low, up, smoothstep(-.35, 1., p.y + .2 * far)) * .75; c += low * (.8 * exp(-length(p - sun) * 2.3) + .5 * exp(-length(p - sun) * 7.));
@@ -240,7 +241,7 @@ vec3 scene(vec2 p, float t, float s) {
   return c;
 }
 `],
-  kar: ['Karda sokak lambası', `
+  kar: [tx('Karda sokak lambası'), `
 vec3 scene(vec2 p, float t, float s) {
   vec2 lamp = s == 1. ? vec2(-.7, .55) : vec2(.4, .42); vec3 tint = s == 2. ? vec3(.7, .85, 1.) : vec3(1., .66, .32); vec2 q = p - lamp; float d = length(q);
   vec3 c = vec3(.035, .042, .066) * (1.3 - .4 * p.y) + tint * (.05 / (d + .12) * .5 + .0016 / (d * d + .0012)); float cone = smoothstep(.95, .2, abs(atan(q.x, -q.y))) * exp(-d * 1.1); c += tint * cone * .5 * (.7 + .5 * fbm(p * 2. + t * .2));
@@ -251,7 +252,7 @@ vec3 scene(vec2 p, float t, float s) {
   for (int l = 0; l < 6; l++) { float k = float(l), sc = mix(16., 2.4, k / 5.); vec2 u = p * sc + vec2(t * .5 * sin(k) + .3 * sin(t + k), t * (2.6 + k * .35)); vec2 id = floor(u), f = fract(u) - .5 - (h22(id + k * 9.) - .5) * .7; float r = mix(.09, .13, h2(id)); c += (vec3(.05) + tint * (.12 + 1.3 * cone + .22 * exp(-d * 1.4))) * smoothstep(r, l > 3 ? 0. : r * .3, length(f)) * step(.45, h2(id + 5.)) * (l > 3 ? .5 : 1.); }
   return c;
 }`],
-  yildiz: ['Yıldızlar', `
+  yildiz: [tx('Yıldızlar'), `
 vec3 scene(vec2 p, float t, float s) {
   vec3 c = mix(vec3(.05, .055, .1), vec3(.006, .008, .02), smoothstep(-.8, .8, p.y)); vec2 q = R(t * .035 + s) * (p - vec2(.2, -.9));
   float band = exp(-pow((q.x * .8 + q.y * .5 + .3 * fbm(q * 1.3) - .5) * 2.1, 2.)); float dust = fbm(q * 3.2); c += band * (vec3(.24, .2, .3) * dust + vec3(.2, .13, .1) * pow(fbm(q * 5. + 3.), 2.)) * smoothstep(.35, .6, dust + .15);
@@ -259,7 +260,7 @@ vec3 scene(vec2 p, float t, float s) {
   float m = fract(t * .27 + s * .3); vec2 a = vec2(1.4, .9) - vec2(2.4, 1.1) * m; c += vec3(.9, .95, 1.) * smoothstep(.012, 0., line(p, a, a + vec2(.42, .19))) * smoothstep(.0, .42, .42 - length(p - a)) * smoothstep(.0, .1, m) * smoothstep(.5, .3, m) * 1.4;
   float land = -.92 + .34 * fbm(vec2(p.x * .9 + s * 5., 1.)) + .05 * fbm(vec2(p.x * 9., 4.)); return mix(c, vec3(.004, .005, .01), smoothstep(.006, -.006, p.y - land));
 }`],
-  ekran: ['Karıncalı ekran', `
+  ekran: [tx('Karıncalı ekran'), `
 vec3 scene(vec2 p, float t, float s) {
   vec2 q = p * (1. + .07 * dot(p, p)); float f = floor(t * 24.); float row = floor(q.y * 120.); q.x += .05 * (h2(vec2(row, f)) - .5) * step(.93, h2(vec2(floor(q.y * 14.), f))) * 5.;
   float n = h2(floor(q * vec2(95., 120.)) + f * 3.7), roll = fract(q.y * .5 + t * .45); float v = mix(.18, .85, n) * (.65 + .5 * smoothstep(.1, 0., abs(roll - .5)));
@@ -267,21 +268,21 @@ vec3 scene(vec2 p, float t, float s) {
   v = mix(v, v * .3, shape); vec3 c = vec3(v) * mix(vec3(.8, .92, 1.), vec3(1., .85, .75), h2(floor(q * 60.) + f)); c *= 1.15 + .3 * sin(q.y * 380.);
   return c * smoothstep(1.98, 1.8, abs(q.x)) * smoothstep(1.12, .98, abs(q.y));
 }`],
-  ates: ['Ateş', `
+  ates: [tx('Ateş'), `
 vec3 scene(vec2 p, float t, float s) {
   vec2 q = vec2(p.x * 1.5 + s * 9., p.y * .75 - t * 1.5); float w = fbm(q * 1.4 + vec2(0., t * .3)), f = fbm(vec2(q.x * 1.7 + w * .9, q.y * 1.3) + w), h = (p.y + 1.05) * .62;
   float v = clamp(f * 1.75 - h * (1.05 + .35 * abs(p.x)), 0., 1.); vec3 c = vec3(1.7, .62, .13) * pow(v, 1.25) + vec3(1., .8, .45) * pow(v, 4.) * 1.6;
   for (int i = 0; i < 46; i++) { float n = float(i) + s * 50., k = fract(h1(n) + t * (.18 + .3 * h1(n + .3))); vec2 at = vec2((h1(n + .6) - .5) * 3.6 + .22 * sin(k * 7. + n) + .25 * k * sin(n), -1.05 + 2.3 * k); vec2 d = (p - at) * vec2(1.3, .75); float r = .0022 + .006 * pow(h1(n + .1), 4.); c += vec3(1., .45, .12) * (1. - k) * r * .11 / (dot(d, d) + r * r * 1.6) * .5; }
   return c;
 }`],
-  su: ['Su ışığı', `
+  su: [tx('Su ışığı'), `
 float web(vec2 p, float t) { float v = 1.; for (int i = 0; i < 3; i++) { vec2 q = R(float(i) * 1.1) * p * (1. + .35 * float(i)) + vec2(t * .2, t * .13 * float(i)) + .35 * vec2(noise(p * 2. + t * .6), noise(p * 2. - t * .5 + 7.)); vec2 id = floor(q), f = fract(q); float a = 9., b = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), o = .5 + .45 * sin(t * .9 + 6.28 * h22(id + g)); float d = length(g + o - f); if (d < a) { b = a; a = d; } else b = min(b, d); } v *= mix(1., smoothstep(0., .34, b - a), .82); } return 1. - v; }
 vec3 scene(vec2 p, float t, float s) {
   vec2 q = s == 1. ? vec2(p.x, 1.) * 1.5 / max(1.25 - p.y, .1) + vec2(0., p.y) : p * 1.7 + s; q += .05 * vec2(sin(q.y * 5. + t * 1.6), cos(q.x * 5. + t * 1.3)); float a = web(q * 1.3, t);
   vec3 c = mix(vec3(.0, .1, .17), vec3(.03, .33, .42), .5 + .5 * p.y) * .75 + vec3(.6, .9, .9) * pow(a, 6.) * .7 + vec3(.08, .24, .28) * a * .3;
   vec2 g = abs(fract(q * 1.6) - .5); c *= 1. - .22 * smoothstep(.47, .49, max(g.x, g.y)); return c;
 }`],
-  koridor: ['Boş koridor', `
+  koridor: [tx('Boş koridor'), `
 vec3 scene(vec2 p, float t, float s) {
   p += vec2(.035 * sin(t * 1.7), .025 * abs(sin(t * 3.4))); p = R(.02 * sin(t * 1.7)) * p; vec3 d = normalize(vec3(p, 1.75)), o = vec3(.1 * sin(t * .8), -.1, t * 1.5);
   vec2 side = (sign(d.xy) * vec2(1.05, .95) - o.xy) / d.xy; float k = min(side.x, side.y); vec3 h = o + d * k; bool wall = side.x < side.y;
@@ -298,9 +299,9 @@ vec3 scene(vec2 p, float t, float s) {
 };
 
 export const PACKS = [
-  ['gece', 'Gece sürüşü', ['yol', 'yagmur', 'tunel', 'sehir']],
-  ['karanlik', 'Karanlık', ['karga', 'koridor', 'duman', 'firtina', 'ekran']],
-  ['ruya', 'Rüya', ['deniz', 'cicek', 'su', 'yildiz', 'tren']],
+  ['gece', tx('Gece sürüşü'), ['yol', 'yagmur', 'tunel', 'sehir']],
+  ['karanlik', tx('Karanlık'), ['karga', 'koridor', 'duman', 'firtina', 'ekran']],
+  ['ruya', tx('Rüya'), ['deniz', 'cicek', 'su', 'yildiz', 'tren']],
   ['sahne', 'Sahne', ['konser', 'ates', 'kar', 'duman']],
 ];
 export const sceneName = (id) => SCENES[id]?.[0];

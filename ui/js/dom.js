@@ -1,3 +1,4 @@
+import { tx, heard, locale } from './words.js';
 /** Kullanıcının seçtiği vurgu rengi; tuvallerde kullanılır. */
 export const accent = () => document.documentElement.style.getPropertyValue('--lime') || '#d4f53c';
 
@@ -104,7 +105,7 @@ export const clearToast = () => document.getElementById('toasts').replaceChildre
 
 /** Kısa bilgi; `action` verilirse yanında düğmesi olur. */
 export function toast(text, { error = false, action, run } = {}) {
-  const box = el(`div.toast${error ? '.error' : ''}`, {}, el('span.grow', {}, text));
+  const box = el(`div.toast${error ? '.error' : ''}`, {}, el('span.grow', {}, heard(text)));
   const close = () => box.remove();
   if (action) box.append(el('button', { onclick: () => { close(); run(); } }, action));
   // Eski bilginin "Geri al"ı yeni değişikliği geri almasın diye hep tek kutu durur.
@@ -121,7 +122,7 @@ export async function attempt(work) {
   } catch (error) {
     console.error(error);
     for (const callback of [...onfail]) callback(error);
-    toast(typeof error === 'string' ? error : error?.message ?? 'Bir şeyler ters gitti', { error: true });
+    toast(typeof error === 'string' ? error : error?.message ?? tx('Bir şeyler ters gitti'), { error: true });
   }
 }
 
@@ -188,12 +189,12 @@ export const lufsName = (loudness) => (loudness?.lufs == null ? '–' : loudness
 export const baseName = (name) => name.replace(/\.[^.]+$/, '');
 
 /** Uzun sayılar: 1.240, 12,4 B, 3,1 Mn. */
-export const count = (value) => (value == null ? '–' : Number(value).toLocaleString('tr-TR', value >= 1e4 ? { notation: 'compact', maximumFractionDigits: 1 } : {}));
+export const count = (value) => (value == null ? '–' : Number(value).toLocaleString(locale, value >= 1e4 ? { notation: 'compact', maximumFractionDigits: 1 } : {}));
 /** "3 gün önce". */
 export function ago(at) {
-  const seconds = (new Date(at) - Date.now()) / 1000, say = new Intl.RelativeTimeFormat('tr', { numeric: 'auto' });
+  const seconds = (new Date(at) - Date.now()) / 1000, say = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const [unit, size] = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]].find(([, one]) => Math.abs(seconds) >= one) ?? ['second', 1];
-  return unit === 'second' ? 'az önce' : say.format(Math.round(seconds / size), unit);
+  return unit === 'second' ? tx('az önce') : say.format(Math.round(seconds / size), unit);
 }
 
 /** Bir düğmenin altında ya da farenin yanında açılan menü. `items`: [ad, iş] ya da null (çizgi). */

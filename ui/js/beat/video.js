@@ -1,4 +1,5 @@
 /** Beat videosu: baştan sona yatay YouTube videosu ya da 30 saniyelik dikey parça. */
+import { tx } from '../words.js';
 import { load } from '../audio.js';
 import { call } from '../backend.js';
 import { importClip } from '../shorts/footage.js';
@@ -29,7 +30,7 @@ export async function clipsOf(beat, progress) {
     if (!imported.has(file.path)) imported.set(file.path, await importClip(file, progress, 2));
     clips.push(imported.get(file.path));
   }
-  if (!clips.length) throw 'Seçtiğin görüntüler bulunamadı, taşınmış olabilir';
+  if (!clips.length) throw tx('Seçtiğin görüntüler bulunamadı, taşınmış olabilir');
   return clips;
 }
 
@@ -120,7 +121,7 @@ export function wavOf(sound) {
 /** Dinletmek için etiketli kopya. */
 export async function taggedWav(profile, track) {
   const tag = await loadTag(profile);
-  if (!tag) throw 'Önce Ayarlar kısmından etiket sesini seç';
+  if (!tag) throw tx('Önce Ayarlar kısmından etiket sesini seç');
   const buffer = await load(track);
   const ctx = new OfflineAudioContext(2, Math.ceil(buffer.duration * RATE), RATE);
   const [volume, duck] = [new GainNode(ctx), new GainNode(ctx)];

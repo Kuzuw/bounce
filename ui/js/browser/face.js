@@ -1,11 +1,12 @@
 /** Uygulamanın simgesini çizer ve Windows'a verir. */
+import { tx } from '../words.js';
 import { call } from '../backend.js';
 
 const plain = { round: 24, kind: 'isaret', text: '' };
 export const FACES = [
-  { ...plain, name: 'Bounce', ground: '#d4f53c', ink: '#14151a' }, { ...plain, name: 'Gece', ground: '#14151a', ink: '#d4f53c' }, { ...plain, name: 'Pembe', ground: '#120d1f', ink: '#ff7ac8' }, { ...plain, name: 'Kor', ground: '#ff6a3d', ink: '#17100d' },
-  { ...plain, name: 'Buz', ground: '#0b141b', ink: '#8fe3ff' }, { ...plain, name: 'Mor', ground: '#7c5cff', ink: '#ffffff' }, { ...plain, name: 'Kan', ground: '#070506', ink: '#c40018', round: 0 }, { ...plain, name: 'Krem', ground: '#f0eadd', ink: '#c8452d', round: 50 },
-  { ...plain, name: 'Terminal', ground: '#050805', ink: '#5dff8f', round: 0 }, { ...plain, name: 'Beyaz', ground: '#ffffff', ink: '#14151a', round: 50 }, { ...plain, name: 'Altın', ground: '#1b1512', ink: '#ff9f43' }, { ...plain, name: 'Okyanus', ground: '#0a3d62', ink: '#3ddbc1', round: 50 },
+  { ...plain, name: 'Bounce', ground: '#d4f53c', ink: '#14151a' }, { ...plain, name: tx('Gece'), ground: '#14151a', ink: '#d4f53c' }, { ...plain, name: tx('Pembe'), ground: '#120d1f', ink: '#ff7ac8' }, { ...plain, name: tx('Kor'), ground: '#ff6a3d', ink: '#17100d' },
+  { ...plain, name: tx('Buz'), ground: '#0b141b', ink: '#8fe3ff' }, { ...plain, name: tx('Mor'), ground: '#7c5cff', ink: '#ffffff' }, { ...plain, name: tx('Kan'), ground: '#070506', ink: '#c40018', round: 0 }, { ...plain, name: tx('Krem'), ground: '#f0eadd', ink: '#c8452d', round: 50 },
+  { ...plain, name: 'Terminal', ground: '#050805', ink: '#5dff8f', round: 0 }, { ...plain, name: tx('Beyaz'), ground: '#ffffff', ink: '#14151a', round: 50 }, { ...plain, name: tx('Altın'), ground: '#1b1512', ink: '#ff9f43' }, { ...plain, name: tx('Okyanus'), ground: '#0a3d62', ink: '#3ddbc1', round: 50 },
 ];
 
 /** `one`: { ground, ink, round (yüzde), text, image }. Yazı ya da resim yoksa Bounce'un işareti çizilir. */

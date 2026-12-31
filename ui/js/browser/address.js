@@ -1,3 +1,4 @@
+import { tx } from '../words.js';
 /** Adres kutusuna yazılanı anlar ve öneri çıkarır. Yalnızca metinle çalışır. */
 export const ENGINES = {
   google: ['Google', 'https://www.google.com/search?q='],
@@ -14,7 +15,7 @@ export const KEYS = {
   sp: ['Spotify', 'https://open.spotify.com/search/'],
   g: ['Genius', 'https://genius.com/search?q='],
   p: ['Pinterest', 'https://www.pinterest.com/search/pins/?q='],
-  w: ['Vikipedi', 'https://tr.wikipedia.org/w/index.php?search='],
+  w: [tx('Vikipedi'), 'https://tr.wikipedia.org/w/index.php?search='],
 };
 
 const OWN = [{ ...ENGINES }, { ...KEYS }];
