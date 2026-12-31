@@ -1,0 +1,19 @@
+diff --git a/toolkit/modules/GMPInstallManager.sys.mjs b/toolkit/modules/GMPInstallManager.sys.mjs
+index 347c35ec..42232a2b 100644
+--- a/toolkit/modules/GMPInstallManager.sys.mjs
++++ b/toolkit/modules/GMPInstallManager.sys.mjs
+@@ -287,7 +287,13 @@ GMPInstallManager.prototype = {
+       return Promise.reject({ type: "alreadycalled" });
+     }
+ 
+-    if (!GMPPrefs.getBool(GMPPrefs.KEY_UPDATE_ENABLED, true)) {
++    // Bounce: ask Mozilla and Google for video modules only once the user turned one on.
++    if (
++      !GMPPrefs.getBool(GMPPrefs.KEY_UPDATE_ENABLED, true) ||
++      GMP_PLUGIN_IDS.every(id =>
++        GMPUtils.isPluginHidden({ id, isEME: id.startsWith("gmp-widevinecdm") })
++      )
++    ) {
+       log.info("Updates are disabled via media.gmp-manager.updateEnabled");
+       return { usedFallback: true, addons: [] };
+     }

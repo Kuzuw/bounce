@@ -43,3 +43,38 @@
 
 - name: extensions.systemAddon.update.enabled
   value: false
+
+# Mozilla's messages: tips, promotions, and silent requests to be pinned to the taskbar or made the default browser.
+- name: browser.newtabpage.activity-stream.asrouter.providers.onboarding
+  value: '{"id":"onboarding","type":"local","localProvider":"OnboardingMessageProvider","enabled":false,"exclude":[]}'
+
+- name: browser.newtabpage.activity-stream.asrouter.providers.cfr
+  value: '{"id":"cfr","enabled":false,"type":"remote-settings","collection":"cfr","updateCycleInMs":3600000}'
+
+- name: browser.newtabpage.activity-stream.asrouter.providers.message-groups
+  value: '{"id":"message-groups","enabled":false,"type":"remote-settings","collection":"message-groups","updateCycleInMs":3600000}'
+
+- name: browser.newtabpage.activity-stream.asrouter.providers.messaging-experiments
+  value: '{"id":"messaging-experiments","enabled":false,"type":"remote-experiments","updateCycleInMs":3600000}'
+
+- name: browser.bypassAutoTriggerActions
+  value: true
+
+# Mozilla changing settings from afar.
+- name: nimbus.rollouts.enabled
+  value: false
+
+# The daily Windows task that reports the default browser to Mozilla ends before it does anything.
+- name: default-browser-agent.enabled
+  value: false
+
+# Google's Widevine is fetched when a page needs it and the user agrees, not at the first start.
+- name: media.eme.enabled
+  value: false
+
+# Cisco's H.264 encoder for video calls. Calls use VP8, VP9 or AV1 without it.
+- name: media.gmp-gmpopenh264.visible
+  value: false
+
+- name: media.gmp-gmpopenh264.enabled
+  value: false
