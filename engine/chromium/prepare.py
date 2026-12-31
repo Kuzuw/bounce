@@ -2,7 +2,7 @@
 # Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only, see LICENSE.
 """Turns a helium-windows checkout into the Bounce engine tree.
 
-    python prepare.py <helium-windows checkout>
+    python prepare.py <helium-windows or helium-macos checkout>
 
 Bounce is built on Helium and ungoogled-chromium. This script gives the build its own name,
 icon, install location and Windows identifiers, and makes sure it never talks to Helium's
@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NAME = 'Bounce'
 COMPANY = 'Kuzuw'
+BUNDLE = 'io.github.kuzuw.bounce'
 GUID = '{70193A29-C2EA-4E81-B512-E5A5754FD7B8}'
 CLSIDS = {'E9852F6C': 'D6E2595C', '140DE20F': '7B159307', 'C89A04FF': 'AB75FA12'}
 OLD_GUID = '{FB68A146-637A-48C2-A0C4-1565DE45FEBD}'
@@ -35,7 +36,7 @@ def swap(path, *pairs):
     path.write_text(text, encoding='utf-8', newline='\n')
 
 
-def names(core, win):
+def names(core):
     """The strings step already renames Chromium to Helium; send it to Bounce instead."""
     swap(core / 'utils/name_substitution_utils.py',
          ("r'\\1helium://'", "r'\\1bounce://'"),
@@ -71,7 +72,7 @@ def names(core, win):
          ('PRODUCT_SHORTNAME=Helium', f'PRODUCT_SHORTNAME={NAME}'),
          ('=Helium Installer', f'={NAME} Installer'),
          ('The Helium Authors. All', 'The Chromium, ungoogled-chromium, Helium and Bounce authors. All'),
-         ('net.imput.helium', 'io.github.kuzuw.bounce'),
+         ('net.imput.helium', BUNDLE),
          ('+MAC_TEAM_ID=S4Q33XPHB4', '+MAC_TEAM_ID='),
          ('product_name = "Helium"', f'product_name = "{NAME}"'))
     windows = patches / 'windows/change-branding.patch'
@@ -91,8 +92,15 @@ def names(core, win):
          (OLD_GUID, GUID),
          *((f'{old}', new) for old, new in CLSIDS.items()))
 
-    # Our own version line: 3.<chromium - 136>.<helium patch>.<windows build>
+    swap(patches / 'macos/change-keychain-name.patch',
+         ('"Helium Storage Key"', f'"{NAME} Storage Key"'), ('AccountName[] = "Helium"', f'AccountName[] = "{NAME}"'))
+    swap(patches / 'macos/change-product-dir-name.patch', ('net.imput.helium', BUNDLE))
+
+    # Our own version line: 3.<chromium - 136>.<helium patch>.<platform build>
     (core / 'version.txt').write_text('3\n')
+
+
+def windows(win):
     swap(win / 'installer/helium.nsi',
          ('PRODUCT_NAME "Helium"', f'PRODUCT_NAME "{NAME}"'),
          ('PRODUCT_PUBLISHER "imput"', f'PRODUCT_PUBLISHER "{COMPANY}"'),
@@ -101,6 +109,27 @@ def names(core, win):
          ('Copyright The Helium Authors"', 'Copyright The Helium and Bounce authors"'),
          ('$TEMP\\helium_install', '$TEMP\\bounce_engine_install'))
     swap(win / 'scripts/installer.py', ("f'helium_{version}", "f'bounce-browser_{version}"))
+
+
+def mac(tree):
+    """No Apple certificate yet: the app gets an ad-hoc signature, which Apple silicon requires to run at all."""
+    swap(tree / 'sign_and_package_app.sh',
+         ('Helium.app', f'{NAME}.app'), ('Helium Packaging', f'{NAME} Packaging'),
+         ('Helium Framework', f'{NAME} Framework'), ('--volname Helium', f'--volname {NAME}'),
+         ('net.imput.helium', BUNDLE),
+         ('  --mkdir .background \\\n', ''),
+         ('  --copy "$_root_dir/resources/dmg_background.png:/.background/dmg_background.png" \\\n', ''),
+         ('  --copy "$_root_dir/resources/dmg_dsstore:/.DS_Store" \\\n', ''))
+    script = tree / '.github/scripts/github_prepare_artifacts.sh'
+    swap(script, ('_file_name="helium_', '_file_name="bounce-browser_'), ('out/Default/Helium.app', f'out/Default/{NAME}.app'))
+    text = script.read_text()
+    for start, end in (('  # Prepar the certificate', '  if ! [ -z "${PROD_MACOS_SPECIAL'),
+                       ('  if [ "$_target_cpu" = "x86_64" ]; then\n    DELTA_ARG', '  ls -kahl release_asset/')):
+        i = text.index(start)
+        text = text[:i] + text[text.index(end, i):]
+    script.write_text(text, newline='\n')
+    shutil.copytree(HERE / 'branding-mac', tree / 'resources/assets', dirs_exist_ok=True)
+    (tree / 'resources/assets/Assets.car').unlink()  # Compiled from AppIcon.icon on the build machine.
 
 
 def servers(core):
@@ -155,9 +184,10 @@ def patches(core):
 
 
 def main():
-    win = Path(sys.argv[1]).resolve()
-    core = win / 'helium-chromium'
-    names(core, win)
+    tree = Path(sys.argv[1]).resolve()
+    core = tree / 'helium-chromium'
+    names(core)
+    mac(tree) if (tree / 'sign_and_package_app.sh').exists() else windows(tree)
     servers(core)
     brand(core)
     patches(core)

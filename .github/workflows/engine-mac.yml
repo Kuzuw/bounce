@@ -1,0 +1,141 @@
+name: Engine (Chromium, macOS)
+# The same browser for Macs, compiled on free GitHub runners. Takes a day or more.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  silicon-1:
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: false }
+  silicon-2:
+    needs: silicon-1
+    if: needs.silicon-1.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-3:
+    needs: silicon-2
+    if: needs.silicon-2.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-4:
+    needs: silicon-3
+    if: needs.silicon-3.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-5:
+    needs: silicon-4
+    if: needs.silicon-4.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-6:
+    needs: silicon-5
+    if: needs.silicon-5.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-7:
+    needs: silicon-6
+    if: needs.silicon-6.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-8:
+    needs: silicon-7
+    if: needs.silicon-7.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-9:
+    needs: silicon-8
+    if: needs.silicon-8.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-10:
+    needs: silicon-9
+    if: needs.silicon-9.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-11:
+    needs: silicon-10
+    if: needs.silicon-10.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-12:
+    needs: silicon-11
+    if: needs.silicon-11.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-13:
+    needs: silicon-12
+    if: needs.silicon-12.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  silicon-14:
+    needs: silicon-13
+    if: needs.silicon-13.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: arm64, resume: true }
+  intel-1:
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: false }
+  intel-2:
+    needs: intel-1
+    if: needs.intel-1.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-3:
+    needs: intel-2
+    if: needs.intel-2.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-4:
+    needs: intel-3
+    if: needs.intel-3.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-5:
+    needs: intel-4
+    if: needs.intel-4.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-6:
+    needs: intel-5
+    if: needs.intel-5.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-7:
+    needs: intel-6
+    if: needs.intel-6.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-8:
+    needs: intel-7
+    if: needs.intel-7.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-9:
+    needs: intel-8
+    if: needs.intel-8.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-10:
+    needs: intel-9
+    if: needs.intel-9.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-11:
+    needs: intel-10
+    if: needs.intel-10.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-12:
+    needs: intel-11
+    if: needs.intel-11.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-13:
+    needs: intel-12
+    if: needs.intel-12.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }
+  intel-14:
+    needs: intel-13
+    if: needs.intel-13.outputs.status == 'running'
+    uses: ./.github/workflows/engine-mac-stage.yml
+    with: { arch: x86_64, resume: true }

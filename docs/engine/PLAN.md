@@ -36,7 +36,7 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 8. [ ] Extension installs: Helium proxies the store through its own server; we need our own answer (direct download, with a clear note)
 9. [ ] Search engine icons: Helium's `nonfree-search-engines-data` must be checked or replaced before release
 10. [ ] First public preview
-11. [ ] macOS
+11. [ ] macOS: Chromium edition (`engine-mac.yml`, Apple silicon and Intel), then the Firefox edition, then the studio
 
 ## Working on patches locally
 
@@ -50,3 +50,8 @@ patches touch, is enough to apply everything (about 170 MB). Files from sub-repo
 - "Donate" links lead to our repository; hide them.
 - The About page must name Zen and Firefox.
 - `Assets.car` (macOS icon) was dropped because it held Zen's logo.
+
+## macOS: what is different
+
+- Without an Apple Developer account (99 USD a year) the app is only ad-hoc signed. macOS will block the first launch until the user allows it in System Settings > Privacy & Security. Notarisation needs the owner's account.
+- The studio is a Windows program today: tray, hotkeys, WebView2 extensions and the DirectML engines need Mac counterparts.

@@ -1,0 +1,58 @@
+name: Engine stage (Chromium, macOS)
+on:
+  workflow_call:
+    inputs:
+      arch: { required: true, type: string }
+      resume: { required: true, type: boolean }
+    outputs:
+      status: { value: "${{ jobs.stage.outputs.status }}" }
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  stage:
+    runs-on: macos-latest
+    outputs: { status: "${{ steps.build.outputs.status }}" }
+    steps:
+      # helium-macos b15ddb2 = Helium 0.23.4.1, Chromium 159.0.8154.112
+      - uses: actions/checkout@v4
+        with:
+          repository: imputnet/helium-macos
+          ref: b15ddb202e766a91063d7f1ea81e554bebc7225e
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with: { path: bounce-src, persist-credentials: false }
+      - name: Make it Bounce
+        run: python3 bounce-src/engine/chromium/prepare.py . && rm -rf bounce-src
+      - uses: ./.github/actions/prepare-environment
+      - name: App icon
+        if: ${{ !inputs.resume }}
+        run: |
+          mkdir /tmp/ikon
+          xcrun actool resources/assets/AppIcon.icon --compile /tmp/ikon --app-icon AppIcon --platform macosx \
+            --minimum-deployment-target 13.0 --output-partial-info-plist /tmp/ikon/p.plist --errors --warnings
+          ls -la /tmp/ikon
+          cp /tmp/ikon/Assets.car resources/assets/Assets.car
+      - name: Source and patches
+        if: ${{ !inputs.resume }}
+        run: |
+          set -o pipefail
+          source ./devutils/shared.sh
+          prepare_sources | tee -a github_actions_retrieve_resources.log | grep -vE "^(Replaced|Extracting)" | tail -60
+          rm -rf build/download_cache
+          configure_build '${{ inputs.arch }}' ci | tee -a github_actions_build_${{ inputs.arch }}.log
+          df -h /
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.resume }}
+        with: { name: "github_build_logs_${{ inputs.arch }}" }
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.resume }}
+        with: { name: "github_build_artifact_${{ inputs.arch }}" }
+      - name: Unpack the tree
+        if: ${{ inputs.resume }}
+        run: ./github_unpack_archive.sh
+      - uses: ./.github/actions/do-build
+        id: build
+        with:
+          arch: ${{ inputs.arch }}
+          GITHUB_TOKEN: ${{ github.token }}
