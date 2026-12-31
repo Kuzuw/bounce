@@ -2030,11 +2030,14 @@ def english():
     time.sleep(1)
     more(ui)
     names = ui.eval("[...document.querySelectorAll('#tabs button[title]')].map(b => b.title)")
+    # Şarkı ve klasör adları kullanıcınındır, çevrilmez.
+    own = {Path(track["name"]).stem for track in invoke(ui, "tracks_list")} | {Path(folder).name for folder in invoke(ui, "settings_get")["folders"]} | {"BAŞLIK", "Türkçe", "Işık sönünce"}
     left = {}
     for name in [*names, "Settings"]:
         ui.eval(f"[...document.querySelectorAll('#rail button')].find(b => b.title === {json.dumps(name)})?.click()")
         time.sleep(2)
-        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t) && t !== 'Türkçe' && t !== 'BAŞLIK')")
+        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t))")
+        found = [text for text in found if not any(one in text for one in own)]
         if found:
             left[name] = found[:6]
     road = ui.eval("import('/js/backend.js').then(b => new Promise(r => { let why = 'hızlı'; b.onSlow(text => { why = text; }); setTimeout(() => r(why), 300); }))")
