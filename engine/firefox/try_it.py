@@ -18,6 +18,8 @@ from pathlib import Path
 from marionette_driver.marionette import Marionette
 from PIL import ImageGrab
 
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 EXE = 'bouncegecko.exe'
 HERE = Path(__file__).resolve().parent
 # What docs/engine/CONNECTIONS.md lists for this edition, and the page that the test opens.
