@@ -38,6 +38,7 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 9. [ ] Search engine icons: Helium's `nonfree-search-engines-data` must be checked or replaced before release
 10. [ ] First public preview
 11. [ ] macOS: Chromium edition (`engine-mac.yml`, Apple silicon and Intel), then the Firefox edition, then the studio
+    - Studio: `studio-mac.yml` builds and tries it on Apple silicon (engines, downloader, pages). Missing: editing desk, extensions, saving video with sound on macOS older than 26, Apple signature.
 
 ## Before a release
 

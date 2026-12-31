@@ -5,7 +5,7 @@ addEventListener('load', () => setTimeout(async () => {
   const run = async (name, work) => { const began = Date.now(); try { all[name] = [true, await work(), Date.now() - began]; } catch (error) { all[name] = [false, String(error?.message ?? error)]; } await tell(name); };
   const song = '/tmp/bounce sınama/konuşma.wav';
   await run('analiz', async () => Object.keys((await call('track_analyze', { path: song })).analysis ?? {}).length);
-  await run('ses', async () => { const { load } = await import('/js/audio.js'); const audio = await load({ path: song, modified: 1 }, { keep: false }); return [audio.numberOfChannels, audio.length]; });
+  await run('ses', async () => { const { load } = await import(`${location.origin}/js/audio.js`); const audio = await load({ path: song, modified: 1 }, { keep: false }); return [audio.numberOfChannels, audio.length]; });
   await run('indirici kur', () => call('media_setup', { id: 'a' }));
   for (const kind of ['mp3', 'flac', 'm4a']) await run(`çevir ${kind}`, () => call('media_make', { id: kind, from: song, kind, height: null }));
   await run('indir', () => call('media_make', { id: 'sc', from: 'https://soundcloud.com/forss/flickermood', kind: 'mp3', height: null }));
