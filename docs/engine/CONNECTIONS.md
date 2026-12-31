@@ -20,3 +20,20 @@ Bounce has no servers. The switches are in Settings > Privacy and security > Con
   one for your language, are still downloaded.
 - Not available, because they need a server: push notifications, !bangs, component updates (with them Widevine and
   certificate revocation lists), sign-in page detection on public Wi-Fi, crash reports.
+
+# What the Firefox edition connects to by itself
+
+Seen in the first real build (31 December 2026) by logging every name the browser looked up.
+
+| What | When | Who is asked | Now |
+|---|---|---|---|
+| Lists that keep the browser safe: revoked certificates, blocked extensions, trackers, fixes for sites and search engines | Shortly after the start, then once a day | `firefox.settings.services.mozilla.com`, its files from `firefox-settings-attachments.cdn.mozilla.net`, the certificate they are signed with from `content-signature-2.cdn.mozilla.net` (all Mozilla) | On |
+| Widevine, for films and music with copy protection | You agree on a page that needs it, or tick it in Settings; from then on also its updates | `aus5.mozilla.org`, `update.googleapis.com`, `dl.google.com` | Off until then (`media.eme.enabled`) |
+| Cisco's H.264 encoder for video calls | Never | `aus5.mozilla.org`, `ciscobinary.openh264.org` | Off (`media.gmp-gmpopenh264.visible` and `.enabled`) |
+| Mozilla's messages, experiments and remote changes of settings, wallpapers for the new tab | Never | Parts of the lists above | Off |
+
+- The three Mozilla addresses get no name, no account and no usage counts, only what any download shows: your address and the browser's version.
+  Without them stolen certificates and harmful extensions would stay trusted until the next Bounce update.
+- `try_it.py` fails when the browser looks up any other name.
+- The installer adds Firefox's daily "default browser agent" task to Windows. It is told to stop before it does anything
+  (`default-browser-agent.enabled`).

@@ -33,7 +33,7 @@ the new browser reads the folder when the user asks it to.
 
 - History comes from our own `history.json`, not from WebView2's `History` file: that one still holds pages the user deleted one by one. `core/src/sqlite.rs` writes the database.
 - Chromium edition: `moving()` in `engine/chromium/prepare.py` adds "Bounce Studio" to the importer list Helium took from Brave, so it also shows up on the browser's first-run page. Prepare the folder before that.
-- Firefox edition: favourites through the HTML file today. For history, add a `BounceProfileMigrator extends ChromeProfileMigrator` in `ChromeProfileMigrator.sys.mjs`, its entry in `MigrationUtils.sys.mjs`, and `Bounce: [["LocalAppData", "io.github.kuzuw.bounce", "tasinma"]]` in the `win` table of `ChromeMigrationUtils.sys.mjs`. Not written yet.
+- Firefox edition: `BounceProfileMigrator` (`importer()` in `engine/firefox/studio.py`) adds "Bounce Studio" to the import list and the welcome page. It takes favourites and history from the folder.
 - Passwords are never read, moved or written. The Chromium edition does not save passwords (Helium's policy), so the way is Bitwarden. The Firefox edition also has its own CSV import in `about:logins`. WebView2 offers no export; the built-in browser keeps filling the old ones.
 - The folder holds history. It goes with "Dosyaları sil", with "Geçmişi sil", or by itself after a week.
 
@@ -58,6 +58,18 @@ port was not chosen: a port is reachable from web pages, a pipe needs its own ch
 - Studio button on the new tab page: start that program without arguments from browser code. A plain link to `bounce-studio:` also works but asks first.
 - "Stüdyoya gönder" in the menu of a link, picture or finished download: start `<program> --al <full path or address>` from browser code (`base::LaunchProcess`, `nsIProcess`), with arguments as a list, never through a shell, and only after a user's click. Save a picture to a file first.
 - Never let a page, an extension message or a URL parameter choose the arguments.
+
+### In the Firefox edition
+
+`BounceStudio.sys.mjs` does all of it: finds the program, checks what it is given and starts it with `CreateProcess` (`nsIProcess` with `noShell`).
+`studio.py` puts it into Zen's tree.
+
+- A "Stüdyo" button next to the library at the foot of the sidebar. It is a normal toolbar button: it can be moved or removed. If the studio is
+  installed later, the button comes with the next browser window, at the end of the row.
+- "Stüdyoya gönder" for a link on a page, and for a finished song or picture in the library, its media page, the list over the library button and
+  Firefox's own downloads panel. Not in the separate "all downloads" page (`about:downloads`).
+- Without the studio, and on a Mac, none of it exists.
+- `node engine/firefox/test/studio.test.mjs` checks the rules without a browser, `try_it.py` calls a pretend studio on real Windows.
 
 ## Open points
 

@@ -56,6 +56,8 @@ the studio's wave) are kept in the file and come out unchanged when it is saved 
 - `prepare.py` gives the Zen checkout our name, icon and addresses; `look.py` gives it our colours, welcome, words and skins. Files under `tree/` are copied as they are, `words/` holds our English and Turkish texts. Each replacement stops the build when Zen's text changed.
 - The profile folder is `bouncegecko`. Builds from before 31 December 2026 used `zen`, the folder of a real Zen install.
 - Updates are off on purpose. Builds embed a throwaway signing key, never Zen's. A real key belongs to the owner of this repository. The update rows come back with `bounce.updates.enabled`.
+- Mozilla's fox is drawn over with our mark: `pictures.py` and `pictures/list.txt`. Look for new pictures whenever Firefox moves on.
+- What it connects to by itself is in [CONNECTIONS.md](CONNECTIONS.md). Mozilla's messages and experiments are off.
 - The mods marketplace and tab sharing depend on Zen's servers. Their buttons are hidden.
 - `Assets.car` (macOS icon) is made on the Mac runner from our icon. Without it the build tool fills in the icon of Mozilla's test builds.
 - Macs: `engine-firefox-mac.yml` compiles on Linux and signs on a Mac.
