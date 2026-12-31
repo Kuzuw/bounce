@@ -1,0 +1,26 @@
+2026-12-31 22:18:30 açıldı, ekran 1024x681 @1
+SINAMA ["analiz",true,11,27]
+SINAMA ["ses",true,[2,265000],15]
+SINAMA ["indirici kur",true,null,6534]
+SINAMA ["çevir mp3",true,{"place":"/Users/runner/Downloads/Bounce/konuşma.mp3","size":243505},413]
+SINAMA ["çevir flac",true,{"place":"/Users/runner/Downloads/Bounce/konuşma.flac","size":208499},438]
+SINAMA ["çevir m4a",true,{"place":"/Users/runner/Downloads/Bounce/konuşma.m4a","size":192704},381]
+SINAMA ["indir",true,{"place":"/Users/runner/Downloads/Bounce/Flickermood.mp3","size":8558500},8417]
+SINAMA ["söz modeli",true,null,6000]
+SINAMA ["söz",true,"And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",35088]
+SINAMA ["motor denemesi",true,{"problems":[],"device":null,"split_seconds":0,"ear":"ggml-small-q5_1.bin","ear_seconds":9.52853,"log":"is-16023/p0.wav' ...\nread_audio_data: trying to decode with miniaudio\n\nsystem_info: n_threads = 3 / 3 | WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | ACCELERATE = 1 | REPACK = 1 | \n\nmain: processing 'is-16023/p0.wav' (96000 samples, 6.0 sec), 3 threads, 1 processors, 5 beams + best of 5, lang = tr, task = transcribe, timestamps = 1 ...\n\nwhisper_print_progress_callback: progress = 100%\noutput_json: saving output to 'is-16023/p0.json'\n\nwhisper_print_timings:     load time =   175.96 ms\nwhisper_print_timings:     fallbacks =   0 p /   0 h\nwhisper_print_timings
+SINAMA ["video",true,{"h264":true,"aac":"yok"},322]
+2026-12-31 22:19:41 sayfa library
+2026-12-31 22:19:42 sayfa shorts
+SINAMA ["sayfa shorts",true,"You need a song first\nAdd a song to the library, then come b",2034]
+2026-12-31 22:19:44 sayfa beat
+SINAMA ["sayfa beat",true,"Beat\nPrepare\nCalendar\nSales\nMy details\nGet your beat ready t",2008]
+2026-12-31 22:19:46 sayfa visual
+SINAMA ["sayfa visual",true,"Visualizer\nSimple\nAdvanced\nSong\nNo songs in the library, pla",2081]
+2026-12-31 22:19:49 sayfa cover
+SINAMA ["sayfa cover",true,"Add picture\nAdd text\nAdd colour\nLayers\nRight click a picture",2102]
+2026-12-31 22:19:51 sayfa download
+SINAMA ["sayfa download",true,"Downloader\nDownload from a link\nDownload\nMP3\nWAV\nMP4\nWorks w",2009]
+2026-12-31 22:19:53 sayfa tools
+SINAMA ["sayfa tools",true,"Tools\n\nBPM\nTap the tempo\nKey\nGood matches\nC\nG\nD\nA\nE\nB\nF#\nC#\n",2007]
+SINAMA ["bitti",true]
