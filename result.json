@@ -1,0 +1,112 @@
+[
+ {
+  "name": "Browser starts",
+  "ok": true,
+  "detail": "{'acceptInsecureCerts': False, 'browserName': 'bouncegecko', 'browserVersion': '3.0a1', 'platformName': 'windows', 'setWindowRect': True, 'unhandledPromptBehavior': 'dismiss and notify', 'userAgent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0', 'moz:buildID': '20261231200218', 'moz:headless': False, 'moz:platformVersion': '10.0', 'moz:processID': 9908, 'moz:profile': 'D:\\\\a\\\\bounce\\\\bounce\\\\profil-ilk', 'moz:shutdownTimeout': 73000, 'pageLoadStrategy': 'normal', 'timeouts': {'implicit': 0, 'pageLoad': 300000, 'script': 30000}, 'strictFileInteractability': True, 'moz:accessibilityChecks': False, 'moz:webdriverClick': True, 'moz:windowless': False, 'proxy': {}}"
+ },
+ {
+  "name": "Welcome is ours",
+  "ok": true,
+  "detail": "Welcome toBounceBack"
+ },
+ {
+  "name": "Calls itself Bounce",
+  "ok": true,
+  "detail": "['BounceGecko', 'Mozilla', '{ec8030f7-c20a-464f-9b0e-13a3a9e97384}', '162.0.2', 'Bounce Gecko']"
+ },
+ {
+  "name": "Has a profile folder of its own",
+  "ok": true,
+  "detail": "C:\\Users\\runneradmin\\AppData\\Roaming\\bouncegecko"
+ },
+ {
+  "name": "Opens no web page by itself",
+  "ok": true,
+  "detail": "['about:blank']"
+ },
+ {
+  "name": "No news of an update at the first start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "yeni-sekme: opens and never says Zen",
+  "ok": true,
+  "detail": "New Tab\n"
+ },
+ {
+  "name": "ayarlar: opens and never says Zen",
+  "ok": true,
+  "detail": "Settings\n"
+ },
+ {
+  "name": "eklentiler: opens and never says Zen",
+  "ok": true,
+  "detail": "Add-ons Manager\nManage Your Extensions\n\nGet extensions and themes on addons.mozilla.org"
+ },
+ {
+  "name": "destek: opens and never says Zen",
+  "ok": true,
+  "detail": "Troubleshooting Information\nTroubleshooting Information\nThis page contains technical information that might be useful when you’re trying to solve a problem. If you are looking for answers to common questions about Bounce, check out our support website.\nCopy raw data to clipboard Copy text to clipboard\nDiagnose issues\nTroubleshoot Mode…\nTry clearing the startup cache\nClear startup cache…\nApplicatio"
+ },
+ {
+  "name": "site: opens and never says Zen",
+  "ok": true,
+  "detail": "Example Domain\nThis domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de "
+ },
+ {
+  "name": "Skin forest is worn",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Skin good-morning is worn",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Skin sunset is worn",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Settings show the skins",
+  "ok": true,
+  "detail": "10"
+ },
+ {
+  "name": "Without the studio there is no button",
+  "ok": true,
+  "detail": "[None, False]"
+ },
+ {
+  "name": "Studio button stands in the sidebar",
+  "ok": true,
+  "detail": "['zen-sidebar-foot-buttons', 'Studio', True, 'true']"
+ },
+ {
+  "name": "Studio is called with nothing, then with the link",
+  "ok": true,
+  "detail": "[[], ['--al', 'https://example.com/sarki?x=1&y=%C5%9F']]"
+ },
+ {
+  "name": "Nothing but web links is offered",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "name": "History and favourites come over from the studio",
+  "ok": true,
+  "detail": "['Bounce', 'Eski sayfa', 'Favori ş']"
+ },
+ {
+  "name": "Never calls Zen",
+  "ok": true,
+  "detail": "['content-signature-2.cdn.mozilla.net', 'example.com', 'firefox-settings-attachments.cdn.mozilla.net', 'firefox.settings.services.mozilla.com']"
+ },
+ {
+  "name": "Calls nobody who is not listed",
+  "ok": true,
+  "detail": "[]"
+ }
+]
