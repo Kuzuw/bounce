@@ -264,8 +264,10 @@ def strings(core):
     turkish = json.loads(turkish_path.read_text(encoding='utf-8'))
     ours = json.loads((HERE / 'strings.json').read_text(encoding='utf-8'))
     known = {(one['name'], one['source']) for one in source}
+    added = ''.join(path.read_text(encoding='utf-8') for path in (HERE / 'patches/bounce').glob('*.patch'))
     for one in ours:
-        if (one['name'], one['source']) not in known:
+        # Either Helium has it, or one of our patches brings it.
+        if (one['name'], one['source']) not in known and f'+      <message name="{one["name"]}"' not in added:
             sys.exit(f"{source_path}: not found: {one['name']}")
     names_ = {one['name'] for one in ours}
     source = [one for one in source if one['name'] not in names_]

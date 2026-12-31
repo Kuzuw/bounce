@@ -27,6 +27,15 @@ class Patches(unittest.TestCase):
         self.assertEqual(sorted(listed), sorted(f'bounce/{path.name}' for path in OWN.glob('*.patch')))
 
 
+class Studio(unittest.TestCase):
+    def test_browser_offers_what_the_studio_takes(self):
+        gate = (HERE.parents[1] / 'core/src/gate.rs').read_text(encoding='utf-8')
+        arms = re.findall(r'^\s*((?:"\w+" \| )+"\w+") => Some\(Kind::(?:Song|Picture)\)', gate, re.M)
+        patch = (OWN / 'studio.patch').read_text(encoding='utf-8')
+        self.assertEqual(len(arms), 2)
+        self.assertEqual(sorted(re.findall(r'"(\w+)"', ' '.join(arms))), sorted(set(re.findall(r'L"\.(\w+)"', patch)) - {'exe'}))
+
+
 class Lists(unittest.TestCase):
     """uBlock Origin only updates a list that has a public address."""
 

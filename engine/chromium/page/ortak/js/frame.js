@@ -21,6 +21,9 @@ const PREFS = {
 const api = globalThis.chrome?.settingsPrivate;
 const ask = (name, ...args) => new Promise((resolve, reject) => api[name](...args, (answer) => { const { lastError } = chrome.runtime; if (lastError) reject(new Error(lastError.message)); else resolve(answer); }));
 
+/** Stüdyo bu bilgisayarda kurulu mu? `open` ile penceresini de açar, o yalnızca tıklamayla olur. Mac'te ve sıradan Chromium'da yanıt hayırdır. */
+export const studio = (open = false) => (api?.bounceStudio ? ask('bounceStudio', open).catch(() => false) : Promise.resolve(false));
+
 const now = {};
 /** Sıradan bir Chromium'da (denemede) bu ayarlar yoktur; sayfa onlarsız da çalışır. */
 export const here = () => Object.keys(now).length > 0;

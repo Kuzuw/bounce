@@ -3,3 +3,4 @@ bounce/services-without-servers.patch
 bounce/connections-page.patch
 bounce/updates-by-signature.patch
 bounce/new-tab-page.patch
+bounce/studio.patch

@@ -1,0 +1,514 @@
+The browser's side of the studio bridge (docs/engine/STUDIO.md, section 3).
+
+components/bounce_studio finds Bounce Studio on this computer and starts it without a shell.
+Three places use it, all of them stay hidden when it is not installed and on macOS:
+settingsPrivate.bounceStudio() for the button on our new tab page, which can only say "open";
+"Send to Bounce Studio" in the menu of a link; and the same in the download bubble's menu of a
+finished song or picture.
+
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -411,6 +411,7 @@
+ // Listen to this page context menu.
+ #define IDC_CONTENT_CONTEXT_LISTEN_TO_THIS_PAGE 50195
+ #define IDC_CONTENT_CONTEXT_SYSTEM_TRANSLATE 50196
++#define IDC_CONTENT_CONTEXT_SEND_TO_STUDIO 50197
+ // Open with items.
+ #define IDC_CONTENT_CONTEXT_OPEN_WITH1 50200
+ // Context menu items that provide fast access to input methods.
+--- a/chrome/app/generated_resources.grd
++++ b/chrome/app/generated_resources.grd
+@@ -2686,6 +2686,10 @@ are declared in tools/grit/grit_args.gni.
+                desc="On the downloads page, the label for the button to copy a download's url to clipboard.">
+         Copy download link
+       </message>
++      <message name="IDS_BOUNCE_SEND_TO_STUDIO"
++               desc="In the menu of a link or of a downloaded song or picture. Hands it to Bounce Studio, another program on this computer.">
++        Send to Bounce Studio
++      </message>
+ 
+       <message name="IDS_DOWNLOAD_DANGEROUS_ICON_ACCESSIBLE_LABEL"
+                desc="On the downloads page, the accessible label for the icon for a blocked dangerous download.">
+--- a/chrome/browser/download/BUILD.gn
++++ b/chrome/browser/download/BUILD.gn
+@@ -323,7 +323,10 @@ source_set("impl") {
+ 
+   if (!is_android && !is_chromeos) {
+     sources += [ "download_ui_context_menu.cc" ]
+-    deps += [ "//chrome/browser/download/bubble" ]
++    deps += [
++      "//chrome/browser/download/bubble",
++      "//components/bounce_studio",
++    ]
+   }
+ 
+   if (is_chromeos) {
+--- a/chrome/browser/download/download_ui_context_menu.cc
++++ b/chrome/browser/download/download_ui_context_menu.cc
+@@ -13,6 +13,7 @@
+ #include "chrome/browser/download/download_commands.h"
+ #include "chrome/browser/download/download_stats.h"
+ #include "chrome/grit/generated_resources.h"
++#include "components/bounce_studio/bounce_studio.h"
+ #include "components/download/public/common/download_danger_type.h"
+ #include "components/download/public/common/download_features.h"
+ #include "components/vector_icons/vector_icons.h"
+@@ -97,6 +98,10 @@ bool DownloadUiContextMenu::IsCommandIdEnabled(int command_id) const {
+     return false;
+   }
+ 
++  if (command_id == kSendToStudio) {
++    return download_ && !download_->GetFileExternallyRemoved();
++  }
++
+   return download_commands_->IsCommandEnabled(
+       static_cast<DownloadCommands::Command>(command_id));
+ }
+@@ -106,6 +111,10 @@ bool DownloadUiContextMenu::IsCommandIdChecked(int command_id) const {
+     return false;
+   }
+ 
++  if (command_id == kSendToStudio) {
++    return false;
++  }
++
+   return download_commands_->IsCommandChecked(
+       static_cast<DownloadCommands::Command>(command_id));
+ }
+@@ -124,6 +133,13 @@ void DownloadUiContextMenu::ExecuteCommand(int command_id, int event_flags) {
+     return;
+   }
+ 
++  if (command_id == kSendToStudio) {
++    if (download_) {
++      bounce::SendToStudio(download_->GetFullPath());
++    }
++    return;
++  }
++
+   download_commands_->ExecuteCommand(
+       static_cast<DownloadCommands::Command>(command_id));
+ }
+@@ -340,6 +356,10 @@ ui::SimpleMenuModel* DownloadUiContextMenu::GetFinishedMenuModel(
+     finished_download_menu_model_->AddItem(
+         DownloadCommands::COPY_DOWNLOAD_LINK,
+         GetLabelForCommandId(DownloadCommands::COPY_DOWNLOAD_LINK));
++    if (bounce::StudioTakes(download_->GetFullPath())) {
++      finished_download_menu_model_->AddItemWithStringId(
++          kSendToStudio, IDS_BOUNCE_SEND_TO_STUDIO);
++    }
+     finished_download_menu_model_->AddSeparator(ui::NORMAL_SEPARATOR);
+   }
+ 
+--- a/chrome/browser/download/download_ui_context_menu.h
++++ b/chrome/browser/download/download_ui_context_menu.h
+@@ -34,6 +34,10 @@ class DownloadUiContextMenu : public ui::SimpleMenuModel::Delegate {
+   void OnDownloadDestroyed();
+ 
+  protected:
++  // Hands a finished song or picture to Bounce Studio. Not one of the
++  // DownloadCommands, because no other part of the browser offers it.
++  static constexpr int kSendToStudio = DownloadCommands::kMaxValue + 1;
++
+   explicit DownloadUiContextMenu(base::WeakPtr<DownloadUIModel> download);
+ 
+   // Returns the correct menu model depending on the state of the download item.
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -628,6 +628,7 @@ source_set("extensions") {
+     "//components/user_prefs",
+     "//components/vector_icons",
+     "//components/bounce_page",
++    "//components/bounce_studio",
+     "//components/extstore_fixups",
+     "//content/public/browser",
+     "//extensions/browser",
+--- a/chrome/browser/extensions/api/settings_private/settings_private_api.cc
++++ b/chrome/browser/extensions/api/settings_private/settings_private_api.cc
+@@ -11,6 +11,7 @@
+ #include "chrome/browser/extensions/api/settings_private/settings_private_delegate_factory.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/common/extensions/api/settings_private.h"
++#include "components/bounce_studio/bounce_studio.h"
+ #include "content/public/common/page_zoom.h"
+ #include "extensions/browser/extension_function_registry.h"
+ 
+@@ -123,4 +124,25 @@ ExtensionFunction::ResponseAction
+   return RespondNow(WithArguments(true));
+ }
+ 
++////////////////////////////////////////////////////////////////////////////////
++// SettingsPrivateBounceStudioFunction
++////////////////////////////////////////////////////////////////////////////////
++
++SettingsPrivateBounceStudioFunction::~SettingsPrivateBounceStudioFunction() =
++    default;
++
++ExtensionFunction::ResponseAction SettingsPrivateBounceStudioFunction::Run() {
++  std::optional<api::settings_private::BounceStudio::Params> parameters =
++      api::settings_private::BounceStudio::Params::Create(args());
++  EXTENSION_FUNCTION_VALIDATE(parameters);
++
++  if (!parameters->open) {
++    return RespondNow(WithArguments(bounce::HasStudio()));
++  }
++  if (!user_gesture()) {
++    return RespondNow(Error("Only a click opens the studio"));
++  }
++  return RespondNow(WithArguments(bounce::OpenStudio()));
++}
++
+ }  // namespace extensions
+--- a/chrome/browser/extensions/api/settings_private/settings_private_api.h
++++ b/chrome/browser/extensions/api/settings_private/settings_private_api.h
+@@ -107,6 +107,25 @@ class SettingsPrivateSetDefaultZoomFunction : public ExtensionFunction {
+   ResponseAction Run() override;
+ };
+ 
++// Implements the chrome.settingsPrivate.bounceStudio method.
++class SettingsPrivateBounceStudioFunction : public ExtensionFunction {
++ public:
++  SettingsPrivateBounceStudioFunction() = default;
++
++  SettingsPrivateBounceStudioFunction(
++      const SettingsPrivateBounceStudioFunction&) = delete;
++  SettingsPrivateBounceStudioFunction& operator=(
++      const SettingsPrivateBounceStudioFunction&) = delete;
++
++  DECLARE_EXTENSION_FUNCTION("settingsPrivate.bounceStudio", UNKNOWN)
++
++ protected:
++  ~SettingsPrivateBounceStudioFunction() override;
++
++  // ExtensionFunction overrides.
++  ResponseAction Run() override;
++};
++
+ }  // namespace extensions
+ 
+ #endif  // CHROME_BROWSER_EXTENSIONS_API_SETTINGS_PRIVATE_SETTINGS_PRIVATE_API_H_
+--- a/chrome/browser/renderer_context_menu/BUILD.gn
++++ b/chrome/browser/renderer_context_menu/BUILD.gn
+@@ -176,6 +176,7 @@ source_set("impl") {
+       "//chrome/browser/ui/webui/history",
+       "//chrome/browser/user_education",
+       "//chrome/common:mojo_bindings",
++      "//components/bounce_studio",
+       "//components/compose/core/browser",
+       "//components/compose/core/browser:features",
+       "//components/feature_engagement/public",
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -180,6 +180,7 @@
+ #include "components/autofill/core/common/autofill_features.h"
+ #include "components/autofill/core/common/password_generation_util.h"
+ #include "components/autofill/core/common/unique_ids.h"
++#include "components/bounce_studio/bounce_studio.h"
+ #include "components/compose/buildflags.h"
+ #include "components/compose/core/browser/compose_features.h"
+ #include "components/contextual_tasks/public/features.h"
+@@ -711,13 +712,14 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
+        {IDC_CONTENT_CONTEXT_BROWSE_MEMORY_BANKS, 174},
+        {IDC_CONTENT_CONTEXT_FORCE_PASTE, 175},
+        {IDC_CONTENT_CONTEXT_SYSTEM_TRANSLATE, 176},
++       {IDC_CONTENT_CONTEXT_SEND_TO_STUDIO, 177},
+        // To add new items:
+        //   - Add one more line above this comment block, using the UMA value
+        //     from the line below this comment block.
+        //   - Increment the UMA value in that latter line.
+        //   - Add the new item to the RenderViewContextMenuItem enum in
+        //     tools/metrics/histograms/metadata/ui/enums.xml.
+-       {kUmaMaxValueKey, 177}});
++       {kUmaMaxValueKey, 178}});
+   // LINT.ThenChange(//tools/metrics/histograms/metadata/ui/enums.xml:RenderViewContextMenuItem)
+ 
+   // LINT.IfChange(ContextMenuOptionDesktop)
+@@ -2260,6 +2262,10 @@ void RenderViewContextMenu::AppendLinkItems() {
+     menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_SAVELINKAS,
+                                     IDS_CONTENT_CONTEXT_SAVELINKAS);
+   }
++  if (bounce::StudioTakes(params_.link_url)) {
++    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_SEND_TO_STUDIO,
++                                    IDS_BOUNCE_SEND_TO_STUDIO);
++  }
+ 
+   if (params_.source_type == ui::mojom::MenuSourceType::kTouch &&
+       params_.media_type != ContextMenuDataMediaType::kImage &&
+@@ -3655,6 +3661,9 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+     case IDC_CONTENT_CONTEXT_SAVELINKAS:
+       return IsSaveLinkAsEnabled();
+ 
++    case IDC_CONTENT_CONTEXT_SEND_TO_STUDIO:
++      return true;
++
+     case IDC_CONTENT_CONTEXT_SAVEIMAGEAS:
+       return IsSaveImageAsEnabled();
+ 
+@@ -4042,6 +4051,10 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+       CheckSupervisedUserURLFilterAndSaveLinkAs();
+       break;
+ 
++    case IDC_CONTENT_CONTEXT_SEND_TO_STUDIO:
++      bounce::SendToStudio(params_.link_url);
++      break;
++
+     case IDC_CONTENT_CONTEXT_SAVEAVAS:
+     case IDC_CONTENT_CONTEXT_SAVEPLUGINAS:
+     case IDC_CONTENT_CONTEXT_SAVEIMAGEAS:
+--- a/chrome/browser/ui/views/download/download_ui_context_menu_view.cc
++++ b/chrome/browser/ui/views/download/download_ui_context_menu_view.cc
+@@ -88,7 +88,8 @@ void DownloadUiContextMenuView::OnMenuWillShow(ui::SimpleMenuModel* source) {
+ 
+ void DownloadUiContextMenuView::ExecuteCommand(int command_id,
+                                                int event_flags) {
+-  if (!download_commands_executed_recorded_[command_id]) {
++  if (command_id != kSendToStudio &&
++      !download_commands_executed_recorded_[command_id]) {
+     base::UmaHistogramEnumeration(
+         "Download.ContextMenuAction",
+         DownloadCommandToContextMenuAction(
+--- a/chrome/common/extensions/api/settings_private.idl
++++ b/chrome/common/extensions/api/settings_private.idl
+@@ -87,6 +87,7 @@ namespace settingsPrivate {
+   callback GetPrefCallback = void (PrefObject pref);
+   callback GetDefaultZoomCallback = void (double zoom);
+   callback SetDefaultZoomCallback = void (boolean success);
++  callback BounceStudioCallback = void (boolean installed);
+ 
+   interface Functions {
+     // Sets a pref value.
+@@ -118,6 +119,12 @@ namespace settingsPrivate {
+     static void setDefaultZoom(
+         double zoom,
+         optional SetDefaultZoomCallback callback);
++
++    // Tells whether Bounce Studio is installed on this computer.
++    // |open|: Also show its window. Only works on a click.
++    static void bounceStudio(
++        boolean open,
++        BounceStudioCallback callback);
+   };
+ 
+   interface Events {
+--- /dev/null
++++ b/components/bounce_studio/BUILD.gn
+@@ -0,0 +1,13 @@
++# Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only, see LICENSE.
++
++source_set("bounce_studio") {
++  sources = [
++    "bounce_studio.cc",
++    "bounce_studio.h",
++  ]
++
++  deps = [
++    "//base",
++    "//url",
++  ]
++}
+--- /dev/null
++++ b/components/bounce_studio/bounce_studio.cc
+@@ -0,0 +1,165 @@
++// Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only, see LICENSE.
++
++#include "components/bounce_studio/bounce_studio.h"
++
++#include "base/files/file_path.h"
++#include "build/build_config.h"
++#include "url/gurl.h"
++
++#if BUILDFLAG(IS_WIN)
++#include <windows.h>
++
++#include <string>
++#include <utility>
++
++#include "base/base_paths.h"
++#include "base/command_line.h"
++#include "base/functional/bind.h"
++#include "base/location.h"
++#include "base/path_service.h"
++#include "base/process/launch.h"
++#include "base/process/process.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/task/task_traits.h"
++#include "base/task/thread_pool.h"
++#include "base/win/registry.h"
++#endif  // BUILDFLAG(IS_WIN)
++
++namespace bounce {
++
++#if BUILDFLAG(IS_WIN)
++
++namespace {
++
++// A program on this computer, not on a server. One look at a local disk is
++// quick enough for the UI thread, which has to know before it draws a menu.
++bool IsProgram(const base::FilePath& path) {
++  if (!path.IsAbsolute() || path.IsNetwork() || path.ReferencesParent() ||
++      !path.MatchesFinalExtension(L".exe")) {
++    return false;
++  }
++  const DWORD attributes = ::GetFileAttributesW(path.value().c_str());
++  return attributes != INVALID_FILE_ATTRIBUTES &&
++         !(attributes & FILE_ATTRIBUTE_DIRECTORY);
++}
++
++// The studio writes its place into the registry whenever it starts: the
++// program is the first quoted part of the command. Empty if not installed.
++base::FilePath FindStudio() {
++  std::wstring command;
++  base::win::RegKey key(
++      HKEY_CURRENT_USER,
++      L"Software\\Classes\\bounce-studio\\shell\\open\\command",
++      KEY_QUERY_VALUE);
++  if (key.Valid() && key.ReadValue(nullptr, &command) == ERROR_SUCCESS &&
++      command.starts_with(L'"')) {
++    const size_t end = command.find(L'"', 1);
++    if (end != std::wstring::npos) {
++      base::FilePath program(command.substr(1, end - 1));
++      if (IsProgram(program)) {
++        return program;
++      }
++    }
++  }
++
++  // Installed, but not started since this browser came.
++  base::FilePath folder;
++  if (base::PathService::Get(base::DIR_LOCAL_APP_DATA, &folder)) {
++    base::FilePath program = folder.Append(L"Bounce").Append(L"bounce.exe");
++    if (IsProgram(program)) {
++      return program;
++    }
++  }
++  return base::FilePath();
++}
++
++// Starts the program itself, not a shell. An empty `item` sends nothing.
++void Launch(const base::FilePath& program, const std::wstring& item) {
++  base::CommandLine command(program);
++  if (!item.empty()) {
++    command.AppendSwitch("al");
++    command.AppendArgNative(item);
++  }
++  base::LaunchOptions options;
++  options.current_directory = program.DirName();
++  options.grant_foreground_privilege = true;
++  base::LaunchProcess(command, options);
++}
++
++bool Start(std::wstring item) {
++  base::FilePath program = FindStudio();
++  if (program.empty()) {
++    return false;
++  }
++  base::ThreadPool::PostTask(
++      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
++      base::BindOnce(&Launch, std::move(program), std::move(item)));
++  return true;
++}
++
++}  // namespace
++
++bool HasStudio() {
++  return !FindStudio().empty();
++}
++
++bool OpenStudio() {
++  return Start(std::wstring());
++}
++
++bool StudioTakes(const GURL& link) {
++  return link.is_valid() && link.SchemeIsHTTPOrHTTPS() && HasStudio();
++}
++
++bool StudioTakes(const base::FilePath& file) {
++  if (!file.IsAbsolute() || file.IsNetwork()) {
++    return false;
++  }
++  // The same list as in core/src/gate.rs.
++  for (const wchar_t* kind :
++       {L".wav", L".mp3", L".flac", L".aif", L".aiff", L".ogg", L".m4a",
++        L".png", L".jpg", L".jpeg", L".webp"}) {
++    if (file.MatchesFinalExtension(kind)) {
++      return HasStudio();
++    }
++  }
++  return false;
++}
++
++void SendToStudio(const GURL& link) {
++  if (StudioTakes(link)) {
++    Start(base::UTF8ToWide(link.spec()));
++  }
++}
++
++void SendToStudio(const base::FilePath& file) {
++  if (StudioTakes(file)) {
++    Start(file.value());
++  }
++}
++
++#else  // BUILDFLAG(IS_WIN)
++
++bool HasStudio() {
++  return false;
++}
++
++bool OpenStudio() {
++  return false;
++}
++
++bool StudioTakes(const GURL& link) {
++  return false;
++}
++
++bool StudioTakes(const base::FilePath& file) {
++  return false;
++}
++
++void SendToStudio(const GURL& link) {}
++
++void SendToStudio(const base::FilePath& file) {}
++
++#endif  // BUILDFLAG(IS_WIN)
++
++}  // namespace bounce
+--- /dev/null
++++ b/components/bounce_studio/bounce_studio.h
+@@ -0,0 +1,35 @@
++// Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only, see LICENSE.
++
++#ifndef COMPONENTS_BOUNCE_STUDIO_BOUNCE_STUDIO_H_
++#define COMPONENTS_BOUNCE_STUDIO_BOUNCE_STUDIO_H_
++
++class GURL;
++
++namespace base {
++class FilePath;
++}
++
++// The door to Bounce Studio, a separate program on the same computer
++// (docs/engine/STUDIO.md). Windows only: elsewhere it is never installed.
++//
++// Call these on a user's click or while building a menu, and never pass on
++// arguments that a page has chosen.
++namespace bounce {
++
++bool HasStudio();
++
++// Shows the studio's window. Returns false if it is not installed.
++bool OpenStudio();
++
++// Whether the studio is installed and takes this link, or this file by its
++// name. The studio checks again (core/src/gate.rs) and asks before keeping it.
++bool StudioTakes(const GURL& link);
++bool StudioTakes(const base::FilePath& file);
++
++// Does nothing if StudioTakes() says no.
++void SendToStudio(const GURL& link);
++void SendToStudio(const base::FilePath& file);
++
++}  // namespace bounce
++
++#endif  // COMPONENTS_BOUNCE_STUDIO_BOUNCE_STUDIO_H_

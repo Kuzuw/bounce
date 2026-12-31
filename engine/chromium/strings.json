@@ -88,5 +88,11 @@
     "source": "chrome/app/generated_resources.grd",
     "en": "Open settings",
     "tr": "Ayarları aç"
+  },
+  {
+    "name": "IDS_BOUNCE_SEND_TO_STUDIO",
+    "source": "chrome/app/generated_resources.grd",
+    "en": "Send to Bounce Studio",
+    "tr": "Stüdyoya gönder"
   }
 ]

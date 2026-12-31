@@ -4,6 +4,7 @@ import { asAddress, hostOf, KEYS, match, resolve, short, teach } from './browser
 import { lift } from './browser/plate.js';
 import { onchange as shaped, shape } from './browser/shape.js';
 import { call } from './backend.js';
+import { studio } from './frame.js';
 import { panel } from './panel.js';
 import * as skin from './skin.js';
 import { lang, locale, t } from './words.js';
@@ -161,7 +162,9 @@ function clock() {
   return { node, stop: () => clearTimeout(timer) };
 }
 const stage = el('div.stage'), fresh = el('div.fresh', {}, stage);
-let stop = () => {}, tailoring = null;
+let stop = () => {}, tailoring = null, installed = false;
+/** Stüdyo kuruluysa sol altta durur. Programı tarayıcı bulur ve açar, sayfa yalnızca "aç" diyebilir. */
+const door = () => installed && el('button.tailor-open.to-studio', { async onclick() { if (await studio(true)) return; toast(t('Stüdyo açılamadı'), { error: true }); installed = await studio(); paint(); } }, icon('library'), t('Stüdyo'));
 function paint() {
   const typed = stage.querySelector('.ask input')?.value ?? '', watch = shape('clock') !== 'yok' ? clock() : null, back = shape('backdrop'), ask = shape('ask') ? search() : null;
   stop();
@@ -174,7 +177,7 @@ function paint() {
   stage.classList.toggle('pictured', Boolean(back));
   stage.style.backgroundImage = back ? `url("${back}")` : '';
   stage.style.zoom = skin.now('zoom');
-  stage.replaceChildren(el('section.blank', {}, el('div.middle', {}, watch?.node, shape('hello') && el('p.hello', {}, shape('hello')), ask?.node, grid)), tailoring ? '' : el('button.tailor-open', { onclick: tailor }, icon('brush'), t('Özelleştir')));
+  stage.replaceChildren(el('section.blank', {}, el('div.middle', {}, watch?.node, shape('hello') && el('p.hello', {}, shape('hello')), ask?.node, grid)), tailoring ? '' : el('button.tailor-open', { onclick: tailor }, icon('brush'), t('Özelleştir')), door() || '');
   bar.hidden = shape('favbar') !== 'yeni' || !tiles.length;
   bar.ariaLabel = t('Favoriler çubuğu');
   if (!bar.hidden) bar.replaceChildren(...tiles.map((one) => el('button', { title: one.url ?? one.title, onclick() { if (one.url) go(one.url); else inside(this, one); } }, face(one), shape('favbarNames') && el('span', {}, one.title || hostOf(one.url ?? '')))));
@@ -192,6 +195,7 @@ skin.start().then(async () => {
   if (instead && !wanted) return location.replace(instead);
   kept = (await call('data_load', { name: 'browser' })) ?? {};
   teachWords();
+  installed = await studio();
   box.replaceChildren(fresh);
   await refresh();
   if (wanted) tailor();
