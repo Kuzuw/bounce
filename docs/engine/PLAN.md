@@ -30,8 +30,8 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 2. [ ] Smoke test passes, screenshots reviewed (`engine-results` branch)
 3. [ ] Firefox edition compiles (`engine-firefox.yml`)
 4. [ ] Bounce look: colours, new tab, customise panel and `.bounce-tema` skins in the new shell
-5. [ ] Studio and browser talk to each other
-6. [ ] Moving favourites, history and passwords from today's Bounce
+5. [ ] Studio and browser talk to each other ([STUDIO.md](STUDIO.md): studio side written, browser side described)
+6. [ ] Moving favourites, history and looks from today's Bounce ([STUDIO.md](STUDIO.md))
 7. [ ] Updates: signed appcast from our own releases, weekly Chromium bump by workflow
 8. [ ] Extension installs: Helium proxies the store through its own server; we need our own answer (direct download, with a clear note)
 9. [ ] Search engine icons: Helium's `nonfree-search-engines-data` must be checked or replaced before release

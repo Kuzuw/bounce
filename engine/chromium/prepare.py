@@ -167,6 +167,34 @@ def servers(core):
         sys.exit('Helium addresses left:\n' + '\n'.join(left))
 
 
+def moving(core):
+    """"Import from Bounce": today's studio leaves a folder that looks like a small Chromium profile
+    (src-tauri/src/handover.rs), and the importer Helium took from Brave lists it like any other browser."""
+    common, browser = core / 'chromium/chrome/common/importer', core / 'chromium/chrome/browser/importer'
+    end = 'base::FilePath GetBraveUserDataFolder();\n'
+    swap(common / 'chrome_importer_utils.h',
+         (end, end + '#if BUILDFLAG(IS_WIN)\nbase::FilePath GetBounceStudioFolder();\n#endif\n'))
+    start = 'base::FilePath GetBraveUserDataFolder() {\n'
+    swap(common / 'chrome_importer_utils_win.cc',
+         (start, 'base::FilePath GetBounceStudioFolder() {\n'
+          '  base::FilePath result;\n'
+          '  if (!base::PathService::Get(base::DIR_LOCAL_APP_DATA, &result))\n'
+          '    return base::FilePath();\n\n'
+          f'  return result.AppendASCII("{BUNDLE}").AppendASCII("tasinma");\n'
+          '}\n\n' + start))
+    last = 'inline constexpr char kBraveBrowser[] = "Brave";\n'
+    swap(common / 'importer_constants.h', (last, last + 'inline constexpr char kBounceStudio[] = "Eski Bounce";\n'))
+    first = 'base::BlockingType::WILL_BLOCK);\n'
+    swap(browser / 'chrome_importer_list.cc',
+         (first, first + '#if BUILDFLAG(IS_WIN)\n'
+          '  AddChromeToProfiles(\n'
+          '      profiles,\n'
+          '      GetChromeSourceProfiles(GetBounceStudioFolder().Append(\n'
+          '          base::FilePath::StringType(FILE_PATH_LITERAL("Local State")))),\n'
+          '      GetBounceStudioFolder(), kBounceStudio, user_data_importer::TYPE_CHROME);\n'
+          '#endif\n'))
+
+
 def brand(core):
     shutil.copytree(HERE / 'branding', core / 'resources/branding', dirs_exist_ok=True)
 
@@ -189,6 +217,7 @@ def main():
     names(core)
     mac(tree) if (tree / 'sign_and_package_app.sh').exists() else windows(tree)
     servers(core)
+    moving(core)
     brand(core)
     patches(core)
     print('Bounce engine tree is ready.')

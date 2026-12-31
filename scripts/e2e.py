@@ -1989,6 +1989,123 @@ ask 3.36, not 4.04, what 5.40, your 5.66, country 5.94, can 6.48, do 6.70, for 6
 ask 8.24, what 8.64, you 8.90, can 9.22, do 9.44, for 9.68, your 9.84, country 10.08""".replace("\n", " ").split(", "))]
 
 
+FAKE_BROWSER = """class Sahte { static void Main(string[] a) {
+  string to = System.Environment.GetEnvironmentVariable("LOCALAPPDATA") + "\\\\Kuzuw\\\\Bounce\\\\acilan.txt";
+  System.IO.File.AppendAllText(to, "[" + string.Join("|", a) + "]\\n"); } }"""
+
+
+def own_browser():
+    """Kendi derlediğimiz tarayıcı kuruluyken: siteler onda açılır, taşınma klasörü okunur,
+    `bounce-studio:` yalnızca pencereyi açar. Yerine, çağrıldığı komutu yazan küçük bir program konur."""
+    import sqlite3
+    import winreg
+
+    door = r"Software\Classes\bounce-studio"
+    home = Path(os.environ["LOCALAPPDATA"]) / "Kuzuw" / "Bounce"
+    program, seen = home / "Application" / "chrome.exe", home / "acilan.txt"
+    if program.exists():
+        raise RuntimeError("Bu bilgisayarda gerçek tarayıcı kurulu, sahtesi üstüne yazılmaz")
+
+    def opened():
+        return seen.read_text("utf-8").split("\n")[:-1] if seen.exists() else []
+
+    def registered():
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, door + r"\shell\open\command") as key:
+                return winreg.QueryValueEx(key, "")[0]
+        except OSError:
+            return None
+
+    (DATA / "data").mkdir(exist_ok=True)
+    visits = [{"url": f"https://ornek{i}.com/ş?a={i}&b=1", "title": f"Sayfa {i} çok 'özel'", "visits": i + 1, "at": 1_790_000_000_000 + i} for i in range(900)]
+    (DATA / "data/history.json").write_text(json.dumps(visits), "utf-8")
+    (DATA / "data/browser.json").write_text(json.dumps({"favourites": [{"title": "Örnek & <b>", "url": "https://ornek.com/?a=1&b=2"}], "tabs": [{"url": TEST_PAGE, "title": "Kalan"}], "active": -1}), "utf-8")
+    app, _ = launch()
+    ui = studio()
+    before = invoke(ui, "browsers_get")
+    check("Tarayıcımız kurulu değilken hiçbir şey değişmiyor", before == {"list": [], "now": "eski"} and registered() is None and ui.eval("document.getElementById('new-tab').title") == "Yeni sekme (Ctrl + T)", [before, registered()])
+    stop(app)
+
+    source = home / "sahte.cs"
+    program.parent.mkdir(parents=True)
+    source.write_text(FAKE_BROWSER, "utf-8")
+    compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    subprocess.run([str(compiler), "/nologo", "/target:winexe", f"/out:{program}", str(source)], check=True)
+    try:
+        app, _ = launch()
+        pid, ui = app.pid, connect("tauri.localhost")
+        front = until(ui, "document.body.dataset.front === 'studio' && document.getElementById('new-tab').title.startsWith('Tarayıcıyı')", 25)
+        ui.eval("document.getElementById('new-tab').click()")
+        blank = wait(lambda: opened() == ["[]"], 10, 0.1)
+        # Başka programda tıklanan bağlantı: pencere tepsideyken gelir, öne çıkmadan tarayıcıya geçer.
+        close_to_tray(pid)
+        link = "https://example.com/yol?a=1&b=%22iki%22"
+        launch(link)[0].wait(15)
+        sent = wait(lambda: opened()[-1] == f"[{link}]", 10, 0.1)
+        time.sleep(1)
+        quiet_window = not visible(pid)
+        tabs = ui.eval("document.querySelectorAll('.web-tab').length")
+        check("Siteler ve bağlantılar kendi tarayıcımızda açılıyor", bool(front and blank and sent) and quiet_window and tabs == 0, [front, opened(), quiet_window, tabs])
+
+        # Web sayfasının çalabildiği kapı: ne yazarsa yazsın yalnızca pencere gelir.
+        command = wait(registered, 10, 0.2) or ""
+        count = len(opened())
+        song = MUSIC / "gece_v1.wav"
+        ui.eval("window.__gelen = 0; __TAURI_INTERNALS__.invoke('plugin:event|listen', { event: 'things', target: { kind: 'Any' }, handler: __TAURI_INTERNALS__.transformCallback(() => { window.__gelen++; }) })")
+        os.startfile(f"bounce-studio://al?dosya={song.as_posix()}")
+        shown = wait(lambda: visible(pid), 10, 0.1)
+        launch("--kapi", "bounce-studio:", "--al", str(song))[0].wait(15)
+        time.sleep(1.5)
+        idle = ui.eval("window.__gelen") == 0 and len(opened()) == count
+        check("Stüdyo adresi yalnızca pencereyi açıyor", '" --kapi "%1"' in command and bool(shown) and idle, [command, bool(shown), idle])
+
+        # Tarayıcının kendi düğmesi: şarkı gelir ama sorulmadan kütüphaneye girmez.
+        launch("--al", r"C:\Windows\win.ini", str(song), r"\\localhost\c$\a.wav")[0].wait(15)
+        asked = until(ui, "document.getElementById('toasts').innerText", 10) or ""
+        grab("studyoya-gonder.png")
+        arrived = ui.eval("import('/js/browser/downloads.js').then(d => d.downloads.list.filter(one => one.path.endsWith('.wav') || one.path.endsWith('.ini')).map(one => [one.path, Boolean(one.kept)]))")
+        check("Tarayıcıdan gelen şarkı önce soruluyor", "gece_v1.wav geldi" in asked and "Kütüphaneye al" in asked and arrived and arrived[0] == [str(song), False] and not any(".ini" in one[0] for one in arrived), [asked, arrived])
+
+        # Taşınma
+        ui.eval("document.getElementById('look').click()")
+        time.sleep(0.5)
+        click(ui, "Tarayıcı")
+        time.sleep(0.5)
+        click(ui, "Hazırla")
+        until(ui, "document.querySelector('.settings ol') !== null", 15)
+        grab("tasinma.png")
+        folder = Path(os.environ["LOCALAPPDATA"]) / DATA.name / "tasinma"
+        base = sqlite3.connect(folder / "Default/History")
+        sound = base.execute("PRAGMA integrity_check").fetchall()
+        rows = base.execute("SELECT u.url, u.title, v.visit_time, u.visit_count FROM urls u JOIN visits v ON u.id = v.url WHERE hidden = 0 AND (transition & 0x20000000) != 0 ORDER BY u.id").fetchall()
+        base.close()
+        marks = json.loads((folder / "Default/Bookmarks").read_text("utf-8"))["roots"]["bookmark_bar"]["children"]
+        page = (folder / "favoriler.html").read_text("utf-8")
+        fine = sound == [("ok",)] and len(rows) == 900 and rows[0] == (visits[0]["url"], visits[0]["title"], (1_790_000_000_000 + 11_644_473_600_000) * 1000, 1)
+        named = [one["name"] for one in marks] == ["Örnek & <b>"] and 'HREF="https://ornek.com/?a=1&amp;b=2"' in page
+        check("Taşınma klasörü okunuyor", fine and named and (folder / "Bounce.bounce-tema").is_file(), [sound, len(rows), rows[:1], marks[:1]])
+        click(ui, "Dosyaları sil")
+        check("Taşınma dosyaları siliniyor", bool(wait(lambda: not folder.exists(), 5, 0.1)))
+
+        # Eskiye dönüş
+        count = len(opened())
+        ui.eval("(() => { const s = document.querySelector('[aria-label=\"Siteleri kim açsın\"]'); s.value = 'eski'; s.dispatchEvent(new Event('change')); })()")
+        until(ui, "document.getElementById('new-tab').title.startsWith('Yeni sekme') && document.querySelectorAll('.web-tab').length === 1", 5)
+        ui.eval(f"{TABS}.then(t => void t.open({json.dumps(TEST_PAGE)}))")
+        inside = connect("example.com")
+        check("Eski yerleşik tarayıcıya dönülüyor", bool(inside) and len(opened()) == count and ui.eval("document.querySelectorAll('.web-tab').length") == 2, opened())
+        stop(app)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+        (DATA / "data/browser.json").write_text("{}", "utf-8")
+        (DATA / "data/history.json").unlink(missing_ok=True)
+        for part in (r"\shell\open\command", r"\shell\open", r"\shell", r"\DefaultIcon", ""):
+            try:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, door + part)
+            except OSError:
+                pass
+
+
 def timing():
     """Zamanı bozulmuş sözler düğmeyle sese oturur; kelime düzeltmek zamanları bozmaz."""
     song = str(MUSIC / "jfk.mp3")
@@ -2224,6 +2341,7 @@ if os.environ.get("SOZ") or "Şarkı sözü" in ONLY:
 step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)
+step("Kendi tarayıcımız", own_browser)
 step("Sekmeler ve tepsi", session)
 step("Her sayfa", everywhere)
 # Bundan sonrası verisi D diskinde olan bir Bounce'ta sınanır.
