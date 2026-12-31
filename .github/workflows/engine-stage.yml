@@ -1,0 +1,47 @@
+name: Engine stage (Chromium)
+# One six-hour slice of the Chromium build. The tree travels to the next slice as an artifact.
+on:
+  workflow_call:
+    inputs:
+      from-artifact: { required: true, type: boolean }
+    outputs:
+      finished: { value: "${{ jobs.stage.outputs.finished }}" }
+      packaged: { value: "${{ jobs.stage.outputs.packaged }}" }
+permissions: { contents: read }
+jobs:
+  stage:
+    runs-on: windows-2025
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+      packaged: ${{ steps.pack.outputs.done }}
+    steps:
+      # helium-windows a2c0cdd = Helium 0.23.4.1, Chromium 159.0.8154.112
+      - uses: actions/checkout@v4
+        with:
+          repository: imputnet/helium-windows
+          ref: a2c0cdd211aee6263fe5c26de1af7702d48d2a2a
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with: { path: bounce-src, persist-credentials: false }
+      - name: Make it Bounce
+        shell: bash
+        run: python bounce-src/engine/chromium/prepare.py . && rm -rf bounce-src
+      - uses: ./.github/actions/prepare-environment
+      - uses: ./.github/actions/stage
+        id: stage
+        with:
+          from_artifact: ${{ inputs.from-artifact }}
+          package_here: true
+      - name: Package
+        id: pack
+        if: steps.stage.outputs.package_here == 'true'
+        shell: bash
+        working-directory: C:\helium-windows
+        run: |
+          python package.py
+          mkdir -p /c/paket && cp build/bounce-browser_* /c/paket/ && ls -la /c/paket
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.pack.outputs.done == 'true'
+        with: { name: bounce-browser, path: 'C:\paket\*', retention-days: 30, compression-level: 0 }

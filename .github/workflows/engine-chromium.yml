@@ -1,0 +1,100 @@
+name: Engine (Chromium)
+# Bounce's own browser, compiled from source on free GitHub runners. Takes a day or more.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  build-1:
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: false }
+  build-2:
+    needs: build-1
+    if: needs.build-1.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-3:
+    needs: build-2
+    if: needs.build-2.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-4:
+    needs: build-3
+    if: needs.build-3.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-5:
+    needs: build-4
+    if: needs.build-4.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-6:
+    needs: build-5
+    if: needs.build-5.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-7:
+    needs: build-6
+    if: needs.build-6.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-8:
+    needs: build-7
+    if: needs.build-7.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-9:
+    needs: build-8
+    if: needs.build-8.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-10:
+    needs: build-9
+    if: needs.build-9.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-11:
+    needs: build-10
+    if: needs.build-10.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-12:
+    needs: build-11
+    if: needs.build-11.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-13:
+    needs: build-12
+    if: needs.build-12.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+  build-14:
+    needs: build-13
+    if: needs.build-13.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+
+  # Only when the last slice finished compiling too late to package in the same job.
+  package:
+    needs: [build-1, build-2, build-3, build-4, build-5, build-6, build-7, build-8, build-9, build-10, build-11, build-12, build-13, build-14]
+    if: ${{ !cancelled() && !failure() && !contains(join(needs.*.outputs.packaged, ','), 'true') }}
+    uses: ./.github/workflows/engine-stage.yml
+    with: { from-artifact: true }
+
+  try-it:
+    needs: [build-1, build-2, build-3, build-4, build-5, build-6, build-7, build-8, build-9, build-10, build-11, build-12, build-13, build-14, package]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: windows-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: bounce-browser, path: paket }
+      - run: pip install pillow websocket-client
+      - run: python engine/chromium/try_it.py paket sonuc
+      - name: Keep the results
+        if: always()
+        shell: bash
+        run: |
+          cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "engine ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/engine-results

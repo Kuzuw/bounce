@@ -1,0 +1,6 @@
+// Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only.
+
+CANVAS_DIMENSIONS, 56,
+ROUND_RECT, 7, 5, 11, 46, 5.5f,
+NEW_PATH,
+CIRCLE, 36, 36, 15
