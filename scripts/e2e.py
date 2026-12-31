@@ -2395,7 +2395,8 @@ def updates():
 
 
 def step(name, action):
-    if ONLY and name not in ONLY:
+    # Adında virgül olan adım, virgülden önceki kısmıyla seçilir.
+    if ONLY and name.split(",")[0] not in ONLY:
         return
     try:
         action()
