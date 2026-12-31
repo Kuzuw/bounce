@@ -62,9 +62,14 @@ jobs:
       - name: Windows toolchain
         run: |
           mkdir -p ~/win-cross && cd engine
-          aria2c -q "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/gecko.cache.level-3.toolchains.v3.linux64-wine.latest/artifacts/public/build/wine.tar.zst" -o wine.tar.zst
+          aria2c -q --timeout=60 --max-tries=5 "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/gecko.cache.level-3.toolchains.v3.linux64-wine.latest/artifacts/public/build/wine.tar.zst" -o wine.tar.zst
           tar --zstd -xf wine.tar.zst -C ~/win-cross && rm wine.tar.zst
-          ./mach python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml ~/win-cross/vs2026
+          # Microsoft's server sometimes stops answering in the middle.
+          for turn in 1 2 3; do
+            rm -rf ~/win-cross/vs2026
+            timeout 600 ./mach python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml ~/win-cross/vs2026 && break
+            test $turn != 3
+          done
           chmod -R +x ~/win-cross/vs2026
       - name: Our changes
         run: npm run import -- --verbose

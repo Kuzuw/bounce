@@ -11,7 +11,10 @@
       "vendor/mac/*": "motor/",
       "../LICENSE": "LICENSE.txt",
       "../LICENSES.txt": "LICENSES.txt",
-      "../THIRD-PARTY.md": "THIRD-PARTY.txt"
+      "../THIRD-PARTY.md": "THIRD-PARTY.txt",
+      "vendor/motor/*": null,
+      "vendor/mp3/*": null,
+      "vendor/harf/*": null
     },
     "macOS": {
       "minimumSystemVersion": "13.3",
