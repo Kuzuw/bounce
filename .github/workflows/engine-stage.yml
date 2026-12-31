@@ -27,6 +27,11 @@ jobs:
       - name: Make it Bounce
         shell: bash
         run: python bounce-src/engine/chromium/prepare.py . && rm -rf bounce-src
+      # Throwaway build machine: scanning half a million source files doubles the unpacking time.
+      - name: Leave the build folder out of virus scans
+        shell: pwsh
+        continue-on-error: true
+        run: Add-MpPreference -ExclusionPath 'C:\helium-windows', $env:TEMP
       - uses: ./.github/actions/prepare-environment
       - uses: ./.github/actions/stage
         id: stage
