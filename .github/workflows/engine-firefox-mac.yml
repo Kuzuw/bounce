@@ -1,0 +1,37 @@
+name: Engine (Firefox, macOS)
+# The Firefox edition for Macs: compiled on Linux, signed and packed on a Mac. Free runners only, no secrets.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  mac-files:
+    runs-on: macos-latest
+    steps:
+      # Zen 1.28b, Firefox 162.0.2; the same commit as in engine-firefox-mac-try.yml
+      - uses: actions/checkout@v4
+        with: { repository: zen-browser/desktop, ref: c5fdd56625e236eb8d309b9cad5fdfc4fbd4b70a, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: bounce-src, persist-credentials: false }
+      - uses: actions/cache@v4
+        id: sdk
+        with: { path: ~/mac-sdk/MacOSX.sdk.tar.gz, key: "mac-sdk-${{ hashFiles('scripts/fetch_macos_sdk.py') }}" }
+      - name: macOS SDK, from Apple
+        if: steps.sdk.outputs.cache-hit != 'true'
+        run: |
+          python3 scripts/fetch_macos_sdk.py ~/mac-sdk/MacOSX.sdk
+          COPYFILE_DISABLE=1 tar --no-xattrs -czf ~/mac-sdk/MacOSX.sdk.tar.gz -C ~/mac-sdk MacOSX.sdk
+      - name: App icon
+        run: |
+          mkdir -p ikon/resources && cp -R bounce-src/engine/chromium/branding-mac ikon/resources/assets
+          cd ikon && bash ../bounce-src/engine/chromium/mac_icon.sh
+          mkdir ../mac-files && cp resources/assets/Assets.car ~/mac-sdk/MacOSX.sdk.tar.gz ../mac-files/
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-files, path: 'mac-files/*', retention-days: 5, compression-level: 0, if-no-files-found: error }
+  build:
+    needs: mac-files
+    strategy:
+      fail-fast: false
+      # One after the other: Apple silicon first, and both share the 10 GB compiler cache.
+      max-parallel: 1
+      matrix: { arch: [aarch64, x86_64] }
+    uses: ./.github/workflows/engine-firefox-mac-arch.yml
+    with: { arch: "${{ matrix.arch }}" }

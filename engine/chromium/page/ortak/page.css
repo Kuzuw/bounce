@@ -1,0 +1,40 @@
+/* Chromium sürümünün sayfalarına özel olan; gerisi ui/style.css ve ui/browser.css'ten gelir. */
+body { background: var(--ink); }
+a.favourite { border: 1px solid transparent; color: var(--dim); text-decoration: none; border-radius: var(--radius); cursor: pointer; }
+a.favourite:hover { color: var(--text); }
+.favourite .face svg { width: calc(var(--tile-size) * 0.42); height: calc(var(--tile-size) * 0.42); }
+.favourite { overflow-wrap: normal; }
+.favourite > span:last-child { white-space: nowrap; }
+.favourite.drop .face { box-shadow: 0 0 0 2px var(--vivid); }
+.whole { white-space: nowrap; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--vivid); }
+.own-theme { position: relative; }
+.own-theme > .icon { position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; opacity: 0; }
+.own-theme:is(:hover, :focus-within) > .icon { opacity: 1; }
+.own-theme > .icon svg { width: 13px; height: 13px; }
+.tailor .swatch { width: 26px; height: 26px; opacity: 1; }
+.tailor .swatches-row { gap: 7px; }
+.tailor .switch { flex-wrap: wrap; max-width: 100%; }
+.tailor .switch button { padding: 0 11px; }
+.tailor p.dim { font-size: 13px; }
+.tailor form.row input { flex: 1; }
+
+/* Kurulum */
+.imports { display: grid; }
+.imports .list-row { min-height: 52px; }
+.imports .list-row button { flex: none; }
+.welcome .step .imports button { height: 34px; padding: 0 14px; }
+.welcome .fetched { margin: 0; }
+.welcome .note { display: flex; align-items: center; gap: 10px; color: var(--dim); }
+.welcome .note svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--vivid); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.layouts .window { --ground: var(--ink); --accent: var(--lime); position: relative; height: 82px; padding: 0; border: 1px solid var(--line); background: var(--rail); }
+.layouts .window i { position: absolute; border-radius: 3px; background: var(--dim); opacity: 0.55; }
+.layouts .window i.on { background: var(--vivid); opacity: 1; }
+.layouts .window b { position: absolute; border-radius: 4px 4px 0 0; background: var(--ink); }
+.welcome .step .look { text-align: center; white-space: normal; }
+.welcome .step .look > span:last-child { justify-self: center; align-self: center; }
+
+/* Açık zeminde beyaz kutular zemine karışmasın */
+.daylight:is([data-where-look="hap"], [data-where-look="kose"]) .ask input:not([type="range"], [type="checkbox"], [type="color"], :focus) { box-shadow: inset 0 0 0 1px var(--line); }
+.daylight:not([data-tile-look="bos"], [data-tile-look="kart"]) .favourite:not(.add) .face, .daylight[data-tile-look="kart"] .favourite:not(.add), .daylight :is(.tailor-open, .tailor .switch) { box-shadow: inset 0 0 0 1px var(--line); }

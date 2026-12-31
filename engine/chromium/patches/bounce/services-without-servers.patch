@@ -1,0 +1,270 @@
+# Bounce runs no servers. Extensions come straight from the Chrome Web Store, dictionaries (off by
+# default) from Google's public address, uBlock Origin's lists from their own authors.
+# Everything else that needed one of Helium's servers stays off for good.
+
+--- a/chrome/browser/extensions/updater/chrome_update_client_config.cc
++++ b/chrome/browser/extensions/updater/chrome_update_client_config.cc
+@@ -178,7 +178,7 @@ void ExtensionActivityDataService::OnExtensionPrefsWillBeDestroyed(
+   extension_prefs_ = nullptr;
+ }
+ 
+-// Store extensions are checked through Helium services, which only need to
++// Store extensions are checked at the store itself, which only needs to
+ // know which extensions to check. Rebuild each request from their ids,
+ // versions and update check flags, leaving out everything else that
+ // update_client would say about the device, browser, profile, and how the
+@@ -193,6 +193,12 @@ class MinimalProtocolSerializer final
+     minimal.session_id = request.session_id;
+     minimal.request_id = request.request_id;
+     minimal.updatername = request.updatername;
++    // The store picks a package that fits the browser. Same values for everyone,
++    // like in UpdateQueryParams::CRX_DUMMY.
++    minimal.updaterversion = request.updaterversion;
++    minimal.prodversion = request.prodversion;
++    minimal.operating_system = "win";
++    minimal.arch = "x64";
+     for (const auto& app : request.apps) {
+       auto& minimal_app = minimal.apps.emplace_back();
+       minimal_app.app_id = app.app_id;
+@@ -270,7 +276,7 @@ std::vector<GURL> ChromeUpdateClientConfig::UpdateUrl() const {
+   if (!prefs) {
+     return {};
+   }
+-  return {helium::GetExtensionUpdateURL(*prefs)};
++  return {helium::GetExtensionUpdateServiceURL(*prefs)};
+ }
+ 
+ std::vector<GURL> ChromeUpdateClientConfig::PingUrl() const {
+@@ -392,8 +398,7 @@ bool ChromeUpdateClientConfig::EnabledCupSigning() const {
+   if (url_override_.has_value()) {
+     return false;
+   }
+-  // Helium's extension proxy doesn't sign its answers with CUP yet.
+-  return false;
++  return impl_.EnabledCupSigning();
+ }
+ 
+ PrefService* ChromeUpdateClientConfig::GetPrefService() const {
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -1797,7 +1797,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+   BrowserProcessImpl::RegisterPrefs(registry);
+   registry->RegisterIntegerPref(
+       prefs::kHeliumCrashReportingMode,
+-      static_cast<int>(helium::CrashReportingMode::kAsk));
++      static_cast<int>(helium::CrashReportingMode::kDisabled));
+   ChromeContentBrowserClient::RegisterLocalStatePrefs(registry);
+ #if BUILDFLAG(CHROME_FOR_TESTING)
+   chrome_for_testing::RegisterPrefs(registry);
+--- a/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
++++ b/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+@@ -291,7 +291,7 @@ GURL SpellcheckHunspellDictionary::GetDictionaryURL() {
+     }
+ 
+     return helium::GetSpellcheckURL(*prefs)
+-            .Resolve(bdict_file);
++            .Resolve(base::ToLowerASCII(bdict_file));
+   }
+ 
+ fail:
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -273,7 +273,7 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
+     registry->RegisterBooleanPref(prefs::kHeliumServicesEnabled, false);
+     registry->RegisterBooleanPref(prefs::kHeliumBangsEnabled, true);
+     registry->RegisterBooleanPref(prefs::kHeliumExtProxyEnabled, true);
+-    registry->RegisterBooleanPref(prefs::kHeliumSpellcheckEnabled, true);
++    registry->RegisterBooleanPref(prefs::kHeliumSpellcheckEnabled, false);
+     registry->RegisterStringPref(prefs::kHeliumServicesOrigin, "");
+     registry->RegisterBooleanPref(prefs::kHeliumDidOnboarding, false);
+     registry->RegisterBooleanPref(prefs::kHeliumServicesConsented, false);
+--- a/components/helium_services/helium_services_helpers.cc
++++ b/components/helium_services/helium_services_helpers.cc
+@@ -40,6 +40,16 @@ constexpr const char kUpdatePath[] =
+ constexpr const char kUpdateServerUrlCommandLine[] = "custom-update-server-url";
+ #endif
+ 
++// Google's public addresses. Bounce has no server in between, so each one is only
++// used while its own switch in settings is on.
++constexpr char kWebstoreCrxURL[] =
++    "https://clients2.google.com/service/update2/crx";
++constexpr char kWebstoreUpdateServiceURL[] =
++    "https://update.googleapis.com/service/update2/json";
++constexpr char kWebstoreApiURL[] = "https://chromewebstore.googleapis.com/";
++constexpr char kDictionariesURL[] =
++    "https://redirector.gvt1.com/edgedl/chrome/dict/";
++
+ std::optional<GURL> GetValidUserOverridenURL(std::string_view user_url_) {
+     if (user_url_.empty()) {
+         return std::nullopt;
+@@ -78,18 +88,17 @@ GURL GetDummyURL() {
+ }
+ 
+ bool ShouldAccessServices(const PrefService& prefs) {
+-    return prefs.GetBoolean(prefs::kHeliumServicesEnabled) &&
+-           prefs.GetBoolean(prefs::kHeliumServicesConsented);
++    // Bounce runs no servers. Everything that would need one stays off, whatever
++    // an old or synced profile says.
++    return false;
+ }
+ 
+ bool ShouldAccessExtensionService(const PrefService& prefs) {
+-    return ShouldAccessServices(prefs) &&
+-            prefs.GetBoolean(prefs::kHeliumExtProxyEnabled);
++    return prefs.GetBoolean(prefs::kHeliumExtProxyEnabled);
+ }
+ 
+ bool ShouldAccessDictionaryService(const PrefService& prefs) {
+-    return ShouldAccessServices(prefs) &&
+-            prefs.GetBoolean(prefs::kHeliumSpellcheckEnabled);
++    return prefs.GetBoolean(prefs::kHeliumSpellcheckEnabled);
+ }
+ 
+ bool ShouldFetchBangs(const PrefService& prefs) {
+@@ -98,8 +107,7 @@ bool ShouldFetchBangs(const PrefService& prefs) {
+ }
+ 
+ bool ShouldAccessUpdateService(const PrefService& prefs) {
+-  return ShouldAccessServices(prefs) &&
+-         prefs.GetBoolean(prefs::kHeliumUpdateFetchingEnabled);
++  return prefs.GetBoolean(prefs::kHeliumUpdateFetchingEnabled);
+ }
+ 
+ bool ShouldAccessComponentUpdateService(const PrefService& prefs) {
+@@ -109,8 +117,7 @@ bool ShouldAccessComponentUpdateService(const PrefService& prefs) {
+ }
+ 
+ bool ShouldAccessUBlockAssets(const PrefService& prefs) {
+-    return ShouldAccessServices(prefs) &&
+-            prefs.GetBoolean(prefs::kHeliumUBlockAssetsEnabled);
++    return prefs.GetBoolean(prefs::kHeliumUBlockAssetsEnabled);
+ }
+ 
+ bool ShouldAccessPushService(const PrefService& prefs) {
+@@ -128,7 +135,15 @@ GURL GetExtensionUpdateURL(const PrefService& prefs) {
+         return GetDummyURL();
+     }
+ 
+-    return GetServicesBaseURL(prefs).Resolve("/ext/");
++    return GURL(kWebstoreCrxURL);
++}
++
++GURL GetExtensionUpdateServiceURL(const PrefService& prefs) {
++    if (!ShouldAccessExtensionService(prefs)) {
++        return GetDummyURL();
++    }
++
++    return GURL(kWebstoreUpdateServiceURL);
+ }
+ 
+ GURL GetWebstoreSnippetURL(const PrefService& prefs, std::string_view id) {
+@@ -136,8 +151,8 @@ GURL GetWebstoreSnippetURL(const PrefService& prefs, std::string_view id) {
+         return GetDummyURL();
+     }
+ 
+-    return GetServicesBaseURL(prefs).Resolve(
+-        base::StringPrintf("/ext/cws_snippet?id=%s", id));
++    return GURL(kWebstoreApiURL)
++        .Resolve(base::StringPrintf("/v2/items/%s:fetchItemSnippet", id));
+ }
+ 
+ GURL GetSpellcheckURL(const PrefService& prefs) {
+@@ -145,7 +160,7 @@ GURL GetSpellcheckURL(const PrefService& prefs) {
+         return GetDummyURL();
+     }
+ 
+-    return GetServicesBaseURL(prefs).Resolve("/dict/");
++    return GURL(kDictionariesURL);
+ }
+ 
+ GURL GetBrowserUpdateURL(const PrefService& prefs) {
+--- a/components/helium_services/helium_services_helpers.h
++++ b/components/helium_services/helium_services_helpers.h
+@@ -35,6 +35,7 @@ COMPONENT_EXPORT(HELIUM) bool ShouldAccessConnectivityCheck(const PrefService& p
+ COMPONENT_EXPORT(HELIUM) GURL GetServicesBaseURL(const PrefService& prefs);
+ COMPONENT_EXPORT(HELIUM) GURL GetDummyURL();
+ COMPONENT_EXPORT(HELIUM) GURL GetExtensionUpdateURL(const PrefService& prefs);
++COMPONENT_EXPORT(HELIUM) GURL GetExtensionUpdateServiceURL(const PrefService& prefs);
+ COMPONENT_EXPORT(HELIUM) GURL GetWebstoreSnippetURL(const PrefService& prefs, std::string_view id);
+ COMPONENT_EXPORT(HELIUM) GURL GetSpellcheckURL(const PrefService& prefs);
+ COMPONENT_EXPORT(HELIUM) GURL GetBrowserUpdateURL(const PrefService& prefs);
+--- a/components/update_client/update_query_params.cc
++++ b/components/update_client/update_query_params.cc
+@@ -87,7 +87,12 @@ UpdateQueryParamsDelegate* g_delegate = nullptr;
+ // static
+ std::string UpdateQueryParams::Get(ProdId prod) {
+   if (prod == CRX_DUMMY) {
+-    return "os=win&arch=x64&prod=chromecrx&acceptformat=crx3,puff";
++    // The store answers with an empty page when it does not know the version.
++    // The major one is enough, and the user agent already has it.
++    return absl::StrFormat(
++        "os=win&arch=x64&prod=chromecrx&prodversion=%s.0.0.0"
++        "&acceptformat=crx3,puff",
++        version_info::GetMajorVersionNumber());
+   }
+ 
+   return absl::StrFormat("os=%s&arch=%s&prod=%s%s&acceptformat=crx3,puff", kOs,
+--- a/extensions/browser/api/storage/storage_frontend.cc
++++ b/extensions/browser/api/storage/storage_frontend.cc
+@@ -294,8 +294,9 @@ void StorageFrontend::OnReadFinished(
+       base::DictValue* adminSettings = get_result.data->FindDict("adminSettings");
+ 
+       if (!adminSettings->Find("assetsBootstrapLocation")) {
+-        adminSettings->Set("assetsBootstrapLocation",
+-          base::Value(helium::GetUBlockAssetsURL(*profile_->GetPrefs()).spec()));
++        // A list of public addresses that ships with the browser. The one inside
++        // the extension has none, so the filters would never be updated.
++        adminSettings->Set("assetsBootstrapLocation", "/assets/@LISTS@.json");
+       }
+     }
+   }
+--- a/extensions/browser/pending_extension_manager.cc
++++ b/extensions/browser/pending_extension_manager.cc
+@@ -218,7 +218,6 @@ bool PendingExtensionManager::AddFromExternalFile(
+ 
+ std::list<std::string> PendingExtensionManager::GetPendingIdsForUpdateCheck() {
+   std::list<std::string> result;
+-  const GURL baseUrl = extension_urls::GetWebstoreUpdateUrl();
+ 
+   for (auto& it : pending_extensions_) {
+     ManifestLocation install_source = it.second.install_source();
+@@ -232,7 +231,13 @@ std::list<std::string> PendingExtensionManager::GetPendingIdsForUpdateCheck() {
+       continue;
+     }
+ 
+-    if (it.second.update_url().host() == baseUrl.host()) {
++    if (extension_urls::IsWebstoreUpdateUrl(it.second.update_url())) {
++      // Put there by other programs or by Chromium itself, not by the user.
++      if (install_source == ManifestLocation::kExternalPrefDownload ||
++          install_source == ManifestLocation::kExternalComponent) {
++        continue;
++      }
++
+       Profile* profile = Profile::FromBrowserContext(context_.get());
+       PrefService* prefs = profile->GetPrefs();
+ 
+--- a/extensions/common/extension_urls.cc
++++ b/extensions/common/extension_urls.cc
+@@ -16,6 +16,7 @@
+ #include "extensions/common/constants.h"
+ #include "extensions/common/extension_id.h"
+ #include "extensions/common/extensions_client.h"
++#include "extensions/common/manifest_handlers/manifest_url_patcher.h"
+ #include "net/base/url_util.h"
+ #include "url/gurl.h"
+ #include "url/origin.h"
+@@ -155,6 +156,14 @@ bool IsWebstoreOrigin(const url::Origin& origin) {
+ }
+ 
+ bool IsWebstoreUpdateUrl(const GURL& update_url) {
++  // The real address, once a check has been pointed at it. Without this it would
++  // get cookies and the package would not need the store's signature.
++  const GURL original_url = GetOriginalWebstoreUpdateUrl();
++  if (update_url.host() == original_url.host() &&
++      update_url.path() == original_url.path()) {
++    return true;
++  }
++
+   GURL store_url = GetWebstoreUpdateUrl();
+   return (update_url.host() == store_url.host() &&
+           update_url.path() == store_url.path());

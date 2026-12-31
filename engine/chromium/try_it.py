@@ -17,6 +17,7 @@ import websocket
 from PIL import ImageGrab
 
 PORT = 9333
+PAGE, UBLOCK = 'gimjdokmhchomddhbgcigkmnfkneejig', 'blockjmkbacgjkknlgpkjjiijinjdanf'
 packages, results = Path(sys.argv[1]), Path(sys.argv[2])
 results.mkdir(exist_ok=True)
 found, numbers = [], itertools.count(1)
@@ -42,6 +43,10 @@ def cdp(target, method, **params):
         return answer.get('result', answer)
     finally:
         link.close()
+
+
+def js(target, code):
+    return cdp(target, 'Runtime.evaluate', expression=code, awaitPromise=True, returnByValue=True).get('result', {}).get('value')
 
 
 def visit(url, name, wait=5):
@@ -77,11 +82,20 @@ try:
                       ('chrome://extensions', 'uzantilar')):
         _, text = visit(url, name)
         check(f'{name}: opens and never says Helium', text and 'Helium' not in text, text[:600])
+    target, _ = visit('chrome://newtab', 'yeni-sekme-bounce')
+    check('New tab is our own page', js(target, "document.querySelector('.stage') ? chrome.runtime.id : ''") == PAGE)
+    check('Our page reads the window layout', js(target, "import('/js/frame.js').then((m) => m.here() && m.frame('layout') !== undefined)"))
+    for name, file in (('Şeker', 'skin-seker'), ('Kulüp', 'skin-kulup'), ('Bounce', 'skin-bounce')):
+        js(target, f"import('/js/skin.js').then((m) => m.wearLook('{name}', false))")
+        time.sleep(3)
+        ImageGrab.grab().save(results / f'{file}.png')
+        same = js(target, "import('/js/frame.js').then((m) => new Promise((done) => chrome.settingsPrivate.getPref(m.SKIN, (pref) => done(pref.value === m.frame('skin')))))")
+        check(f'The window wears {name}', same, 'compare the tab strip in the picture')
     target, text = visit('https://example.com', 'site')
     check('A site opens', 'Example Domain' in text, text[:200])
     agent = cdp(target, 'Runtime.evaluate', expression='navigator.userAgent')['result']['value']
     check('Looks like a normal browser to sites', 'Chrome/' in agent and 'Bounce' not in agent, agent)
-    blockers = [t['url'] for t in ask('/json') if t['url'].startswith('chrome-extension')]
+    blockers = [t['url'] for t in ask('/json') if t['url'].startswith(f'chrome-extension://{UBLOCK}')]
     check('uBlock Origin is inside', blockers, blockers)
     time.sleep(20)
 finally:

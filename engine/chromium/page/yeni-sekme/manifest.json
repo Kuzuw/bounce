@@ -1,0 +1,13 @@
+{
+  "name": "Bounce",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzsLqb/imJeyuo/ApXSK1i+CdrlPg27bc5rZ74Mz55ZwEd4qzTlFoQiY5vZOFVW6Mj7jUp5P3rv1aLE1w3AAtxMbSP4Ul2No9Al4ZLKP3prrqPZbuYFrPhx2zSyFMMwuhaQ7CjCOUOMEnKDs6QYBXqiXCoetDhE+5aaRYJnXjI32WbyyyFVJ+jdL7QXbseGEnMV/fi07cKcRjJbFGcANKa7TET6aM78E3DzBWgU5O8U96BT8hpwD5TDC9hj1N1pXIEtOT83ge3wH9u1WFVgkLyqjUCxLGS6ld6Sxk1xYChMftlQtePlT/Ylid43TrAAmfuJd2lXdjJ/R60Aqj229r9wIDAQAB",
+  "version": "1.0",
+  "manifest_version": 3,
+  "description": "Bounce's new tab page",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "chrome_url_overrides": { "newtab": "index.html" },
+  "permissions": ["bookmarks", "favicon", "history", "search", "settingsPrivate", "storage", "tabs", "topSites", "unlimitedStorage"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'"
+  }
+}

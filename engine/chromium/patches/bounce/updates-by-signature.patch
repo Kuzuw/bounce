@@ -1,0 +1,51 @@
+# Lets the updater of installations for all users work without a code signing certificate.
+# See docs/engine/UPDATES.md.
+
+--- a/chrome/installer/helium_update_helper/helium_update_helper_internal.h
++++ b/chrome/installer/helium_update_helper/helium_update_helper_internal.h
+@@ -39,7 +39,8 @@ std::wstring LocalizedString(int base_message_id);
+ bool IsAcceptablePayloadPath(const base::FilePath& path);
+ 
+ // Returns true if the payload is Authenticode-trusted AND either signed by
+-// Helium's organization or carrying a valid EdDSA signature.
++// Helium's organization or carrying a valid EdDSA signature. Builds without an
++// organization need the EdDSA signature and skip Authenticode.
+ // - `file` is the open handle to the payload at `path`.
+ // - `signature_b64` is the base64 ed25519 detached signature of `bytes`.
+ bool VerifyPayload(HANDLE file,
+--- a/chrome/installer/helium_update_helper/payload_verifier.cc
++++ b/chrome/installer/helium_update_helper/payload_verifier.cc
+@@ -9,6 +9,7 @@
+ #include <wintrust.h>
+ 
+ #include <iterator>
++#include <string_view>
+ #include <utility>
+ 
+ #include "base/base64.h"
+@@ -22,6 +23,11 @@ namespace helium_updater {
+ 
+ namespace {
+ 
++// Bounce has no code signing certificate, so builds leave this empty.
++bool HasAuthenticodeOrg() {
++  return !std::wstring_view(HELIUM_AUTHENTICODE_ORG).empty();
++}
++
+ bool SignerOrgMatches(PCCERT_CONTEXT cert) {
+   wchar_t org[std::size(HELIUM_AUTHENTICODE_ORG) + 1] = {};
+   ::CertGetNameStringW(cert, CERT_NAME_ATTR_TYPE, 0,
+@@ -105,6 +111,13 @@ bool VerifyPayload(HANDLE file,
+                    const base::FilePath& path,
+                    base::span<const uint8_t> bytes,
+                    const std::string& signature_b64) {
++  // Without a certificate Windows would refuse every installer of ours, and an
++  // empty name would match any signer that has none. The EdDSA signature decides
++  // alone then: only the holder of the private key can make one.
++  if (!HasAuthenticodeOrg()) {
++    return VerifyEdDSA(bytes, signature_b64);
++  }
++
+   auto [trusted, org_matches] = VerifyAuthenticode(file, path.value());
+   if (!trusted) {
+     return false;

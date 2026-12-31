@@ -83,7 +83,8 @@ jobs:
       - name: Compile
         id: build
         run: |
-          left=$(( 5*3600 + 1200 - ($(date +%s) - STARTED) ))
+          # Packing 40 languages takes a while too, and the job ends at six hours sharp.
+          left=$(( 5*3600 - ($(date +%s) - STARTED) ))
           code=0
           timeout --signal=INT --kill-after=60 "$left" bash .github/workflows/src/release-build.sh > /tmp/derleme.log 2>&1 || code=$?
           tail -c 6000 /tmp/derleme.log
@@ -95,7 +96,9 @@ jobs:
         run: |
           ZEN_RELEASE=1 npm run package
           ls -la dist
-          mkdir paket && cp dist/*.zip dist/*.installer.exe paket/
+          # dist also holds a JavaScript shell, .xpt files, a stub installer that downloads, and every installer twice.
+          mkdir paket && cp dist/bouncegecko-*.en-US.win64.zip dist/bouncegecko.installer.exe paket/
+          unzip -l paket/*.zip | grep -q ' bouncegecko/bouncegecko.exe$'
       - uses: actions/upload-artifact@v4
         if: steps.build.outputs.finished == 'true'
         with: { name: bounce-gecko, path: 'paket/*', retention-days: 30, compression-level: 0 }
