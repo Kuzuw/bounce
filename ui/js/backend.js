@@ -19,8 +19,8 @@ export const onSlow = (handler) => { tell = handler; if (slow) handler(slow); };
 
 const HOME = /^(?:https?:\/\/ipc\.|ipc:\/\/)localhost\//;
 const send = window.fetch.bind(window);
-/** Uzantıların süzgeçleri komut adına takılmasın diye adın her harfi %XX yazılır; Tauri Rust'ta çözer. Mac'in WebKit'i böyle yazılmış adresi bozuyor, orada düz gider. */
-const hidden = (home, name) => (home.startsWith('ipc:') ? home + encodeURIComponent(name) : home + Array.from(new TextEncoder().encode(name), (byte) => tx`%${byte.toString(16).padStart(2, '0')}`).join(''));
+/** Uzantıların süzgeçleri komut adına takılmasın diye adın her harfi %XX yazılır; Tauri Rust'ta çözer. Mac'te uzantı yok, orada düz gider. */
+const hidden = (home, name) => (home.startsWith('ipc:') ? home + encodeURIComponent(name) : home + Array.from(new TextEncoder().encode(name), (byte) => `%${byte.toString(16).padStart(2, '0')}`).join(''));
 window.fetch = async (address, options) => {
   const home = typeof address === 'string' && HOME.exec(address)?.[0];
   if (!home) return send(address, options);

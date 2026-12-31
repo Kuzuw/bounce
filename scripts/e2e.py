@@ -2037,8 +2037,9 @@ def english():
         found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t) && t !== 'Türkçe')")
         if found:
             left[name] = found[:6]
+    road = ui.eval("import('/js/backend.js').then(b => new Promise(r => { let why = 'hızlı'; b.onSlow(text => { why = text; }); setTimeout(() => r(why), 300); }))")
     grab("ingilizce.png")
-    check("Arayüz İngilizce açılıyor", "Library" in names and "Settings" in ui.eval("document.getElementById('rail').innerText") and not left, [names, left])
+    check("Arayüz İngilizce açılıyor", "Library" in names and "Settings" in ui.eval("document.getElementById('rail').innerText") and not left and road == "hızlı", [names, left, road])
     stop(app)
 
 
