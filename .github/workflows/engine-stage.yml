@@ -11,6 +11,9 @@ permissions: { contents: read }
 jobs:
   stage:
     runs-on: windows-2025
+    env:
+      # Public half of the update key, a repository variable. Not set: no updater is built. See docs/engine/UPDATES.md.
+      WINSPARKLE_ED_KEY: ${{ vars.WINSPARKLE_ED_KEY }}
     outputs:
       finished: ${{ steps.stage.outputs.finished }}
       packaged: ${{ steps.pack.outputs.done }}

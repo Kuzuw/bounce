@@ -32,8 +32,8 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 4. [ ] Bounce look: colours, new tab, customise panel and `.bounce-tema` skins in the new shell
 5. [ ] Studio and browser talk to each other
 6. [ ] Moving favourites, history and passwords from today's Bounce
-7. [ ] Updates: signed appcast from our own releases, weekly Chromium bump by workflow
-8. [ ] Extension installs: Helium proxies the store through its own server; we need our own answer (direct download, with a clear note)
+7. [ ] Updates: signed appcast from our own releases ([UPDATES.md](UPDATES.md), prepared, waits for the owner's key), weekly Chromium bump by workflow
+8. [ ] Extension installs straight from the Chrome Web Store, with a switch and a clear note ([CONNECTIONS.md](CONNECTIONS.md)). Written, not tried in a build
 9. [ ] Search engine icons: Helium's `nonfree-search-engines-data` must be checked or replaced before release
 10. [ ] First public preview
 11. [ ] macOS: Chromium edition (`engine-mac.yml`, Apple silicon and Intel), then the Firefox edition, then the studio
