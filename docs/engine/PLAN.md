@@ -46,9 +46,7 @@ patches touch, is enough to apply everything (about 170 MB). Files from sub-repo
 ## Firefox edition: still to do
 
 - Updates are off on purpose. Builds embed a throwaway signing key, never Zen's. A real key belongs to the owner of this repository.
-- The mods marketplace and tab sharing depend on Zen's servers. They point nowhere now; the buttons must be hidden or get our own answer.
-- "Donate" links lead to our repository; hide them.
-- The About page must name Zen and Firefox.
+- The mods marketplace and tab sharing depend on Zen's servers. Their buttons are hidden; skins need our own answer.
 - `Assets.car` (macOS icon) was dropped because it held Zen's logo.
 
 ## macOS: what is different

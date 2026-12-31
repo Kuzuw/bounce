@@ -75,6 +75,47 @@ def words(zen):
         sys.exit(f'Only {changed} language files changed')
 
 
+def cut(path, start, end, new=''):
+    text = path.read_text(encoding='utf-8')
+    if start not in text:
+        sys.exit(f'{path}: not found: {start!r}')
+    i = text.index(start)
+    path.write_text(text[:i] + new + text[text.index(end, i) + len(end):], encoding='utf-8', newline='\n')
+
+
+def buttons(zen):
+    """Donations are Zen's, and mods and sharing need Zen's servers. Credit stays, dead buttons go."""
+    swap(zen / 'src/zen/about/zen-about.inc.xhtml',
+         ('<html:a id="zen-about-donate" href="https://www.zen-browser.app/donate" data-l10n-id="zen-about-donate"/>',
+          '<html:a href="https://github.com/zen-browser/desktop">Based on Zen</html:a>'),
+         ('data-l10n-name="github-link" href="https://github.com/zen-browser/desktop"', f'data-l10n-name="github-link" href="{HOME}"'),
+         ('https://github.com/zen-browser/desktop/issues', HOME + '/issues'))
+    side = zen / 'src/zen/settings/sidebar.inc.xhtml'
+    for action in ('open-donate', 'open-mods'):
+        cut(side, f'<html:button class="zen-settings-category" data-action="{action}">', '</html:button>')
+    cut(zen / 'src/zen/library/ZenLibrary.mjs',
+        '''      {
+        image: "chrome://browser/skin/zen-icons/heart-circle-fill.svg",
+        l10nId: "library-footer-donate-button",''', '''        },
+      },
+''')
+    cut(zen / 'src/zen/common/modules/ZenUpdates.mjs',
+        '''      {
+        url: "https://www.zen-browser.app/donate",''', '''      },
+''')
+    swap(zen / 'src/zen/boosts/zen-boost-editor.inc.xhtml',
+         ('<button id="zen-boost-share"', '<button id="zen-boost-share" style="display: none"'))
+    with (zen / 'src/zen/common/styles/zen-popup.css').open('a', encoding='utf-8', newline='\n') as file:
+        file.write('''
+/* Bounce has no sharing server. */
+#context_zenShareWorkspace,
+#context_zenShareFolder,
+#context_zenShareSplitView {
+  display: none !important;
+}
+''')
+
+
 def servers(zen):
     swap(zen / 'prefs/zen/share.yaml', ('https://share.zen-browser.app', f'https://{NOWHERE}'))
     swap(zen / 'prefs/zen/mods.yaml', ('https://zen-browser.app/*', f'https://{NOWHERE}/*'))
@@ -106,6 +147,7 @@ def main():
         return tools(zen)
     identity(zen)
     words(zen)
+    buttons(zen)
     servers(zen)
     print('Bounce Gecko tree is ready.')
 
