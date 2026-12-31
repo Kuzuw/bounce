@@ -34,6 +34,14 @@ export async function keepSong(one) {
 export function drop(one) { downloads.list = downloads.list.filter((other) => other !== one); tell(); }
 export function clear() { downloads.list = going(); tell(); }
 
+/** Yeni tarayıcıdan "Stüdyoya gönder" ile gelen dosya: burada inmiş gibi listede durur. */
+export function arrived({ place, size }) {
+  const one = { id: `g${Date.now()}${Math.random().toString(36).slice(2, 6)}`, path: place, url: '', state: 'done', got: size, total: size, at: Date.now() };
+  downloads.list = [one, ...downloads.list.filter((old) => old.path !== place)];
+  tell();
+  return one;
+}
+
 listen('download', (news) => {
   const old = downloads.list.find((one) => one.id === news.id), was = old?.state;
   if (old) Object.assign(old, news); else downloads.list.unshift({ ...news, at: Date.now() });

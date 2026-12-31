@@ -87,6 +87,8 @@ export async function dress(count) {
 }
 export function forget(which) {
   books.history = which ? books.history.filter((one) => !which(one)) : [];
+  // Yeni tarayıcıya hazırlanan klasörde geçmişin kopyası vardır.
+  if (!which) call('handover_clear').catch(() => {});
   save('history', () => books.history);
   tell();
 }

@@ -2,6 +2,7 @@
 import { call, listen } from '../backend.js';
 import { attempt } from '../dom.js';
 import { hostOf } from './address.js';
+import { away, leave, onchange as moved, ready as outsideReady } from './outside.js';
 import { ready as shapeReady, shape } from './shape.js';
 import { books, forget, remember, set, setting, titled, visited } from './books.js';
 
@@ -25,6 +26,8 @@ export const nameOf = (tab) => (isWeb(tab) ? tab.title || hostOf(tab.url) || tab
 
 let timer;
 function keep() {
+  // Siteler başka tarayıcıdayken eski sekmelerin listesi olduğu gibi kalır; geri dönünce yerlerindedir.
+  if (away()) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
     const open = tabs.list.filter((tab) => !tab.secret);
@@ -45,6 +48,7 @@ async function sync() {
 }
 
 export function open(url = BLANK, { behind = false, secret = false, near, title = '', icon, pinned = false } = {}) {
+  if (away() && (url === BLANK || isWeb({ url }))) { leave(url === BLANK ? '' : url, secret, () => open(url, { behind, secret, near, title, icon, pinned })); return null; }
   if (url === BLANK && !secret && shape('newUrl')) url = shape('newUrl');
   // Geçmiş ve ayarlar gibi sayfalar bir kez açılır, sonra ona dönülür.
   const same = url.startsWith('bounce:') && url !== BLANK && tabs.list.find((one) => one.url === url);
@@ -79,7 +83,7 @@ export function select(id) {
 /** Öndeki sekmede gider; stüdyodayken yeni sekme açar. */
 export function go(url, id = tabs.active) {
   const tab = find(id);
-  if (!tab) return open(url);
+  if (!tab || (away() && !isWeb(tab) && isWeb({ url }))) return open(url);
   const was = tab.born;
   Object.assign(tab, { url, failed: false });
   if (url.startsWith('bounce:')) {
@@ -118,12 +122,13 @@ export function reopen() {
   const last = closed.pop();
   if (!last) return;
   const tab = open(last.url, { title: last.title, icon: last.icon, pinned: last.pinned });
+  if (!tab) return;
   tabs.list.splice(tabs.list.indexOf(tab), 1);
   tabs.list.splice(Math.min(last.at, tabs.list.length), 0, tab);
   tell('list');
 }
 /** Ana sayfa; seçilmediyse yeni sekme. */
-export const home = () => go(shape('homeUrl') || BLANK);
+export const home = () => (away() ? open : go)(shape('homeUrl') || BLANK);
 export const canReopen = () => closed.length > 0;
 
 export function step(by) {
@@ -175,15 +180,27 @@ listen('tab', ({ id, ...news }) => {
 });
 listen('tab-new', ({ url, opener, behind }) => open(url, { near: opener, behind, secret: find(opener)?.secret }));
 
+/** Kayıttaki sekmeleri listeye koyar; sayfaları ancak tıklanınca yüklenir. */
+const put = (saved) => { for (const { url, title, icon, pinned } of saved) if (typeof url === 'string') tabs.list.push({ id: `t${++serial}`, url, title, icon, pinned }); };
+/** Siteler kendi tarayıcımızda açıldığı için geri getirilmeyen sekmeler var mı? Eskiye dönülünce gelirler. */
+let parked = false;
+moved.add(() => {
+  if (away() || !parked) return;
+  parked = false;
+  if (setting('restore', true)) put(setting('tabs', []));
+  tell('list');
+});
 /** Açılış: istenirse son sekmeler geri gelir ama sayfaları ancak tıklanınca yüklenir. */
 export async function start() {
-  await Promise.all([books.ready, shapeReady]);
+  await Promise.all([books.ready, shapeReady, outsideReady]);
   const clean = setting('amnesia', false);
   // Silme bitmeden sekme açılmaz: yoksa ilk sayfa eski çerezlerle gider.
   if (clean) { forget(); await Promise.all(['cookies', 'cache', 'history'].map((what) => call('browser_forget', { what }).catch(() => {}))); }
+  // Siteler kendi tarayıcımızda: burada stüdyo kalır.
+  if (away()) { parked = true; if (books.first) open(WELCOME); else await select(STUDIO); return tell('list'); }
   const saved = setting('tabs', []), last = setting('active', -1);
   const back = setting('restore', true) && !clean ? saved : saved.filter((tab) => tab.pinned);
-  for (const { url, title, icon, pinned } of back) if (typeof url === 'string') tabs.list.push({ id: `t${++serial}`, url, title, icon, pinned });
+  put(back);
   const to = back === saved ? tabs.list[last] : null;
   if (to) await select(to.id);
   else if (saved.length && back === saved) await select(STUDIO);

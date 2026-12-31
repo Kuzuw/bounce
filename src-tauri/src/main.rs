@@ -2,6 +2,7 @@
 
 mod accounts;
 mod audio;
+mod browsers;
 mod bubble;
 mod chrome;
 mod diary;
@@ -10,6 +11,7 @@ mod downloads;
 mod extensions;
 mod face;
 mod fonts;
+mod handover;
 mod home;
 mod ideas;
 mod library;
@@ -21,6 +23,8 @@ mod net;
 mod policy;
 mod pop;
 mod privacy;
+#[cfg(windows)]
+mod registry;
 mod saver;
 mod shop;
 mod soundcloud;
@@ -145,8 +149,9 @@ fn quit(app: &AppHandle) {
     app.exit(0);
 }
 
-fn create_window(app: &App) -> tauri::Result<()> {
-    let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
+/// `quiet`: açılışın sebebi başka tarayıcıya geçen bir bağlantıydı, pencere tepside bekler.
+fn create_window(app: &App, quiet: bool) -> tauri::Result<()> {
+    let hidden = quiet || std::env::args().any(|arg| arg == HIDDEN_ARG);
     let builder = WindowBuilder::new(app, "main")
         .title("Bounce")
         .min_inner_size(400.0, 480.0)
@@ -372,8 +377,9 @@ fn main() {
     tauri::Builder::default()
         // Tek kopya eklentisi ilk sırada olmalı.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            show_main(app);
-            web::open_links(app, &args);
+            if !web::arrive(app, &args) {
+                show_main(app);
+            }
         }))
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
@@ -416,7 +422,13 @@ fn main() {
             web::site_icon,
             web::favourites_import,
             web::links_waiting,
+            web::things_waiting,
             web::browser_default,
+            browsers::browsers_get,
+            browsers::browsers_pick,
+            browsers::browsers_open,
+            handover::handover_make,
+            handover::handover_clear,
             library::folder_add,
             library::folder_remove,
             library::tracks_list,
@@ -517,9 +529,11 @@ fn main() {
             app.manage(Store::open(app.path().app_data_dir()?));
             extensions::prepare(app.handle());
             let args: Vec<String> = std::env::args().collect();
-            web::open_links(app.handle(), &args);
+            let quiet = web::arrive(app.handle(), &args);
             web::keep_known(app.handle());
-            create_window(app)?;
+            browsers::keep_door(app.handle());
+            handover::forget_old(app.handle());
+            create_window(app, quiet)?;
             create_tray(app)?;
             face::wear(app.handle(), false);
             shop::keep_fresh(app.handle().clone());

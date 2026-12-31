@@ -502,7 +502,7 @@ pub fn stock_search(
 
 /// Arayüzden yalnızca bu sayfalar tarayıcıda açılabilir.
 #[tauri::command]
-pub fn link_open(name: String) -> Result<(), String> {
+pub fn link_open(app: AppHandle, name: String) -> Result<(), String> {
     let url = match name.as_str() {
         "pixabay" => "https://pixabay.com",
         "pixabay-api" => "https://pixabay.com/api/docs/#api_search_videos",
@@ -518,16 +518,16 @@ pub fn link_open(name: String) -> Result<(), String> {
         "youtube-audit" => "https://support.google.com/youtube/contact/yt_api_form",
         _ => return Err("Bilinmeyen sayfa".into()),
     };
-    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|error| error.to_string())
+    crate::browsers::open(&app, url)
 }
 
 /// SoundCloud ya da YouTube'daki bir sayfayı tarayıcıda açar.
 #[tauri::command]
-pub fn page_open(url: String) -> Result<(), String> {
+pub fn page_open(app: AppHandle, url: String) -> Result<(), String> {
     if !belongs(&url, &[".soundcloud.com", ".youtube.com", "youtu.be"]) {
         return Err("Bu adres açılamaz".into());
     }
-    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|error| error.to_string())
+    crate::browsers::open(&app, &url)
 }
 
 /// Şarkının seçilen bölümünün aynısı başka nerede geçiyor? (saniye)

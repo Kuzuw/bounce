@@ -1,9 +1,13 @@
-//! Ses hesapları. Dosya, pencere ve ağ bilmez; yalnızca örneklerle çalışır.
+//! Ses hesapları ve tek başına sınanabilen kurallar. Dosya, pencere ve ağ bilmez; yalnızca
+//! kendisine verilenle çalışır.
 
 pub mod analysis;
 pub mod cut;
 pub mod digest;
+pub mod engines;
 pub mod fft;
+pub mod gate;
+pub mod handover;
 pub mod id3;
 pub mod letters;
 pub mod loudness;
@@ -13,6 +17,7 @@ pub mod repeat;
 pub mod resample;
 pub mod sections;
 pub mod spectrum;
+pub mod sqlite;
 pub mod stems;
 pub mod sync;
 pub mod tempo;

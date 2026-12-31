@@ -27,6 +27,15 @@ let stopTake = null;
 /** Kısayola ikinci basış kaydı bitirir. Süren kayıt yoksa false. */
 export function finishTake() { const on = stopTake; on?.(); return Boolean(on); }
 
+/** Dışarıdan gelen bağlantıyı yeni bir nota yazar. */
+export async function jot(name, text) {
+  await restore();
+  const idea = { id: crypto.randomUUID(), at: Date.now(), name, text, tags: [], file: null, seconds: 0, analysis: null, bpm: null, song: null, midi: null };
+  ideas = [idea, ...ideas];
+  openId = idea.id;
+  save();
+}
+
 export function show(view, navigate, wanted) {
   let closed = false, running = null, roll = null;
   const head = el('div.head'), live = el('div.recording', { hidden: true }), list = el('div.scroll.idea-list'), detail = el('div.scroll.idea-detail');

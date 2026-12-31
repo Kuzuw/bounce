@@ -4,6 +4,7 @@ import { el, icon, iconButton } from '../dom.js';
 import * as player from '../player.js';
 import { lift } from './plate.js';
 import * as pop from './pop.js';
+import { away, onchange as moved } from './outside.js';
 import { onchange as shaped, shape } from './shape.js';
 import * as tabs from './tabs.js';
 
@@ -107,7 +108,9 @@ function reshape() {
   const add = document.getElementById('new-tab'), beside = upright();
   if (beside && row.parentElement !== side) { row.ariaOrientation = 'vertical'; side.append(add, row); }
   if (!beside && row.parentElement === side) { row.ariaOrientation = 'horizontal'; studio.after(row, add); }
-  add.replaceChildren(icon('add'), ...(beside ? [el('span', {}, 'Yeni sekme')] : []));
+  const [picture, name, hint] = away() ? ['site', 'Tarayıcı', 'Tarayıcıyı aç (Ctrl + T)'] : ['add', 'Yeni sekme', 'Yeni sekme (Ctrl + T)'];
+  add.title = add.ariaLabel = hint;
+  add.replaceChildren(icon(picture), ...(beside ? [el('span', {}, name)] : []));
   side.hidden = !beside;
   studio.replaceChildren(shape('ownMark') ? el('img', { src: shape('ownMark'), alt: '' }) : mark);
   drawSong();
@@ -128,6 +131,7 @@ export function start() {
   tabs.onchange.add((what) => { draw(what); if (what === 'active') drawSong(); });
   player.onchange.add(drawSong);
   shaped.add(reshape);
+  moved.add(reshape);
   reshape();
   draw();
 }

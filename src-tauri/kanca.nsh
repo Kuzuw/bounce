@@ -4,5 +4,6 @@
     DeleteRegKey HKCU "Software\Clients\StartMenuInternet\Bounce"
     DeleteRegValue HKCU "Software\RegisteredApplications" "Bounce"
     DeleteRegKey HKCU "Software\Classes\BounceURL"
+    DeleteRegKey HKCU "Software\Classes\bounce-studio"
   ${EndIf}
 !macroend

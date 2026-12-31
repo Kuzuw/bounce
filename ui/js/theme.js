@@ -2,6 +2,8 @@
 import { call, saveFile } from './backend.js';
 import { openReport } from './diary.js';
 import { attempt, el, iconButton, keyColor, toast } from './dom.js';
+import { outside } from './browser/outside.js';
+import * as settle from './browser/settle.js';
 import * as shape from './browser/shape.js';
 import * as storage from './storage.js';
 import { FONTS, fontAdd, fontSelect, loadFonts, myFonts, removeFont } from './typefaces.js';
@@ -186,18 +188,21 @@ function keysRows() {
 let tab = 'gorunum';
 const TABS = { gorunum: 'Görünüm', depolama: 'Paketler ve depolama', kisayollar: 'Kısayollar', sekmeler: 'Menü', hakkinda: 'Güncelleme ve yardım' };
 
+/** Tarayıcı bölümü yalnızca kendi derlediğimiz tarayıcı kuruluyken vardır. */
+const tabsNow = () => (outside.list.length ? { gorunum: TABS.gorunum, tarayici: 'Tarayıcı', ...TABS } : TABS);
+
 export function show(view, pages, changed, wanted) {
   loadFonts().then(() => { if (myFonts().length && !show.fonts) { show.fonts = true; if (view.querySelector('.themes')) again(); } });
-  if (TABS[wanted]) tab = wanted;
+  if (tabsNow()[wanted]) tab = wanted;
   Object.assign(show, { pages, changed });
   const again = () => show(view, pages, changed);
   update.onchange.clear();
   if (tab === 'hakkinda') update.onchange.add(() => { if (tab === 'hakkinda' && view.querySelector('.update-box')) again(); });
   const set = (values, redraw = true) => { look = { ...look, ...values }; store(); changed(); if (redraw) again(); };
   const scroll = view.querySelector('.scroll')?.scrollTop ?? 0;
-  const body = { gorunum: () => appearance(set), depolama: storage.section, kisayollar: keysSection, sekmeler: () => tabsSection(pages, set), hakkinda: about }[tab]();
+  const body = { gorunum: () => appearance(set), tarayici: () => settle.section(skinFile), depolama: storage.section, kisayollar: keysSection, sekmeler: () => tabsSection(pages, set), hakkinda: about }[tab]();
   view.replaceChildren(el('section.page', {},
-    el('div.head', {}, el('h1', {}, 'Ayarlar'), el('div.row.page-tabs', {}, Object.entries(TABS).map(([id, name]) => el('button.quiet', { 'aria-current': tab === id ? 'page' : null, onclick: () => { tab = id; again(); } }, name)))),
+    el('div.head', {}, el('h1', {}, 'Ayarlar'), el('div.row.page-tabs', {}, Object.entries(tabsNow()).map(([id, name]) => el('button.quiet', { 'aria-current': tab === id ? 'page' : null, onclick: () => { tab = id; again(); } }, name)))),
     el('div.scroll', {}, body)));
   if (!wanted) view.querySelector('.scroll').scrollTop = scroll;
 }

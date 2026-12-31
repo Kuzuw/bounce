@@ -9,6 +9,8 @@ import * as update from './update.js';
 import { hostOf } from './browser/address.js';
 import * as bar from './browser/bar.js';
 import { set, setting } from './browser/books.js';
+import * as files from './browser/downloads.js';
+import { away } from './browser/outside.js';
 import * as pages from './browser/pages.js';
 import * as pop from './browser/pop.js';
 import * as shape from './browser/shape.js';
@@ -95,6 +97,15 @@ async function openHelper() {
 }
 /** Siteyi yeni sekmede açar. `package_`: yanında yükleme yardımcısı açılır. */
 async function visit(title, url, package_) {
+  if (away()) {
+    web.open(url, { title });
+    if (!package_) return;
+    // Site başka pencerede: yardımcı stüdyonun yanında durur.
+    closePanel?.();
+    parcel = null;
+    closePanel = (await import('./helper.js')).openHelper(package_, panelShut);
+    return;
+  }
   const known = !package_ && web.tabs.list.find((tab) => web.isWeb(tab) && hostOf(tab.url) === hostOf(url));
   const tab = known || web.open(url, { title });
   if (known) web.select(known.id);
@@ -186,6 +197,14 @@ web.onpage.add((tab) => {
   if (/^https:\/\/accounts\.google\.com\/.*(signin\/rejected|disallowed_useragent)/.test(tab.url)) toast('Google bu girişi Bounce’ta kabul etmedi', { error: true, action: 'Öbür tarayıcında aç', run: () => attempt(() => call('tab_outside', { url: 'https://accounts.google.com/' })) });
 });
 listen('open-link', (url) => web.open(url));
+/** Yeni tarayıcıdan "Stüdyoya gönder" ile gelenler. Hiçbiri sorulmadan bir yere konmaz. */
+function receive(things) {
+  const songs = things.filter((one) => one.kind === 'song').map(files.arrived), picture = things.findLast((one) => one.kind === 'picture'), links = things.filter((one) => one.kind === 'link').map((one) => one.place);
+  if (songs.length) return toast(songs.length === 1 ? `${files.fileName(songs[0])} geldi` : `${songs.length} şarkı geldi`, { action: 'Kütüphaneye al', run: async () => { for (const one of songs) await files.keepSong(one); studio('library'); } });
+  if (picture) return toast('Görsel geldi', { action: 'Kapak yap', run: () => attempt(async () => { const name = picture.place.split('\\').pop(); studio('cover', new File([await call('file_read', { path: picture.place })], name)); }) });
+  if (links.length) toast(links.length === 1 ? `${hostOf(links[0])} bağlantısı geldi` : `${links.length} bağlantı geldi`, { action: 'Fikirlere yaz', run: () => attempt(async () => { await (await import('./ideas.js')).jot(hostOf(links[0]), links.join('\n')); studio('ideas', 'not'); }) });
+}
+listen('things', receive);
 // Arayüz öndeyken aynı kısayollar buradan yürür; WebView'in kendi yenileme ve arama kısayolları burada anlamsız.
 document.addEventListener('keydown', (event) => {
   const { key, ctrlKey: ctrl, shiftKey: shift, altKey: alt } = event, letter = key.toLowerCase();
@@ -248,4 +267,5 @@ theme.start().then(async () => {
   update.start();
   keepStream();
   for (const url of await call('links_waiting').catch(() => null) ?? []) web.open(url);
+  receive(await call('things_waiting').catch(() => null) ?? []);
 });

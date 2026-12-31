@@ -8,12 +8,16 @@ use std::{
     sync::Mutex,
 };
 
-use bounce_core::digest::base64url;
+use bounce_core::{
+    digest::base64url,
+    gate::{self, Ask, Kind},
+};
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::{
+    browsers,
     net::{encode, site, Call},
     store::Store,
 };
@@ -132,11 +136,21 @@ pub fn favourites_import(app: AppHandle) -> Vec<Bookmark> {
     out
 }
 
-/// Başka programdan "Bounce'ta aç" denen adresler. Arayüz hazır değilse burada bekler.
+/// Dışarıdan gelen istekler (bkz. `bounce_core::gate`). Arayüz hazır değilse burada bekler.
 #[derive(Default)]
 pub struct Links {
     waiting: Mutex<Vec<String>>,
+    things: Mutex<Vec<Thing>>,
     ready: Mutex<bool>,
+}
+
+/// Tarayıcının "Stüdyoya gönder" düğmesinden gelen. Ne yapılacağını kullanıcı seçer.
+#[derive(Clone, Serialize)]
+pub struct Thing {
+    kind: &'static str,
+    /// Dosyanın yolu ya da bağlantının kendisi.
+    place: String,
+    size: u64,
 }
 
 /// Arayüz çalışmaya başladı mı?
@@ -144,22 +158,51 @@ pub fn is_ready(app: &AppHandle) -> bool {
     *app.state::<Links>().ready.lock().unwrap()
 }
 
-fn links_in(args: &[String]) -> Vec<String> {
-    let fine = |arg: &&String| arg.starts_with("https://") || arg.starts_with("http://");
-    args.iter().filter(fine).cloned().collect()
+/// Dosya, gerçekten duruyorsa kabul edilir.
+fn accept((kind, place): (Kind, String)) -> Option<Thing> {
+    let (kind, file) = match kind {
+        Kind::Song => ("song", true),
+        Kind::Picture => ("picture", true),
+        Kind::Link => ("link", false),
+    };
+    let size = match fs::metadata(&place) {
+        Ok(meta) if file && meta.is_file() => meta.len(),
+        _ if file => return None,
+        _ => 0,
+    };
+    Some(Thing { kind, place, size })
 }
 
-/// Komut satırındaki bağlantıları açar; yoksa `false`.
-pub fn open_links(app: &AppHandle, args: &[String]) -> bool {
-    let (links, state) = (links_in(args), app.state::<Links>());
-    for url in &links {
-        if *state.ready.lock().unwrap() {
-            let _ = app.emit_to("ui", "open-link", url);
-        } else {
-            state.waiting.lock().unwrap().push(url.clone());
+/// Komut satırından gelenleri yerine ulaştırır. Hepsi kendi tarayıcımızda açıldıysa `true`:
+/// Bounce'un penceresinin öne gelmesi gerekmez.
+pub fn arrive(app: &AppHandle, args: &[String]) -> bool {
+    let state = app.state::<Links>();
+    let ready = *state.ready.lock().unwrap();
+    match gate::read(args) {
+        Ask::Open => false,
+        Ask::Links(links) => {
+            let (gone, here): (Vec<_>, Vec<_>) = links
+                .into_iter()
+                .partition(|url| browsers::send(app, url, false));
+            for url in &here {
+                if ready {
+                    let _ = app.emit_to("ui", "open-link", url);
+                } else {
+                    state.waiting.lock().unwrap().push(url.clone());
+                }
+            }
+            here.is_empty() && !gone.is_empty()
+        }
+        Ask::Take(things) => {
+            let things: Vec<Thing> = things.into_iter().filter_map(accept).collect();
+            if ready {
+                let _ = app.emit_to("ui", "things", things);
+            } else {
+                state.things.lock().unwrap().extend(things);
+            }
+            false
         }
     }
-    !links.is_empty()
 }
 
 /// Arayüz açılınca bir kez sorar.
@@ -167,6 +210,12 @@ pub fn open_links(app: &AppHandle, args: &[String]) -> bool {
 pub fn links_waiting(links: State<'_, Links>) -> Vec<String> {
     *links.ready.lock().unwrap() = true;
     std::mem::take(&mut *links.waiting.lock().unwrap())
+}
+
+/// Arayüz açılmadan gönderilenler; o da bir kez sorulur.
+#[tauri::command]
+pub fn things_waiting(links: State<'_, Links>) -> Vec<Thing> {
+    std::mem::take(&mut *links.things.lock().unwrap())
 }
 
 /// Bounce'u Windows'a tarayıcı olarak tanıtır ve son onayın verildiği ayarı açar.
@@ -193,9 +242,6 @@ pub fn keep_known(app: &AppHandle) {
 
 #[cfg(windows)]
 fn register() -> Result<(), String> {
-    use windows::Win32::System::Registry::{RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
-    use windows_core::HSTRING;
-
     let exe = std::env::current_exe().map_err(|error| error.to_string())?;
     let exe = exe.to_string_lossy();
     let (icon, open) = (format!("{exe},0"), format!("\"{exe}\" \"%1\""));
@@ -222,21 +268,7 @@ fn register() -> Result<(), String> {
         (&format!(r"{kind}\shell\open\command"), "", &open),
         (r"Software\RegisteredApplications", "Bounce", &can),
     ];
-    for (key, name, value) in lines {
-        let text: Vec<u16> = value.encode_utf16().chain([0]).collect();
-        let done = unsafe {
-            RegSetKeyValueW(
-                HKEY_CURRENT_USER,
-                &HSTRING::from(key),
-                &HSTRING::from(name),
-                REG_SZ.0,
-                Some(text.as_ptr().cast()),
-                (text.len() * 2) as u32,
-            )
-        };
-        done.ok().map_err(|error| error.message())?;
-    }
-    Ok(())
+    crate::registry::write(&lines)
 }
 
 #[cfg(test)]
@@ -249,17 +281,5 @@ mod tests {
         assert!(drawn(b"\0\0\x01\0\x02\0"));
         assert!(!drawn(b"<!doctype html>"));
         assert!(!drawn(b""));
-    }
-
-    #[test]
-    fn only_web_links_come_in() {
-        let args = [
-            "bounce.exe",
-            "--hidden",
-            "file:///c:/x",
-            "https://a.com/?q=1",
-        ];
-        let args: Vec<String> = args.map(String::from).to_vec();
-        assert_eq!(links_in(&args), ["https://a.com/?q=1"]);
     }
 }

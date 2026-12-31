@@ -8,6 +8,7 @@ import { askEngine, fillIn, inBox, readShield, showPlug, suggestions, take } fro
 import { addFavourite, books, changeFavourite, dress, dropFavourite, favourite, forget, moveFavourite, onchange as bookish, set, setting } from './books.js';
 import * as files from './downloads.js';
 import { lift } from './plate.js';
+import { away, outside } from './outside.js';
 import { onchange as shaped, shape } from './shape.js';
 import { opener, panel } from './tailor.js';
 import * as tabs from './tabs.js';
@@ -179,7 +180,8 @@ async function takeBooks() {
   const got = await bringBooks();
   if (got) toast(got.fresh ? `${got.fresh} favori geldi` : got.found ? 'Hepsi zaten favorilerinde' : 'Bu bilgisayarda başka tarayıcının favorisini bulamadım');
 }
-const welcome = () => showWelcome(box, () => tabs.go(tabs.BLANK));
+/** Siteler başka tarayıcıdayken karşılama stüdyoya çıkar. */
+const welcome = () => { const { id } = tabs.current(); showWelcome(box, () => { if (!away()) return tabs.go(tabs.BLANK); tabs.select(tabs.STUDIO); tabs.close(id); }); };
 
 // --- Ayarlar ---
 /** Bounce'un kendiliğinden yaptığı bağlantılar. Yeni bir tane eklenirse burası da güncellenir. */
@@ -208,6 +210,7 @@ function settings() {
   };
   drawPrivacy();
   box.replaceChildren(page('Tarayıcı ayarları', [],
+    outside.list.length > 0 && action('Siteleri kim açsın', 'Kendi derlediğimiz tarayıcı bu bilgisayarda kurulu. Seçim ve taşınma stüdyonun ayarlarında.', 'Aç', () => jobs.studio('gorunum', 'tarayici')),
     el('h2', {}, 'Arama'),
     el('div.list-row', {}, el('span.grow', {}, 'Arama motoru'), el('select', { ariaLabel: 'Arama motoru', onchange() { set({ engine: this.value }); } }, Object.entries(ENGINES).map(([id, [name]]) => el('option', { value: id, selected: id === setting('engine', 'google') }, name)))),
     check('suggest', true, 'Yazarken arama önerileri', 'Yazdıkların öneri için arama motoruna gider. Gizli sekmede hiç gitmez.'),

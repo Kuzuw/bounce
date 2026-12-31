@@ -81,6 +81,8 @@ pub struct Settings {
     pub other_blocker: bool,
     /// Şifreleri kim saklasın: boş ya da "bounce", "bitwarden", "yok".
     pub passwords: String,
+    /// Siteleri kim açsın: "bounce", "gecko" ya da "eski". Boşsa kurulu olan tarayıcımız.
+    pub browser: String,
 }
 
 /// Bir sitenin giydiği görünüm.
