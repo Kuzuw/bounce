@@ -1,0 +1,96 @@
+Bounce colours: the accent ramp follows our lime (#D4F53C) instead of blue.
+
+--- a/ui/color/ref_color_mixer.cc
++++ b/ui/color/ref_color_mixer.cc
+@@ -27,51 +27,51 @@
+ void AddBaselinePalette(ColorProvider* provider,
+                         ColorProviderKey::ColorMode color_mode) {
+   ColorMixer& mixer = provider->AddMixer();
+-  mixer[kColorRefPrimary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
+-  mixer[kColorRefPrimary10] = {SkColorSetRGB(0x00, 0x11, 0x59)};
+-  mixer[kColorRefPrimary20] = {SkColorSetRGB(0x00, 0x21, 0x8D)};
+-  mixer[kColorRefPrimary25] = {SkColorSetRGB(0x00, 0x29, 0xA8)};
+-  mixer[kColorRefPrimary30] = {SkColorSetRGB(0x12, 0x35, 0xBA)};
+-  mixer[kColorRefPrimary40] = {SkColorSetRGB(0x35, 0x51, 0xD2)};
+-  mixer[kColorRefPrimary50] = {SkColorSetRGB(0x51, 0x6B, 0xEC)};
+-  mixer[kColorRefPrimary60] = {SkColorSetRGB(0x70, 0x87, 0xFF)};
+-  mixer[kColorRefPrimary70] = {SkColorSetRGB(0x95, 0xA6, 0xFF)};
+-  mixer[kColorRefPrimary80] = {SkColorSetRGB(0xBA, 0xC3, 0xFF)};
+-  mixer[kColorRefPrimary90] = {SkColorSetRGB(0xDE, 0xE1, 0xFF)};
+-  mixer[kColorRefPrimary95] = {SkColorSetRGB(0xF0, 0xEF, 0xFF)};
+-  mixer[kColorRefPrimary99] = {SkColorSetRGB(0xFE, 0xFB, 0xFF)};
++  mixer[kColorRefPrimary0] = {SkColorSetRGB(0x00, 0x01, 0x00)};
++  mixer[kColorRefPrimary10] = {SkColorSetRGB(0x18, 0x1E, 0x00)};
++  mixer[kColorRefPrimary20] = {SkColorSetRGB(0x2C, 0x34, 0x00)};
++  mixer[kColorRefPrimary25] = {SkColorSetRGB(0x36, 0x40, 0x00)};
++  mixer[kColorRefPrimary30] = {SkColorSetRGB(0x41, 0x4C, 0x00)};
++  mixer[kColorRefPrimary40] = {SkColorSetRGB(0x57, 0x65, 0x00)};
++  mixer[kColorRefPrimary50] = {SkColorSetRGB(0x6E, 0x7F, 0x00)};
++  mixer[kColorRefPrimary60] = {SkColorSetRGB(0x86, 0x9A, 0x00)};
++  mixer[kColorRefPrimary70] = {SkColorSetRGB(0x9F, 0xB6, 0x07)};
++  mixer[kColorRefPrimary80] = {SkColorSetRGB(0xB8, 0xD3, 0x08)};
++  mixer[kColorRefPrimary90] = {SkColorSetRGB(0xD2, 0xF0, 0x09)};
++  mixer[kColorRefPrimary95] = {SkColorSetRGB(0xE0, 0xFF, 0x32)};
++  mixer[kColorRefPrimary99] = {SkColorSetRGB(0xF9, 0xFF, 0xE7)};
+   mixer[kColorRefPrimary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
+ 
+   mixer[kColorRefSecondary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
+-  mixer[kColorRefSecondary10] = {SkColorSetRGB(0x17, 0x1A, 0x2C)};
+-  mixer[kColorRefSecondary12] = {SkColorSetRGB(0x1B, 0x1F, 0x30)};
+-  mixer[kColorRefSecondary15] = {SkColorSetRGB(0x22, 0x25, 0x37)};
+-  mixer[kColorRefSecondary20] = {SkColorSetRGB(0x2C, 0x2F, 0x42)};
+-  mixer[kColorRefSecondary25] = {SkColorSetRGB(0x37, 0x3A, 0x4D)};
+-  mixer[kColorRefSecondary30] = {SkColorSetRGB(0x43, 0x46, 0x59)};
+-  mixer[kColorRefSecondary35] = {SkColorSetRGB(0x4E, 0x51, 0x65)};
+-  mixer[kColorRefSecondary40] = {SkColorSetRGB(0x5A, 0x5D, 0x72)};
+-  mixer[kColorRefSecondary50] = {SkColorSetRGB(0x73, 0x76, 0x8B)};
+-  mixer[kColorRefSecondary60] = {SkColorSetRGB(0x8D, 0x8F, 0xA6)};
+-  mixer[kColorRefSecondary70] = {SkColorSetRGB(0xA8, 0xAA, 0xC1)};
+-  mixer[kColorRefSecondary80] = {SkColorSetRGB(0xC3, 0xC5, 0xDD)};
+-  mixer[kColorRefSecondary90] = {SkColorSetRGB(0xDF, 0xE1, 0xF9)};
+-  mixer[kColorRefSecondary95] = {SkColorSetRGB(0xF0, 0xEF, 0xFF)};
+-  mixer[kColorRefSecondary99] = {SkColorSetRGB(0xFE, 0xFB, 0xFF)};
+-  mixer[kColorRefSecondary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++  mixer[kColorRefSecondary10] = {SkColorSetRGB(0x19, 0x1D, 0x09)};
++  mixer[kColorRefSecondary12] = {SkColorSetRGB(0x1D, 0x21, 0x0E)};
++  mixer[kColorRefSecondary15] = {SkColorSetRGB(0x23, 0x28, 0x14)};
++  mixer[kColorRefSecondary20] = {SkColorSetRGB(0x2E, 0x32, 0x1E)};
++  mixer[kColorRefSecondary25] = {SkColorSetRGB(0x39, 0x3E, 0x29)};
++  mixer[kColorRefSecondary30] = {SkColorSetRGB(0x44, 0x49, 0x34)};
++  mixer[kColorRefSecondary35] = {SkColorSetRGB(0x50, 0x55, 0x3F)};
++  mixer[kColorRefSecondary40] = {SkColorSetRGB(0x5B, 0x61, 0x4A)};
++  mixer[kColorRefSecondary50] = {SkColorSetRGB(0x74, 0x7A, 0x62)};
++  mixer[kColorRefSecondary60] = {SkColorSetRGB(0x8E, 0x93, 0x7B)};
++  mixer[kColorRefSecondary70] = {SkColorSetRGB(0xA8, 0xAE, 0x95)};
++  mixer[kColorRefSecondary80] = {SkColorSetRGB(0xC3, 0xC9, 0xB0)};
++  mixer[kColorRefSecondary90] = {SkColorSetRGB(0xDF, 0xE5, 0xCC)};
++  mixer[kColorRefSecondary95] = {SkColorSetRGB(0xED, 0xF4, 0xDA)};
++  mixer[kColorRefSecondary99] = {SkColorSetRGB(0xF9, 0xFF, 0xE6)};
++  mixer[kColorRefSecondary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFE)};
+ 
+   mixer[kColorRefTertiary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
+-  mixer[kColorRefTertiary10] = {SkColorSetRGB(0x18, 0x1B, 0x24)};
+-  mixer[kColorRefTertiary20] = {SkColorSetRGB(0x2D, 0x30, 0x39)};
+-  mixer[kColorRefTertiary30] = {SkColorSetRGB(0x44, 0x47, 0x50)};
+-  mixer[kColorRefTertiary40] = {SkColorSetRGB(0x5B, 0x5E, 0x68)};
+-  mixer[kColorRefTertiary50] = {SkColorSetRGB(0x74, 0x77, 0x81)};
+-  mixer[kColorRefTertiary60] = {SkColorSetRGB(0x8E, 0x90, 0x9B)};
+-  mixer[kColorRefTertiary70] = {SkColorSetRGB(0xA9, 0xAB, 0xB6)};
+-  mixer[kColorRefTertiary80] = {SkColorSetRGB(0xC4, 0xC6, 0xD1)};
+-  mixer[kColorRefTertiary90] = {SkColorSetRGB(0xE0, 0xE2, 0xED)};
+-  mixer[kColorRefTertiary95] = {SkColorSetRGB(0xEF, 0xF0, 0xFC)};
+-  mixer[kColorRefTertiary99] = {SkColorSetRGB(0xFE, 0xFB, 0xFF)};
++  mixer[kColorRefTertiary10] = {SkColorSetRGB(0x06, 0x21, 0x0D)};
++  mixer[kColorRefTertiary20] = {SkColorSetRGB(0x1B, 0x36, 0x21)};
++  mixer[kColorRefTertiary30] = {SkColorSetRGB(0x31, 0x4D, 0x37)};
++  mixer[kColorRefTertiary40] = {SkColorSetRGB(0x48, 0x65, 0x4E)};
++  mixer[kColorRefTertiary50] = {SkColorSetRGB(0x61, 0x7E, 0x66)};
++  mixer[kColorRefTertiary60] = {SkColorSetRGB(0x7A, 0x98, 0x7F)};
++  mixer[kColorRefTertiary70] = {SkColorSetRGB(0x94, 0xB3, 0x99)};
++  mixer[kColorRefTertiary80] = {SkColorSetRGB(0xAF, 0xCE, 0xB4)};
++  mixer[kColorRefTertiary90] = {SkColorSetRGB(0xCA, 0xEB, 0xD0)};
++  mixer[kColorRefTertiary95] = {SkColorSetRGB(0xD8, 0xF9, 0xDE)};
++  mixer[kColorRefTertiary99] = {SkColorSetRGB(0xF4, 0xFF, 0xF6)};
+   mixer[kColorRefTertiary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
+ 
+   mixer[kColorRefError0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
