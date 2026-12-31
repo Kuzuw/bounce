@@ -138,7 +138,8 @@ MENU = '''
     window.gContextMenu = { onLink: true, linkURL: arguments0 };
     target.dispatchEvent(new CustomEvent("popupshowing", { bubbles: true }));
     window.gContextMenu = null;
-    target.remove();
+    // Stays in the window: an item outside it ignores doCommand().
+    target.id = "";
     const item = target.querySelector(".bounce-studio-send");'''
 
 
