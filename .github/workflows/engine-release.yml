@@ -47,4 +47,4 @@ jobs:
           cp paket/bouncegecko-*.win64.zip "cikti/Bounce-Gecko_${NAME}_x64-portable.zip"
           sed "s/@SOURCE@/$SOURCE/g" docs/engine/PREVIEW.md > notes.md
           (cd cikti && sha256sum * | sed 's/^/    /') >> notes.md
-          gh release create "gecko-$NAME" cikti/* --target "$SOURCE" --title "Bounce Gecko $NAME" --notes-file notes.md --prerelease --latest=false
+          gh release create "gecko-$NAME" cikti/* --target "$GITHUB_SHA" --title "Bounce Gecko $NAME" --notes-file notes.md --prerelease --latest=false
