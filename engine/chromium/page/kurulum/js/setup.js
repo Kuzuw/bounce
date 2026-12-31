@@ -65,6 +65,7 @@ const STEPS = [
     const engines = el('div.engines', { role: 'radiogroup', ariaLabel: t('Arama motoru') });
     const draw = ({ defaults }) => engines.replaceChildren(...defaults.map((one) => el('button', { role: 'radio', ariaChecked: String(one.default), onclick() { for (const other of engines.children) other.ariaChecked = String(other === this); send('setDefaultSearchEngine', one.id, 0, null); } }, one.name)));
     ask('getSearchEnginesList').then(draw).catch(console.warn);
+    hear('search-engines-changed', draw);
     return [engines];
   }],
   ['Sekmeler nerede dursun?', 'Pencereye bak, seçtiğin anda değişir.', () => {
