@@ -1,0 +1,309 @@
+Bounce's new tab page and skins.
+
+The page itself (engine/chromium/page/, copied to components/bounce_page by prepare.py) is a
+component extension wired like Helium's extstore_fixups. Beyond that wiring this patch only
+adds one preference, helium.browser.bounce_skin: five colours that the page writes and that
+ThemeService paints the tab strip, the toolbar and the accents with. The "an extension
+changed your new tab page" dialog is not shown for our own page.
+
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -627,6 +627,7 @@
+     "//components/update_client:common_impl",
+     "//components/user_prefs",
+     "//components/vector_icons",
++    "//components/bounce_page",
+     "//components/extstore_fixups",
+     "//content/public/browser",
+     "//extensions/browser",
+--- a/chrome/browser/extensions/component_loader.h
++++ b/chrome/browser/extensions/component_loader.h
+@@ -250,6 +250,7 @@
+   void AddWebStoreApp();
+   void AddUBlock();
+   void AddExtstoreFixups();
++  void AddBouncePage();
+ 
+ #if BUILDFLAG(IS_CHROMEOS)
+   void AddChromeApp();
+--- a/chrome/browser/extensions/component_loader.cc
++++ b/chrome/browser/extensions/component_loader.cc
+@@ -49,6 +49,7 @@
+ #include "components/omnibox/common/omnibox_features.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/version_info/version_info.h"
++#include "components/bounce_page/resources/grit/bounce_page_resources.h"
+ #include "components/extstore_fixups/resources/grit/extstore_fixups_resources.h"
+ #include "content/public/browser/browser_thread.h"
+ #include "content/public/common/content_switches.h"
+@@ -665,6 +666,11 @@
+       base::FilePath(FILE_PATH_LITERAL("extstore_fixups")));
+ }
+ 
++void ComponentLoader::AddBouncePage() {
++  Add(IDR_BOUNCE_PAGE_MANIFEST_JSON,
++      base::FilePath(FILE_PATH_LITERAL("bounce_page")));
++}
++
+ #if BUILDFLAG(IS_CHROMEOS)
+ void ComponentLoader::AddChromeApp() {
+   AddWithNameAndDescription(
+@@ -744,6 +750,7 @@
+     AddWebStoreApp();
+     AddUBlock();
+     AddExtstoreFixups();
++    AddBouncePage();
+ #if BUILDFLAG(IS_CHROMEOS)
+     AddChromeApp();
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+--- a/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
++++ b/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
+@@ -18,6 +18,8 @@
+ #include "chrome/grit/browser_resources.h"
+ #include "chrome/grit/component_extension_resources.h"
+ #include "chrome/grit/contextual_tasks_extension_resources.h"
++#include "components/bounce_page/extension_ids.h"
++#include "components/bounce_page/resources/grit/bounce_page_resources.h"
+ #include "components/extstore_fixups/extension_ids.h"
+ #include "components/extstore_fixups/resources/grit/extstore_fixups_resources.h"
+ #include "components/helium_services/extension_ids.h"
+@@ -54,6 +56,7 @@
+       extension_misc::kPdfExtensionId,
+       helium::kUBlockOriginComponentId,
+       helium::kExtstoreFixupsExtensionId,
++      bounce::kPageExtensionId,
+ #if BUILDFLAG(IS_CHROMEOS)
+       extension_misc::kAssessmentAssistantExtensionId,
+       extension_misc::kAccessibilityCommonExtensionId,
+@@ -117,6 +120,7 @@
+     case IDR_WEBSTORE_MANIFEST:
+     case IDR_UBLOCK_MANIFEST_JSON:
+     case IDR_EXTSTORE_FIXUPS_MANIFEST_JSON:
++    case IDR_BOUNCE_PAGE_MANIFEST_JSON:
+ 
+ #if BUILDFLAG(IS_CHROMEOS)
+     // Separate ChromeOS list, as it is quite large.
+--- a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
++++ b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
+@@ -23,6 +23,7 @@
+ #include "chrome/grit/contextual_tasks_extension_resources_map.h"
+ #include "chrome/grit/theme_resources.h"
+ #include "components/contextual_tasks/public/features.h"
++#include "components/bounce_page/resources/grit/bounce_page_resources_map.h"
+ #include "components/extstore_fixups/resources/grit/extstore_fixups_resources_map.h"
+ #include "components/omnibox/common/omnibox_features.h"
+ #include "content/public/browser/browser_thread.h"
+@@ -144,6 +145,7 @@
+   }
+   AddComponentResourceEntries(kUblockResources);
+   AddComponentResourceEntries(kExtstoreFixupsResources);
++  AddComponentResourceEntries(kBouncePageResources);
+ 
+ #if !BUILDFLAG(IS_ANDROID)
+   if (base::FeatureList::IsEnabled(features::kIndigo)) {
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -143,6 +143,7 @@
+       "$root_gen_dir/components/chrome_urls_resources.pak",
+       "$root_gen_dir/components/components_resources.pak",
+       "$root_gen_dir/components/crashes_resources.pak",
++      "$root_gen_dir/components/bounce_page/resources/bounce_page_resources.pak",
+       "$root_gen_dir/components/extstore_fixups/resources/extstore_fixups_resources.pak",
+       "$root_gen_dir/components/flags_ui_resources.pak",
+       "$root_gen_dir/components/internal_debug_pages_disabled_resources.pak",
+@@ -186,6 +187,7 @@
+       "//chrome/browser/resources",
+       "//chrome/common:resources",
+       "//components/resources",
++      "//components/bounce_page",
+       "//components/extstore_fixups",
+       "//content:content_resources",
+       "//content/browser/resources",
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1425,6 +1425,10 @@
+    "META": {"sizes": {"includes": [48],}},
+     "includes": [7510],
+   },
++  "<(SHARED_INTERMEDIATE_DIR)/components/bounce_page/resources.grd": {
++    "META": {"sizes": {"includes": [150]}},
++    "includes": [7515],
++  },
+   # END components/ section.
+ 
+   # START ios/ section.
+--- a/chrome/common/pref_names.h
++++ b/chrome/common/pref_names.h
+@@ -520,6 +520,10 @@
+ inline constexpr char kHeliumNativeFrameMaterials[] =
+     "helium.browser.native_frame_materials";
+ 
++// The colours of the Bounce skin that the user wears, written by our new tab
++// page: "frame toolbar text dim accent" as RRGGBB. Empty if there is none.
++inline constexpr char kBounceSkin[] = "helium.browser.bounce_skin";
++
+ // An enum (HeliumLayoutType) pref that controls the browser layout.
+ inline constexpr char kHeliumLayout[] = "helium.browser.layout";
+ 
+--- a/chrome/browser/themes/theme_service.h
++++ b/chrome/browser/themes/theme_service.h
+@@ -396,6 +396,9 @@
+   // color(s), sets browser theme accordingly.
+   void HandlePolicyColorUpdate();
+ 
++  // Paints the browser in the colours of prefs::kBounceSkin.
++  void HandleBounceSkinUpdate();
++
+   bool UsingDeviceThemeUncached() const;
+ 
+   // Updates cached theme preference values when the underlying prefs change
+--- a/chrome/browser/themes/theme_service.cc
++++ b/chrome/browser/themes/theme_service.cc
+@@ -70,6 +70,7 @@
+ #include "ui/color/color_provider.h"
+ #include "ui/color/color_provider_key.h"
+ #include "ui/color/color_provider_manager.h"
++#include "ui/gfx/color_utils.h"
+ #include "ui/native_theme/native_theme.h"
+ 
+ #if BUILDFLAG(ENABLE_EXTENSIONS)
+@@ -140,6 +141,39 @@
+   return kSchemeVariantMap.at(color_variant);
+ }
+ 
++struct BounceSkin {
++  AutogeneratedThemeColors colors;
++  SkColor accent;
++};
++
++// Reads prefs::kBounceSkin. Anything but five RRGGBB colours means no skin.
++std::optional<BounceSkin> GetBounceSkin(const PrefService* pref_service) {
++  const std::vector<std::string> parts = base::SplitString(
++      pref_service->GetString(prefs::kBounceSkin), " ", base::TRIM_WHITESPACE,
++      base::SPLIT_WANT_NONEMPTY);
++  if (parts.size() != 5) {
++    return std::nullopt;
++  }
++
++  std::vector<SkColor> colors;
++  for (const std::string& part : parts) {
++    uint32_t rgb = 0;
++    if (part.size() != 6 || !base::HexStringToUInt(part, &rgb)) {
++      return std::nullopt;
++    }
++    colors.push_back(SkColorSetA(rgb, SK_AlphaOPAQUE));
++  }
++
++  BounceSkin skin;
++  skin.colors.frame_color = colors[0];
++  skin.colors.frame_text_color = colors[3];
++  skin.colors.active_tab_color = colors[1];
++  skin.colors.active_tab_text_color = colors[2];
++  skin.colors.ntp_color = colors[1];
++  skin.accent = colors[4];
++  return skin;
++}
++
+ class DefaultThemeProviderDelegate : public BrowserThemeProviderDelegate {
+  public:
+   CustomThemeSupplier* GetThemeSupplier() const override { return nullptr; }
+@@ -332,6 +366,7 @@
+   registry->RegisterBooleanPref(prefs::kBrowserFollowsSystemThemeColors,
+                                 BUILDFLAG(IS_CHROMEOS));
+   registry->RegisterStringPref(prefs::kSavedLocalTheme, "");
++  registry->RegisterStringPref(prefs::kBounceSkin, "");
+ }
+ 
+ ThemeService::ThemeService(Profile* profile, const ThemeHelper& theme_helper)
+@@ -469,6 +504,11 @@
+         base::BindRepeating(&ThemeService::NotifyThemeChanged,
+                             base::Unretained(this)));
+   }
++
++  pref_change_registrar_.Add(
++      prefs::kBounceSkin,
++      base::BindRepeating(&ThemeService::HandleBounceSkinUpdate,
++                          base::Unretained(this)));
+ }
+ 
+ void ThemeService::Shutdown() {
+@@ -740,7 +780,14 @@
+     previous_theme_id = GetThemeID();
+   }
+ 
+-  SwapThemeSupplier(AutogeneratedThemeSupplier::CreateForColor(color));
++  // The accent of the skin is stored as the autogenerated theme color, so the
++  // skin also comes back at startup.
++  const std::optional<BounceSkin> skin = GetBounceSkin(profile_->GetPrefs());
++  if (skin && skin->accent == color && !UsingPolicyTheme()) {
++    SwapThemeSupplier(AutogeneratedThemeSupplier::CreateForColors(skin->colors));
++  } else {
++    SwapThemeSupplier(AutogeneratedThemeSupplier::CreateForColor(color));
++  }
+   if (theme_supplier_) {
+     if (store_in_prefs) {
+       SetThemePrefsForColor(color);
+@@ -1395,6 +1442,29 @@
+   }
+ }
+ 
++void ThemeService::HandleBounceSkinUpdate() {
++  if (UsingPolicyTheme()) {
++    return;
++  }
++
++  const std::optional<BounceSkin> skin = GetBounceSkin(profile_->GetPrefs());
++  if (!skin) {
++    UseDefaultTheme();
++    return;
++  }
++
++  {
++    base::AutoReset<bool> resetter(&should_suppress_theme_updates_, true);
++    profile_->GetPrefs()->SetInteger(
++        prefs::kBrowserColorScheme,
++        static_cast<int>(color_utils::IsDark(skin->colors.active_tab_color)
++                             ? BrowserColorScheme::kDark
++                             : BrowserColorScheme::kLight));
++    BuildAutogeneratedThemeFromColor(skin->accent);
++  }
++  NotifyThemeChanged();
++}
++
+ void ThemeService::UpdatePolicyThemeColor() {
+   DCHECK(base::FeatureList::IsEnabled(kCacheThemePrefs));
+   // `themes::kPolicyThemeColor` only applies when managed by policy (mirrors
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -223,6 +223,9 @@
+   }
+   s_allowlist = new PrefsUtil::TypedPrefMap();
+ 
++  // Bounce
++  (*s_allowlist)[::prefs::kBounceSkin] = settings_api::PrefType::kString;
++
+   // Helium layout
+   (*s_allowlist)[::prefs::kHeliumLayout] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[::prefs::kHeliumVerticalRightAligned] =
+--- a/chrome/browser/ui/extensions/settings_overridden_params_providers.cc
++++ b/chrome/browser/ui/extensions/settings_overridden_params_providers.cc
+@@ -56,6 +56,7 @@
+ #include "extensions/common/extension.h"
+ #include "extensions/common/extension_features.h"
+ #include "extensions/common/extension_set.h"
++#include "extensions/common/manifest.h"
+ #include "net/traffic_annotation/network_traffic_annotation.h"
+ #include "third_party/search_engines_data/resources/definitions/prepopulated_engines.h"
+ #include "ui/base/l10n/l10n_util.h"
+@@ -422,6 +423,11 @@
+     return std::nullopt;
+   }
+ 
++  // Our own new tab page is a component extension. Nobody took anything over.
++  if (extensions::Manifest::IsComponentLocation(extension->location())) {
++    return std::nullopt;
++  }
++
+   // This preference tracks whether users have acknowledged the extension's
+   // control, so that they are not warned twice about the same extension.
+   const char* preference_name = extensions::kNtpOverridingExtensionAcknowledged;

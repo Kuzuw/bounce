@@ -1,5 +1,5 @@
 bounce/lime-colours.patch
 bounce/services-without-servers.patch
 bounce/connections-page.patch
-bounce/onboarding-without-services.patch
 bounce/updates-by-signature.patch
+bounce/new-tab-page.patch

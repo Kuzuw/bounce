@@ -249,6 +249,75 @@ def strings(core):
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
 
 
+UI = HERE.parents[1] / 'ui'
+# The pages share these with today's app; they come from ui/ so that both always look the same.
+SHARED = ['style.css', 'browser.css', 'js/dom.js', 'js/look.js', 'js/browser/address.js', 'js/browser/plate.js',
+          'js/browser/shape.js', 'js/typefaces.js']
+SETUP_FONTS = {'InstrumentSans', 'Manrope', 'YoungSerif', 'JetBrainsMono'}
+
+
+def gather(name, shared, fonts, target):
+    """Puts one page together in `target`; returns its files in the order of the .grd."""
+    target.mkdir(parents=True, exist_ok=True)
+    for source in (HERE / 'page/ortak', HERE / 'page' / name):
+        shutil.copytree(source, target, dirs_exist_ok=True)
+    for one in shared:
+        (target / one).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(UI / one, target / one)
+    faces = (UI / 'fonts.css').read_text(encoding='utf-8').splitlines(keepends=True)
+    used = lambda line: not line.startswith('@font-face') or fonts is None or re.search(r'fonts/(\w+)\.', line)[1] in fonts
+    (target / 'fonts.css').write_text(''.join(filter(used, faces)), encoding='utf-8', newline='\n')
+    (target / 'fonts').mkdir(exist_ok=True)
+    for font in sorted((UI / 'fonts').iterdir()):
+        if fonts is None or re.sub(r'(-OFL)?\.\w+$', '', font.name) in fonts:
+            shutil.copy(font, target / 'fonts' / font.name)
+    build = {'BUILD.gn', 'extension_ids.h', 'helium_onboarding_localized_strings.h', 'helium_onboarding_strings.grdp'}
+    files = sorted(path.relative_to(target).as_posix() for path in target.rglob('*') if path.is_file())
+    files = [one for one in files if one not in build]
+    swap(target / 'BUILD.gn', ('[ "@FILES@" ]', '[\n' + ''.join(f'    "{one}",\n' for one in files) + '  ]'))
+    return files
+
+
+def new_tab(target):
+    return gather('yeni-sekme', SHARED, None, target)
+
+
+def setup(target):
+    return gather('kurulum', [one for one in SHARED if 'browser/' not in one and 'typefaces' not in one], SETUP_FONTS, target)
+
+
+def pages(core):
+    """The new tab page (a component extension) and the first-run page (in the place of Helium's onboarding)."""
+    new_tab(core / 'chromium/components/bounce_page')
+    setup(core / 'chromium/components/helium_onboarding')
+
+    # The onboarding archive is not downloaded any more, and nothing of it is left to prune or translate.
+    deps = core / 'deps.ini'
+    text, cuts = re.subn(r'\[onboarding\]\n(?:.+\n)+\n?', '', deps.read_text(encoding='utf-8'))
+    pruning = core / 'pruning.list'
+    lines = pruning.read_text(encoding='utf-8').splitlines(keepends=True)
+    left = [line for line in lines if not line.startswith('components/helium_onboarding/')]
+    words = core / 'i18n/source.gen.json'
+    strings = json.loads(words.read_text(encoding='utf-8'))
+    ours = [one for one in strings if 'components/helium_onboarding/' not in one['source']]
+    if cuts != 1 or len(left) == len(lines) or len(ours) == len(strings):
+        sys.exit('Helium changed how its onboarding page arrives')
+    deps.write_text(text, encoding='utf-8', newline='\n')
+    pruning.write_text(''.join(left), encoding='utf-8', newline='\n')
+    words.write_text(json.dumps(ours, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+
+    # Later patches carry the name of the .pak as context, so it changes everywhere or nowhere.
+    named = [path for path in core.glob('patches/**/*.patch') if 'helium_onboarding_generated' in path.read_text(encoding='utf-8')]
+    if core / 'patches/helium/core/onboarding-page.patch' not in named:
+        sys.exit('onboarding-page.patch no longer names its .pak')
+    for path in named:
+        swap(path, ('helium_onboarding_generated.pak', 'helium_onboarding_resources.pak'))
+    swap(core / 'chromium/chrome/browser/ui/webui/onboarding/onboarding_page_ui.cc',
+         ('grit/helium_onboarding_generated.h', 'grit/helium_onboarding_resources.h'),
+         ('grit/helium_onboarding_generated_map.h', 'grit/helium_onboarding_resources_map.h'),
+         ('kHeliumOnboardingGenerated,', 'kHeliumOnboardingResources,'))
+
+
 def patches(core, lists):
     """Bounce's own patches go last."""
     series = core / 'patches/series'
@@ -271,6 +340,7 @@ def main():
     servers(core)
     strings(core)
     brand(core)
+    pages(core)
     patches(core, filters(core))
     print('Bounce engine tree is ready.')
 

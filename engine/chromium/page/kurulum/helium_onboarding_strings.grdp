@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<grit-part>
+  <message name="IDS_HELIUM_ONBOARDING_PAGE_TITLE" desc="The title of the first-run page.">
+    Welcome to Bounce
+  </message>
+</grit-part>

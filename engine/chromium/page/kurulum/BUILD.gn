@@ -1,0 +1,42 @@
+# Copyright 2026 Kuzuw and Bounce contributors. GPL-3.0-only, see LICENSE.
+# Our own first-run page in the place of helium-onboarding: the target names below are the ones
+# Helium's onboarding-page.patch depends on. prepare.py fills in the files.
+
+import("//tools/grit/grit_rule.gni")
+import("//ui/webui/resources/tools/generate_grd.gni")
+
+generated_grd = "$target_gen_dir/resources.grd"
+
+generate_grd("grd") {
+  out_grd = generated_grd
+
+  grd_prefix = "helium_onboarding"
+
+  input_files_base_dir = rebase_path(".", "//")
+  input_files = [ "@FILES@" ]
+}
+
+grit("generated_resources") {
+  source = generated_grd
+
+  # Required because the .grd is generated.
+  enable_input_discovery_for_gn_analyze = false
+  output_dir = "$target_gen_dir/resources"
+
+  outputs = [
+    "grit/helium_onboarding_resources.h",
+    "grit/helium_onboarding_resources_map.cc",
+    "grit/helium_onboarding_resources_map.h",
+    "helium_onboarding_resources.pak",
+  ]
+
+  deps = [ ":grd" ]
+}
+
+source_set("localized_strings") {
+  sources = [ "helium_onboarding_localized_strings.h" ]
+  public_deps = [
+    "//chrome/app:generated_resources",
+    "//ui/base",
+  ]
+}

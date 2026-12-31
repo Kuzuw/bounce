@@ -88,11 +88,5 @@
     "source": "chrome/app/generated_resources.grd",
     "en": "Open settings",
     "tr": "Ayarları aç"
-  },
-  {
-    "name": "IDS_HELIUM_ONBOARDING_WELCOME_FOOTER",
-    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
-    "en": "You can change all of this later in settings.",
-    "tr": "Bunların hepsini daha sonra ayarlardan değiştirebilirsiniz."
   }
 ]
