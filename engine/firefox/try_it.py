@@ -15,6 +15,8 @@ from pathlib import Path
 from marionette_driver.marionette import Marionette
 from PIL import ImageGrab
 
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 EXE = 'bouncegecko.exe'
 packages, results = Path(sys.argv[1]), Path(sys.argv[2])
 results.mkdir(exist_ok=True)

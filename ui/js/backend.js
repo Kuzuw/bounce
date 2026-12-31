@@ -23,13 +23,16 @@ const hidden = (home, name) => home + Array.from(new TextEncoder().encode(name),
 window.fetch = async (address, options) => {
   const home = typeof address === 'string' && HOME.exec(address)?.[0];
   if (!home) return send(address, options);
-  const name = decodeURIComponent(address.slice(home.length)), first = send(hidden(home, name), options);
+  const name = decodeURIComponent(address.slice(home.length));
   const failed = (error) => { broke(name, error); throw error; };
-  // Düşen istek Rust'a varmış olabilir ve Tauri onu yavaş yoldan zaten bir kez daha gönderir.
-  // Bu yüzden iş yapan komutlar burada yinelenmez, yalnızca okuyanlar yinelenir.
-  if (!FILES.has(name)) return first.catch(failed);
   const again = () => send(address, options);
-  const answer = await first.catch(again).catch(failed);
+  // Bir uzantı açılıp kapanırken WebView2 o anda yolda olan bütün istekleri düşürür. Biraz bekleyip yeniden sorulur.
+  // Düşen istek Rust'a varmış olabilir; Tauri de onu yavaş yoldan zaten yeniden gönderirdi.
+  const answer = await send(hidden(home, name), options).catch(async () => {
+    await new Promise((done) => setTimeout(done, 200));
+    return send(hidden(home, name), options);
+  }).catch((error) => (FILES.has(name) ? again() : Promise.reject(error))).catch(failed);
+  if (!FILES.has(name)) return answer;
   // Büyük dosyada cevap başlayıp yarıda da kalabilir.
   const read = answer.arrayBuffer.bind(answer);
   answer.arrayBuffer = () => read().catch(async () => {

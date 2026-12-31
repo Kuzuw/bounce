@@ -16,6 +16,8 @@ from pathlib import Path
 import websocket
 from PIL import ImageGrab
 
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 PORT = 9333
 PAGE, UBLOCK = 'gimjdokmhchomddhbgcigkmnfkneejig', 'blockjmkbacgjkknlgpkjjiijinjdanf'
 packages, results = Path(sys.argv[1]), Path(sys.argv[2])
