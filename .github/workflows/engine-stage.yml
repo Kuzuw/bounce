@@ -28,10 +28,13 @@ jobs:
         shell: bash
         run: python bounce-src/engine/chromium/prepare.py . && rm -rf bounce-src
       # Throwaway build machine: scanning half a million source files doubles the unpacking time.
-      - name: Leave the build folder out of virus scans
+      - name: Build on the roomy disk, without virus scans
         shell: pwsh
         continue-on-error: true
-        run: Add-MpPreference -ExclusionPath 'C:\helium-windows', $env:TEMP
+        run: |
+          New-Item -ItemType Directory -Force D:\tmp | Out-Null
+          "TEMP=D:\tmp", "TMP=D:\tmp" >> $env:GITHUB_ENV
+          Add-MpPreference -ExclusionPath 'D:\helium-windows', 'D:\tmp'
       - uses: ./.github/actions/prepare-environment
       - uses: ./.github/actions/stage
         id: stage
@@ -42,11 +45,11 @@ jobs:
         id: pack
         if: steps.stage.outputs.package_here == 'true'
         shell: bash
-        working-directory: C:\helium-windows
+        working-directory: D:\helium-windows
         run: |
           python package.py
-          mkdir -p /c/paket && cp build/bounce-browser_* /c/paket/ && ls -la /c/paket
+          mkdir -p /d/paket && cp build/bounce-browser_* /d/paket/ && ls -la /d/paket
           echo "done=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: steps.pack.outputs.done == 'true'
-        with: { name: bounce-browser, path: 'C:\paket\*', retention-days: 30, compression-level: 0 }
+        with: { name: bounce-browser, path: 'D:\paket\*', retention-days: 30, compression-level: 0 }

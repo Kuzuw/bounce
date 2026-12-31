@@ -111,6 +111,15 @@ def windows(win):
     swap(win / 'scripts/installer.py', ("f'helium_{version}", "f'bounce-browser_{version}"))
 
 
+    # Free runners have 28 GB left on C: and 147 GB on D:. The source tree alone needs more than the first.
+    for name, count in (('stage/index.js', 10), ('package/action.yml', 1), ('prepare-environment/action.yml', 1)):
+        path = win / '.github/actions' / name
+        text = path.read_text(encoding='utf-8')
+        if text.count('helium-windows') < count:
+            sys.exit(f'{path}: build folder not found')
+        path.write_text(re.sub(r'C:(\\+)helium-windows', r'D:\1helium-windows', text), encoding='utf-8', newline='\n')
+
+
 def mac(tree):
     """No Apple certificate yet: the app gets an ad-hoc signature, which Apple silicon requires to run at all."""
     swap(tree / 'sign_and_package_app.sh',
