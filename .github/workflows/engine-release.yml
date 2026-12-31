@@ -1,0 +1,35 @@
+name: Engine preview release
+# Puts the packages of a finished, tried run on the releases page as a preview.
+# Never the latest release: the studio's updater looks at that one.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "Number of an engine-firefox.yml run whose try-it passed", required: true }
+      name: { description: "Preview number, such as 3.0-preview1", required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  firefox:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ inputs.run }}
+      NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only what has been tried
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ && "$NAME" =~ ^[0-9]+\.[0-9]+-preview[0-9]+$ ]]
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          test "$(gh api "$run" -q '.path + " " + .conclusion + " " + .head_branch')" = ".github/workflows/engine-firefox.yml success main"
+          test "$(gh api "$run/jobs" -q '[.jobs[] | select(.name == "try-it" and .conclusion == "success")] | length')" = 1
+          echo "SOURCE=$(gh api "$run" -q .head_sha)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: { name: bounce-gecko, path: paket, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - name: Preview release
+        run: |
+          mkdir cikti
+          cp paket/bouncegecko-*.win64.installer.exe "cikti/Bounce-Gecko_${NAME}_x64-setup.exe"
+          cp paket/bouncegecko-*.win64.zip "cikti/Bounce-Gecko_${NAME}_x64-portable.zip"
+          sed "s/@SOURCE@/$SOURCE/g" docs/engine/PREVIEW.md > notes.md
+          (cd cikti && sha256sum * | sed 's/^/    /') >> notes.md
+          gh release create "gecko-$NAME" cikti/* --target "$SOURCE" --title "Bounce Gecko $NAME" --notes-file notes.md --prerelease --latest=false
