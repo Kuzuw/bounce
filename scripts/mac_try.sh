@@ -18,8 +18,10 @@ cp "$log" sonuc/
 find "$HOME/Library" -name "soz-hatasi.txt" -exec cp {} sonuc/ \; 2>/dev/null
 python3 - <<'P'
 import json,sys
-all_=[json.loads(line.split('SINAMA ',1)[1]) for line in open('sonuc/gunluk.txt') if 'SINAMA ' in line];bad=0
-for name,ok,*rest in all_:
-    print('GEÇTİ' if ok else 'KALDI',name,json.dumps(rest,ensure_ascii=False)[:400]); bad+=not ok and name!='indir'
+import re
+# Uzun satırı günlük kısaltır, o yüzden adı ve sonucu okunur, gerisi olduğu gibi basılır.
+all_=[(*re.match(r'\["([^"]*)",(true|false)',one).groups(),one) for one in (line.split('SINAMA ',1)[1] for line in open('sonuc/gunluk.txt') if 'SINAMA ' in line)];bad=0
+for name,ok,line in all_:
+    ok=ok=='true'; print('GEÇTİ' if ok else 'KALDI',line.strip()[:400]); bad+=not ok and name!='indir'
 sys.exit(bool(bad or not all_ or all_[-1][0]!='bitti'))
 P
