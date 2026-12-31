@@ -191,11 +191,13 @@ export const BounceStudio = {
         return;
       }
       if (event.target.id == "contentAreaContextMenu") {
-        const { onLink, linkURL } = win.gContextMenu ?? {};
+        const { onLink, linkURL, onTextInput } = win.gContextMenu ?? {};
+        // Away from links the page itself goes, so that its video can be downloaded.
+        const url = onLink ? linkURL : win.gBrowser?.currentURI?.spec;
         offer(
           event.target,
           "#context-copylink",
-          onLink && this.link(linkURL),
+          !onTextInput && this.link(url),
           link => this.sendLink(link)
         );
       } else if (event.target.id == "downloadsContextMenu") {

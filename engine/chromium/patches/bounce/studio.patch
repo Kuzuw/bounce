@@ -234,6 +234,21 @@ finished song or picture.
  
    if (params_.source_type == ui::mojom::MenuSourceType::kTouch &&
        params_.media_type != ContextMenuDataMediaType::kImage &&
+@@ -2687,6 +2693,14 @@ void RenderViewContextMenu::AppendPageItems() {
+ void RenderViewContextMenu::AppendPageItems() {
+   AppendExitFullscreenItem();
+ 
++  // The page itself goes to the studio, so that its video can be downloaded.
++  if (params_.selection_text.empty() && !params_.is_editable &&
++      bounce::StudioTakes(params_.page_url)) {
++    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_SEND_TO_STUDIO,
++                                    IDS_BOUNCE_SEND_TO_STUDIO);
++    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
++  }
++
+   const bool glic_below_search =
+       base::FeatureList::IsEnabled(features::kGlicContextMenuBelowSearch);
+ 
 @@ -3655,6 +3661,9 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
      case IDC_CONTENT_CONTEXT_SAVELINKAS:
        return IsSaveLinkAsEnabled();
@@ -244,12 +259,13 @@ finished song or picture.
      case IDC_CONTENT_CONTEXT_SAVEIMAGEAS:
        return IsSaveImageAsEnabled();
  
-@@ -4042,6 +4051,10 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4042,6 +4059,11 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
        CheckSupervisedUserURLFilterAndSaveLinkAs();
        break;
  
 +    case IDC_CONTENT_CONTEXT_SEND_TO_STUDIO:
-+      bounce::SendToStudio(params_.link_url);
++      bounce::SendToStudio(params_.link_url.is_valid() ? params_.link_url
++                                                       : params_.page_url);
 +      break;
 +
      case IDC_CONTENT_CONTEXT_SAVEAVAS:

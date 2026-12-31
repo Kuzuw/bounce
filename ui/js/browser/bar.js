@@ -5,6 +5,7 @@ import * as library from '../library.js';
 import { asAddress, builtIn, complete, hostOf, match, resolve, short } from './address.js';
 import { addFavourite, books, dropFavourite, favourite, onchange as bookish, setting } from './books.js';
 import * as files from './downloads.js';
+import { known as grabbable } from '../grab.js';
 import { lift } from './plate.js';
 import * as pop from './pop.js';
 import { change, onchange as shaped, shape } from './shape.js';
@@ -27,10 +28,11 @@ const pretty = el('div.pretty', { ariaHidden: 'true' });
 const field = el('div.where', { 'data-pop': '' }, seal, el('div.typed', {}, input, pretty), star);
 const down = button('download', 'İndirilenler (Ctrl + J)', () => showDownloads(), 'downloads');
 down.append(el('i.ring'));
+const grabber = button('grab', 'Bu sayfadan indir', () => showGrab(), 'grab');
 const extra = el('div.row.extra'), plugs = el('div.row.plugs');
 const more = button('more', 'Menü', () => showMenu(), 'more');
-for (const one of [down, more]) one.dataset.pop = '';
-bar.append(back, forward, reload, home, field, extra, plugs, down, more);
+for (const one of [grabber, down, more]) one.dataset.pop = '';
+bar.append(back, forward, reload, home, field, extra, grabber, plugs, down, more);
 
 export function toggleStar() {
   const tab = tabs.current();
@@ -65,6 +67,7 @@ export function draw() {
     seal.title = tab?.secret ? 'Bu sekme geçmişe yazılmaz, kapanınca girişleri de silinir' : 'Bu site bağlantıyı şifrelemiyor. Şifre ya da kart bilgisi yazma.';
     seal.classList.toggle('warn', open && !tab?.secret);
   }
+  grabber.hidden = !web || tab.secret || !grabbable(tab.url);
   const active = files.going(), sum = active.reduce((all, one) => [all[0] + one.got, all[1] + Math.max(one.total, one.got)], [0, 0]);
   down.hidden = !files.downloads.list.length || (!shape('downloads') && !active.length);
   down.classList.toggle('busy', active.length > 0);
@@ -274,6 +277,17 @@ function reshape() {
 async function shieldHere(host, on) {
   if (await attempt(() => call('shield_site', { host, on }).then(() => true))) { await readShield(); setTimeout(() => act('fresh'), 400); toast(on ? `${host}: engelleme açık` : `${host}: engelleme kapalı`); }
 }
+/** Açık sayfadaki videoyu ya da sesi indirir (yerel indirici, bkz. grab.js). */
+function grabs(url) {
+  return [
+    { icon: 'download', text: 'MP3 indir', run: () => jobs.grab(url, 'mp3') },
+    { icon: 'download', text: 'WAV indir', run: () => jobs.grab(url, 'wav') },
+    { icon: 'montage', text: 'MP4 indir', hint: '1080p', run: () => jobs.grab(url, 'mp4') },
+    null,
+    { icon: 'list', text: 'Başka seçenekler', run: () => jobs.grab(url) },
+  ];
+}
+const showGrab = () => pop.menuUnder(grabber, grabs(tabs.current().url), { align: 'right', width: 240, owner: 'indir' });
 function showMenu() {
   const tab = tabs.current(), web = tabs.isWeb(tab), here = web ? hostOf(tab.url) : '', open = Boolean(free?.some((one) => here === one || here.endsWith(`.${one}`)));
   pop.menuUnder(more, [
@@ -285,6 +299,7 @@ function showMenu() {
     { icon: 'clock', text: 'Geçmiş', hint: 'Ctrl+H', run: () => tabs.open('bounce:gecmis') },
     { icon: 'download', text: 'İndirilenler', hint: 'Ctrl+J', run: () => tabs.open('bounce:indirilenler') },
     web && null,
+    web && { icon: 'grab', text: 'Bu sayfadan indir', run: () => jobs.grab(tab.url) },
     web && { icon: 'cover', text: 'Bu sitenin görünümü', run: () => jobs.skin() },
     web && free && { icon: 'shield', text: open ? 'Reklam engellemeyi aç' : 'Reklamları burada engelleme', run: () => shieldHere(hostOf(tab.url), open) },
     web && { icon: 'larger', text: 'Büyüt', hint: 'Ctrl +', run: () => act('larger') },

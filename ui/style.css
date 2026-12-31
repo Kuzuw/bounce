@@ -810,3 +810,9 @@ button.record svg { width: 14px; height: 14px; }
 /* Windows'un kalın gri kaydırma çubuğu yerine temaya uyan ince çubuk */
 html { scrollbar-color: color-mix(in srgb, var(--dim) 45%, transparent) transparent; }
 * { scrollbar-width: thin; }
+
+/* İndirici */
+.grab-grid { margin-bottom: 28px; }
+.grab-grid form { display: grid; gap: 12px; }
+.grab b { font-weight: 550; }
+.grab progress { margin: 6px 0 2px; }

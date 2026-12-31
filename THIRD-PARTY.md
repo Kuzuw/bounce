@@ -15,6 +15,9 @@ Bounce is licensed under [GPL-3.0](LICENSE). The works below keep their own lice
 | [I still don’t care about cookies](https://github.com/OhMyGuus/I-Still-Dont-Care-About-Cookies) | [@OhMyGuus](https://github.com/OhMyGuus) | Cookie banners | GPL-3.0 |
 | [scam](https://github.com/sad/scam) | [@sad](https://github.com/sad) | The original SoundCloud account switcher | MIT |
 | [FilmCraft](https://github.com/storytold/filmcraft) | [@storytold](https://github.com/storytold) | Editing desk | MIT / Apache-2.0 |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | [@yt-dlp](https://github.com/yt-dlp) | Downloader | Unlicense |
+| [FFmpeg](https://github.com/FFmpeg/FFmpeg) | [@FFmpeg](https://github.com/FFmpeg) | File converter | GPL-3.0 |
+| [Deno](https://github.com/denoland/deno) | [@denoland](https://github.com/denoland) | Script engine of the downloader | MIT |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | [@ggml-org](https://github.com/ggml-org) | Lyrics engine | MIT |
 | [Whisper](https://github.com/openai/whisper) | [@openai](https://github.com/openai) | Lyrics model | MIT |
 | [stems.cpp](https://github.com/betweentwomidnights/stems.cpp) | [@betweentwomidnights](https://github.com/betweentwomidnights) | Vocal separation | MIT |

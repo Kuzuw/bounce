@@ -35,6 +35,7 @@ const PAGES = {
   visual: ['Visualizer', async () => { const visual = await import('./visual.js'); return () => visual.show(view, navigate); }],
   cover: ['Kapak', async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked); }],
   montage: ['Montaj', async () => { const montage = await import('./montage.js'); return () => montage.show(view); }],
+  download: ['İndirici', async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
   tools: ['Araçlar', async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
@@ -202,7 +203,7 @@ function receive(things) {
   const songs = things.filter((one) => one.kind === 'song').map(files.arrived), picture = things.findLast((one) => one.kind === 'picture'), links = things.filter((one) => one.kind === 'link').map((one) => one.place);
   if (songs.length) return toast(songs.length === 1 ? `${files.fileName(songs[0])} geldi` : `${songs.length} şarkı geldi`, { action: 'Kütüphaneye al', run: async () => { for (const one of songs) await files.keepSong(one); studio('library'); } });
   if (picture) return toast('Görsel geldi', { action: 'Kapak yap', run: () => attempt(async () => { const name = picture.place.split('\\').pop(); studio('cover', new File([await call('file_read', { path: picture.place })], name)); }) });
-  if (links.length) toast(links.length === 1 ? `${hostOf(links[0])} bağlantısı geldi` : `${links.length} bağlantı geldi`, { action: 'Fikirlere yaz', run: () => attempt(async () => { await (await import('./ideas.js')).jot(hostOf(links[0]), links.join('\n')); studio('ideas', 'not'); }) });
+  if (links.length) toast(links.length === 1 ? `${hostOf(links[0])} bağlantısı geldi` : `${links.length} bağlantı geldi`, { action: 'İndir', run: () => studio('download', links.join(' ')) });
 }
 listen('things', receive);
 // Arayüz öndeyken aynı kısayollar buradan yürür; WebView'in kendi yenileme ve arama kısayolları burada anlamsız.
@@ -255,7 +256,7 @@ theme.start().then(async () => {
   foldRail();
   drawTabs();
   bar.place(helperButton);
-  const jobs = { studio, skin: openSkin, tailor: pages.tailor };
+  const jobs = { studio, skin: openSkin, grab: async (url, kind) => (kind ? (await import('./grab.js')).quick(url, kind, studio) : studio('download', url)), tailor: pages.tailor };
   bar.start(jobs);
   strip.start();
   pages.start(jobs);

@@ -16,6 +16,7 @@ mod home;
 mod ideas;
 mod library;
 mod lyrics;
+mod media;
 mod mini;
 mod montage;
 mod mp3;
@@ -138,6 +139,7 @@ fn remember_place(window: &Window) {
 /// Kapanmadan önce toplanacaklar.
 fn leave(app: &AppHandle) {
     app.state::<lyrics::Job>().stop();
+    app.state::<media::Media>().quit();
     mini::restore(app);
     if let Some(window) = app.get_window("main") {
         remember_place(&window);
@@ -394,6 +396,7 @@ fn main() {
         .manage(accounts::Accounts::default())
         .manage(update::Updates::default())
         .manage(lyrics::Job::default())
+        .manage(media::Media::default())
         .manage(tabs::Tabs::default())
         .manage(pop::Pop::default())
         .manage(web::Links::default())
@@ -471,6 +474,11 @@ fn main() {
             disk::storage_get,
             disk::storage_set,
             disk::model_remove,
+            media::media_status,
+            media::media_setup,
+            media::media_stop,
+            media::media_choose,
+            media::media_make,
             montage::montage_status,
             montage::montage_download,
             montage::montage_remove,

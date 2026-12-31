@@ -4,6 +4,13 @@ Her sürümün notu Bounce'un içinde de görünür. Yeni sürüm çıkarmak iç
 `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki sürümü artır, buraya aynı numarayla başlık aç,
 derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 
+## 2.4.0
+
+- Yeni sayfa: **İndirici**. YouTube, Instagram, Twitter, TikTok, SoundCloud ve benzerlerinden MP3, WAV ya da MP4 indiriyor. Herkese açık gönderilerde çalışıyor.
+- Aynı sayfada dosya dönüştürücü: ses, video ve görseller. Mesela videodan MP3, WAV'dan FLAC, videodan GIF.
+- Bir sitedeyken adres çubuğunun yanındaki düğmeyle sayfadan çıkmadan indiriyorsun.
+- Hepsi bilgisayarında çalışıyor, dosyan hiçbir sunucuya gitmiyor. İndirici ilk kullanımda bir kez kuruluyor.
+
 ## 2.3.1
 
 - Visualizer'da ve öteki sayfalarda şarkı açılırken çıkan "number of channels" hatası düzeldi.

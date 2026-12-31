@@ -2021,6 +2021,52 @@ FAKE_BROWSER = """class Sahte { static void Main(string[] a) {
   System.IO.File.AppendAllText(to, "[" + string.Join("|", a) + "]\\n"); } }"""
 
 
+def media():
+    """İndirici: programlar iner, dosya çevrilir, bağlantıdan ses gelir. Site yerine bu bilgisayardaki sunucu;
+    gerçek siteler GitHub'ın makinelerini sık sık geri çevirdiği için yalnızca bilgi olarak denenir."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    def make(source, kind):
+        try:
+            return invoke_long(ui, "media_make", id=kind, **{"from": source}, kind=kind, height=None)
+        except RuntimeError as error:
+            return str(error)
+
+    app, _ = launch()
+    ui = studio()
+    started = time.perf_counter()
+    before = invoke(ui, "media_status")
+    said = invoke_long(ui, "media_setup", id="kurulum")
+    after = invoke(ui, "media_status")
+    check("İndirici kuruluyor", not before["ready"] and before["megabytes"] > 100 and after["ready"], [before, said, after, round(time.perf_counter() - started, 1)])
+    song = MUSIC / "gece_v1.wav"
+    made = {}
+    for kind in ("mp3", "flac", "m4a", "ogg", "wav"):
+        one = make(str(song), kind)
+        made[kind] = [Path(one["place"]).suffix, one["size"]] if isinstance(one, dict) else one
+    check("Dosya beş ses türüne çevriliyor", all(isinstance(one, list) and one[0] == f".{kind}" and one[1] > 50_000 for kind, one in made.items()), made)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(MUSIC)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    link = f"http://127.0.0.1:{server.server_port}/gece_v1.wav"
+    one = make(link, "mp3")
+    check("Bağlantıdan MP3 iniyor", isinstance(one, dict) and one["place"].endswith(".mp3") and one["size"] > 50_000 and Path(one["place"]).is_file(), one)
+    server.shutdown()
+    bad = make("C:\\Windows\\win.ini", "mp3")
+    check("Ses ya da video olmayan dosya açılmıyor", not isinstance(bad, dict) or "place" not in bad, bad)
+
+    click(ui, "İndirici")
+    time.sleep(1)
+    grab("indirici.png")
+    real = {}
+    for name, address in {"youtube": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "soundcloud": "https://soundcloud.com/forss/flickermood"}.items():
+        one = make(address, "mp3")
+        real[name] = one["size"] if isinstance(one, dict) and "size" in one else one
+    check("Gerçek sitelerden iniyor", all(isinstance(one, int) for one in real.values()), real, required=False)
+    stop(app)
+
+
 def own_browser():
     """Kendi derlediğimiz tarayıcı kuruluyken: siteler onda açılır, taşınma klasörü okunur,
     `bounce-studio:` yalnızca pencereyi açar. Yerine, çağrıldığı komutu yazan küçük bir program konur."""
@@ -2371,6 +2417,7 @@ if os.environ.get("SOZ") or "Şarkı sözü" in ONLY:
 step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)
+step("İndirici", media)
 step("Kendi tarayıcımız", own_browser)
 step("Sekmeler ve tepsi", session)
 step("Her sayfa", everywhere)
