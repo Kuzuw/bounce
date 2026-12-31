@@ -1,0 +1,49 @@
+name: Studio (macOS)
+# The studio for Apple silicon and Intel Macs. Not signed with an Apple account: the first start needs a right click, Open.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+env:
+  WHISPER: v1.9.6
+  STEMS: ca26fa9f61be1a747d5534abb53c2f8344bde26c
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: aarch64-apple-darwin, name: silicon }
+          - { os: macos-15-intel, arch: x86_64-apple-darwin, name: intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - name: Icon
+        run: |
+          mkdir -p b.iconset
+          for s in 16 32 128 256 512; do
+            sips -z $s $s src-tauri/icons/1024.png --out b.iconset/icon_${s}x$s.png > /dev/null
+            sips -z $((s*2)) $((s*2)) src-tauri/icons/1024.png --out b.iconset/icon_${s}x$s@2x.png > /dev/null
+          done
+          iconutil -c icns b.iconset -o src-tauri/icons/icon.icns
+      - uses: actions/cache@v5
+        id: motor
+        with:
+          path: src-tauri/vendor/mac
+          key: "mac-${{ matrix.name }}-${{ env.WHISPER }}-${{ env.STEMS }}-${{ hashFiles('scripts/build-engines-mac.sh', 'scripts/harf/**', 'scripts/lame/**') }}"
+      - name: Engines
+        if: steps.motor.outputs.cache-hit != 'true'
+        run: bash scripts/build-engines-mac.sh
+      - name: Core tests
+        run: cargo test --release --manifest-path core/Cargo.toml
+      - name: Build
+        run: |
+          cd src-tauri && cargo check --message-format short 2>&1 | tail -120 && cd ..
+          npx --yes "@tauri-apps/cli@2" build
+      - name: Try it
+        run: bash scripts/mac_try.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "studio-mac-${{ matrix.name }}", path: "src-tauri/target/release/bundle/dmg/*.dmg\nsonuc/*", retention-days: 14 }

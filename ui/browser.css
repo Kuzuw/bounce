@@ -297,3 +297,7 @@ body:has(.welcome) .tools-bar { visibility: hidden; }
 :is(body:not(.daylight) .face.inky, body.daylight .face.milky):is(.fav-bar .face, .web-tab .face) { border-radius: 4px; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
 /* Üst satırlar üç sütunu da kaplar; içerikleri sütunların enini büyütmesin. */
 .tabline, .tools-bar, .fav-bar { contain: inline-size; }
+
+/* Mac: pencere düğmeleri sistemin, solda. */
+.mac .tabline { padding-left: 84px; }
+.mac .tabline .caption { display: none; }

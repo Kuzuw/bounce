@@ -6,6 +6,9 @@ const told = globalThis.BOUNCE_LANG || localStorage.getItem('dil') || (localStor
 export const lang = /^tr\b/i.test(told) ? 'tr' : 'en';
 localStorage.setItem('dil', lang);
 document.documentElement.lang = lang;
+/** Mac'te pencere düğmeleri solda ve sistemindir; kısayollar ⌘ ile çalışır. */
+export const mac = /Mac/.test(navigator.userAgent);
+document.documentElement.classList.toggle('mac', mac);
 /** Sayı, tarih ve saat biçimi. */
 export const locale = lang === 'tr' ? 'tr-TR' : 'en-GB';
 const EN = lang === 'en' ? (await import('./en.js')).default : {};

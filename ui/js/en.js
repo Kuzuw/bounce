@@ -1,5 +1,6 @@
 /** Arayüzün İngilizcesi: Türkçe yazı -> karşılığı. {0} yerine ad ya da sayı gelir. */
 export default {
+  "Montaj masası Mac'te henüz yok": "The editing desk isn’t on the Mac yet",
   "Şarkının sesi bozuk geldi. Bounce’u kapatıp yeniden aç.": "The song’s sound came through broken. Close Bounce and open it again.",
   "Hızlı yol kapandı: {0}, {1}": "Fast path closed: {0}, {1}",
   "ikinci istek de olmadı": "the second request failed too",

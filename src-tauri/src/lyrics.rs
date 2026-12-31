@@ -256,8 +256,16 @@ pub(crate) fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
 
 /// Windows'un kendi araçları tam yoluyla çağrılır, PATH'teki aynı adlı program değil.
 pub(crate) fn system(tool: &str) -> PathBuf {
+    if cfg!(not(windows)) {
+        return Path::new("/usr/bin").join(tool.trim_end_matches(".exe"));
+    }
     let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
     Path::new(&root).join("System32").join(tool)
+}
+
+/// Bounce'la gelen bir programın dosya adı.
+pub(crate) fn program_file(name: &str) -> String {
+    format!("{name}{}", std::env::consts::EXE_SUFFIX)
 }
 
 fn folder(app: &AppHandle) -> Result<PathBuf, String> {
@@ -330,8 +338,8 @@ pub fn engine_check(app: AppHandle, job: State<'_, Job>) -> Result<EngineCheck, 
         ear_seconds: 0.0,
         log: String::new(),
     };
-    for program in ["whisper-cli.exe", "stems-split.exe", "harf.exe"] {
-        if !tools.engines.join(program).is_file() {
+    for program in ["whisper-cli", "stems-split", "harf"] {
+        if !tools.engines.join(program_file(program)).is_file() {
             check.problems.push(format!(
                 "{program} kurulumda yok. Virüs programı silmiş olabilir; Bounce’u yeniden kur."
             ));
@@ -580,15 +588,30 @@ pub(crate) fn download(
         }
     })?;
     progress(app, "check", 100);
-    let output = hidden(system("certutil.exe"))
-        .arg("-hashfile")
-        .arg(&part)
-        .arg("SHA256")
+    let mut command = if cfg!(windows) {
+        hidden(system("certutil.exe"))
+    } else {
+        hidden(system("shasum"))
+    };
+    if cfg!(windows) {
+        command.arg("-hashfile").arg(&part).arg("SHA256");
+    } else {
+        command.args(["-a", "256"]).arg(&part);
+    }
+    let output = command
         .stdout(Stdio::piped())
         .output()
         .map_err(|error| error.to_string())?;
     let text = String::from_utf8_lossy(&output.stdout).replace([' ', '\r'], "");
-    let same = |line: &str| line.eq_ignore_ascii_case(model.sha256);
+    // certutil özeti kendi satırında, shasum dosya adıyla aynı satırda yazar.
+    let same = |line: &str| {
+        let digest = if cfg!(windows) {
+            line
+        } else {
+            line.get(..64).unwrap_or_default()
+        };
+        digest.eq_ignore_ascii_case(model.sha256)
+    };
     if !text.lines().any(same) {
         let _ = fs::remove_file(&part);
         return Err("İnen dosya beklenenle aynı değil, silindi. Tekrar dene.".into());
@@ -1013,7 +1036,7 @@ impl<'a> Tools<'a> {
             text.split(['\n', '\r']).try_for_each(&mut notice)
         };
         let result = self.job.run(
-            hidden(self.engines.join(program))
+            hidden(self.engines.join(program_file(program)))
                 .current_dir(&self.desk.models)
                 .args(arguments)
                 .stderr(file),
@@ -1100,7 +1123,7 @@ impl<'a> Tools<'a> {
             arguments.extend(["--device".into(), "cpu".into()]);
         }
         let mut device = String::from("işlemci");
-        self.engine("stems-split.exe", &arguments, |line| {
+        self.engine("stems-split", &arguments, |line| {
             if let Some((_, rest)) = line.split_once(") on ") {
                 let name = rest.split(':').next().unwrap_or(rest);
                 if !name.to_lowercase().contains("cpu") {
@@ -1171,7 +1194,7 @@ impl<'a> Tools<'a> {
             self.desk.relative("vokal16.wav"),
             self.desk.relative(&name),
         ];
-        self.engine("harf.exe", &arguments, |line| {
+        self.engine("harf", &arguments, |line| {
             if let Some(percent) = percent(line) {
                 progress(self.app, "align", percent);
             }
@@ -1238,7 +1261,7 @@ impl<'a> Tools<'a> {
                 .count() as u32
         };
         let hear = |arguments: &[OsString]| {
-            self.engine("whisper-cli.exe", arguments, |line| {
+            self.engine("whisper-cli", arguments, |line| {
                 if let Some(inside) = percent(line) {
                     let done = ready() * 100 + inside.min(99);
                     let share = (done / count.max(1)).min(100);

@@ -63,7 +63,7 @@ pub fn encode(
         .resource_dir()
         .map_err(|error| error.to_string())?
         .join("motor")
-        .join("lame.exe");
+        .join(crate::lyrics::program_file("lame"));
     let rate = match quality {
         "v0" => ["-V", "0"],
         "128" | "192" | "256" | "320" => ["-b", quality],

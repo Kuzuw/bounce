@@ -64,6 +64,9 @@ pub fn montage_status(app: AppHandle) -> Result<Montage, String> {
 
 #[tauri::command(async)]
 pub fn montage_download(app: AppHandle, job: State<'_, Job>) -> Result<(), String> {
+    if cfg!(not(windows)) {
+        return Err("Montaj masası Mac'te henüz yok".into());
+    }
     if status(&app)?.ready {
         return Ok(());
     }

@@ -1,4 +1,4 @@
-import { tx, lang } from './words.js';
+import { tx, lang, mac } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen } from './backend.js';
 import * as diary from './diary.js';
@@ -40,6 +40,8 @@ const PAGES = {
   tools: [tx('Araçlar'), async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
+// Montaj masasının motoru yalnızca Windows'ta çalışıyor.
+if (mac) delete PAGES.montage;
 /** Kendi başına açılmayan sayfalar: bir şarkıyla gelir, iş bitene kadar menüde kütüphanenin altında durur. */
 const WORK = {
   editor: [(track) => baseName(track.name), async () => {
@@ -209,7 +211,7 @@ function receive(things) {
 listen('things', receive);
 // Arayüz öndeyken aynı kısayollar buradan yürür; WebView'in kendi yenileme ve arama kısayolları burada anlamsız.
 document.addEventListener('keydown', (event) => {
-  const { key, ctrlKey: ctrl, shiftKey: shift, altKey: alt } = event, letter = key.toLowerCase();
+  const { key, shiftKey: shift, altKey: alt } = event, letter = key.toLowerCase(), ctrl = event.ctrlKey || (mac && event.metaKey);
   if (key === 'F9' && ctrl && shift) { event.preventDefault(); theme.rescue(); if (page === 'gorunum') navigate('gorunum', 'gorunum'); }
   if (document.querySelector('dialog[open]')) return;
   const name = ctrl && alt ? null : ctrl && key === 'Tab' ? (shift ? 'previous' : 'next') : ctrl && !shift && /^[1-9]$/.test(key) ? `tab${key}`

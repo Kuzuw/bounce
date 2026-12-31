@@ -81,6 +81,12 @@ pub fn is_link(text: &str) -> bool {
 /// Bu bilgisayardaki tam bir yol mu? Ağ yolu (`\\sunucu`) açılırsa Windows oraya kullanıcının
 /// kimliğini gösterir, aygıt yolu (`\\.\`) dosya değildir; ikisi de geçmez.
 pub fn on_disk(path: &str) -> bool {
+    if cfg!(not(windows)) && path.starts_with('/') {
+        let plain = |part: &str| !part.is_empty() && part != ".." && part != ".";
+        return path.len() <= 1000
+            && !path.contains(char::is_control)
+            && path[1..].split('/').all(plain);
+    }
     let bytes = path.as_bytes();
     let rooted = bytes.len() > 3 && bytes[0].is_ascii_alphabetic() && &bytes[1..3] == b":\\";
     rooted && path.len() <= 1000 && path[3..].split('\\').all(plain)
@@ -108,7 +114,7 @@ fn kind_of(path: &str) -> Option<Kind> {
     if !on_disk(path) {
         return None;
     }
-    let name = path.rsplit('\\').next()?;
+    let name = path.rsplit(['\\', '/']).next()?;
     let (stem, kind) = name.rsplit_once('.')?;
     if stem.is_empty() {
         return None;

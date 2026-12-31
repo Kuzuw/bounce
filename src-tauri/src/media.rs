@@ -22,7 +22,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::{
     disk,
-    lyrics::{hidden, system, STOPPED},
+    lyrics::{hidden, program_file, system, STOPPED},
 };
 
 struct Tool {
@@ -37,6 +37,7 @@ struct Tool {
     megabytes: u32,
 }
 
+#[cfg(windows)]
 const TOOLS: [Tool; 3] = [
     Tool {
         program: "yt-dlp.exe",
@@ -65,6 +66,68 @@ const TOOLS: [Tool; 3] = [
         inside: &["*/bin/*"],
         strip: "2",
         megabytes: 93,
+    },
+];
+#[cfg(all(not(windows), target_arch = "aarch64"))]
+const TOOLS: [Tool; 3] = [
+    Tool {
+        program: "yt-dlp",
+        file: "yt-dlp_macos",
+        source: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/",
+        sums: "SHA2-256SUMS",
+        inside: &[],
+        strip: "0",
+        megabytes: 38,
+    },
+    Tool {
+        program: "deno",
+        file: "deno-aarch64-apple-darwin.zip",
+        source: "https://github.com/denoland/deno/releases/latest/download/",
+        sums: "deno-aarch64-apple-darwin.zip.sha256sum",
+        inside: &["deno"],
+        strip: "0",
+        megabytes: 45,
+    },
+    // Özet dosyası yayınlamıyor: sürümü ve özeti sabit.
+    Tool {
+        program: "ffmpeg",
+        file: "ffmpeg-osx-arm64.zip",
+        source: "https://github.com/Tyrrrz/FFmpegBin/releases/download/9.1/",
+        sums: "=e22de2bf6a30b68fbb919f8764a6d3f6648d46be942417f07da9b70d9a7ecadc",
+        inside: &["ffmpeg", "ffprobe"],
+        strip: "0",
+        megabytes: 80,
+    },
+];
+#[cfg(all(not(windows), target_arch = "x86_64"))]
+const TOOLS: [Tool; 3] = [
+    Tool {
+        program: "yt-dlp",
+        file: "yt-dlp_macos",
+        source: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/",
+        sums: "SHA2-256SUMS",
+        inside: &[],
+        strip: "0",
+        megabytes: 38,
+    },
+    Tool {
+        program: "deno",
+        file: "deno-x86_64-apple-darwin.zip",
+        source: "https://github.com/denoland/deno/releases/latest/download/",
+        sums: "deno-x86_64-apple-darwin.zip.sha256sum",
+        inside: &["deno"],
+        strip: "0",
+        megabytes: 45,
+    },
+    // Özet dosyası yayınlamıyor: sürümü ve özeti sabit.
+    Tool {
+        program: "ffmpeg",
+        file: "ffmpeg-osx-x64.zip",
+        source: "https://github.com/Tyrrrz/FFmpegBin/releases/download/9.1/",
+        sums: "=6dc585a673aec570fc190d8dd024aa20f206ac0e043527078ce8ee1c7723948e",
+        inside: &["ffmpeg", "ffprobe"],
+        strip: "0",
+        megabytes: 80,
     },
 ];
 const UNPACKED_MB: u64 = 400;
@@ -145,8 +208,13 @@ fn say(app: &AppHandle, id: &str, percent: Option<f32>, text: &str) {
 
 /// Programı alt programlarıyla birlikte kapatır: yt-dlp asıl işi bir alt süreçte yapar.
 fn end(child: &mut Child) {
+    #[cfg(windows)]
     let _ = hidden(system("taskkill.exe"))
         .args(["/T", "/F", "/PID", &child.id().to_string()])
+        .status();
+    #[cfg(not(windows))]
+    let _ = hidden("/bin/kill")
+        .args(["-9", &format!("-{}", child.id())])
         .status();
     let _ = child.kill();
     let _ = child.wait();
@@ -160,6 +228,9 @@ fn run(
     mut line: impl FnMut(&str),
     mut tick: impl FnMut(),
 ) -> Result<(), String> {
+    // Durdurunca alt programları da kapansın diye kendi grubunda çalışır.
+    #[cfg(not(windows))]
+    std::os::unix::process::CommandExt::process_group(command, 0);
     let mut child = command
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -253,6 +324,9 @@ fn digest_in(text: &str, file: &str) -> Option<String> {
 }
 
 fn newest(media: &Media, tool: &Tool) -> Result<String, String> {
+    if let Some(fixed) = tool.sums.strip_prefix('=') {
+        return Ok(fixed.into());
+    }
     let mut text = String::new();
     run(
         media,
@@ -347,7 +421,16 @@ fn bring(
         if !one.path().is_file() {
             continue;
         }
-        let target = home.join(one.file_name());
+        // Tek dosyalık program yayındaki değil, bizim bildiğimiz adla durur.
+        let target = match tool.inside.is_empty() {
+            true => home.join(tool.program),
+            false => home.join(one.file_name()),
+        };
+        #[cfg(not(windows))]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = fs::set_permissions(one.path(), fs::Permissions::from_mode(0o755));
+        }
         // Virüs programı yeni açılan dosyayı bir süre tutabilir.
         let mut tries = 0;
         while let Err(error) = fs::rename(one.path(), &target) {
@@ -486,7 +569,7 @@ fn fetch(
     kind: &str,
     height: u32,
 ) -> Result<PathBuf, String> {
-    let mut command = hidden(home.join("yt-dlp.exe"));
+    let mut command = hidden(home.join(program_file("yt-dlp")));
     command
         .env("PYTHONUTF8", "1")
         .args([
@@ -526,7 +609,7 @@ fn fetch(
         .arg(home.join("onbellek"))
         .arg("--js-runtimes");
     let mut engine = std::ffi::OsString::from("deno:");
-    engine.push(home.join("deno.exe"));
+    engine.push(home.join(program_file("deno")));
     command.arg(engine);
     if SOUNDS.contains(&kind) {
         let kind = if kind == "ogg" { "vorbis" } else { kind };
@@ -684,7 +767,7 @@ fn convert(
     let mut length = 0.0;
     let _ = run(
         media,
-        hidden(home.join("ffprobe.exe"))
+        hidden(home.join(program_file("ffprobe")))
             .args([
                 "-v",
                 "error",
@@ -700,7 +783,7 @@ fn convert(
     say(app, id, None, "Çevriliyor");
     let done = run(
         media,
-        hidden(home.join("ffmpeg.exe"))
+        hidden(home.join(program_file("ffmpeg")))
             // Dosyanın içindeki bir adres internete çıkamaz.
             .args([
                 "-v",

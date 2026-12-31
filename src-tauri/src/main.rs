@@ -161,6 +161,11 @@ fn create_window(app: &App, quiet: bool) -> tauri::Result<()> {
         .background_color(tabs::BACKGROUND)
         // Koyu pencere hemen görünür, WebView2 arkadan hazırlanır.
         .visible(!hidden);
+    // Trafik ışıkları kalır, başlık çubuğunun yerine sekme şeridi gelir.
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true);
     let window = match saved_place(app) {
         Some((place, scale)) => builder
             .inner_size(
@@ -607,6 +612,13 @@ fn main() {
             }
             _ => {}
         })
-        .run(tauri::generate_context!())
-        .expect("Bounce başlatılamadı");
+        .build(tauri::generate_context!())
+        .expect("Bounce başlatılamadı")
+        .run(|_app, _event| {
+            // Mac'te pencere kapanınca program Dock'ta kalır; simgesine basınca geri gelir.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show_main(_app);
+            }
+        });
 }

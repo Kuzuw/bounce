@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/icon.icns"
+    ],
+    "resources": {
+      "vendor/mac/*": "motor/",
+      "../LICENSE": "LICENSE.txt",
+      "../LICENSES.txt": "LICENSES.txt",
+      "../THIRD-PARTY.md": "THIRD-PARTY.txt"
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-"
+    }
+  }
+}
