@@ -1,7 +1,7 @@
 // Mac sınaması: komutlar ve motorlar gerçekten çalışıyor mu? Sonuçlar günlüğe yazılır.
 addEventListener('load', () => setTimeout(async () => {
   const call = (name, args) => __TAURI_INTERNALS__.invoke(name, args), all = {};
-  const tell = (name) => call('diary_note', { text: `SINAMA ${JSON.stringify([name, ...all[name]])}` });
+  const tell = (name) => call('diary_note', { lines: [`SINAMA ${JSON.stringify([name, ...all[name]])}`] });
   const run = async (name, work) => { const began = Date.now(); try { all[name] = [true, await work(), Date.now() - began]; } catch (error) { all[name] = [false, String(error?.message ?? error)]; } await tell(name); };
   const song = '/tmp/bounce sınama/konuşma.wav';
   await run('analiz', async () => Object.keys((await call('track_analyze', { path: song })).analysis ?? {}).length);

@@ -10,7 +10,7 @@ BOUNCE_DIL=en BOUNCE_SINAMA="$PWD/scripts/mac_page.js" "$app/Contents/MacOS/boun
 pid=$!
 sleep 12; screencapture -x sonuc/acilis.png
 log=$(find "$data" -name "gunluk.txt" | head -1)
-for _ in $(seq 60); do sleep 10; grep -q 'SINAMA \["bitti"' "$log" && break; done
+for turn in $(seq 60); do sleep 10; [ $turn = 9 ] && ! grep -q SINAMA "$log" && break; grep -q 'SINAMA \["bitti"' "$log" && break; done
 screencapture -x sonuc/son.png
 kill -0 $pid && echo "GEÇTİ Bounce açık kaldı" || echo "KALDI Bounce kapandı"
 kill $pid
