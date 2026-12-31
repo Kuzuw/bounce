@@ -32,6 +32,6 @@ jobs:
       fail-fast: false
       # One after the other: Apple silicon first, and both share the 10 GB compiler cache.
       max-parallel: 1
-      matrix: { arch: [aarch64, x86_64] }
+      matrix: { arch: [aarch64] }
     uses: ./.github/workflows/engine-firefox-mac-arch.yml
     with: { arch: "${{ matrix.arch }}" }

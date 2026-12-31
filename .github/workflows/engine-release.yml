@@ -8,7 +8,22 @@ on:
       name: { description: "Preview number, such as 3.0-preview1", required: true }
 permissions: { contents: write, actions: read }
 jobs:
+  # The build's own test opens the zip; the installer gets its try here.
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: bounce-gecko, path: paket, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: |
+          Start-Process paket/bouncegecko.installer.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:ProgramFiles", "$env:LOCALAPPDATA" -Recurse -Filter bouncegecko.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$exe) { throw 'The installer left no browser' }
+          $exe.FullName
+          $run = Start-Process $exe.FullName -ArgumentList '-no-remote', '-profile', (New-Item -ItemType Directory D:/deneme).FullName, 'about:blank' -PassThru
+          Start-Sleep 20
+          if ($run.HasExited -and !(Get-Process bouncegecko -ErrorAction SilentlyContinue)) { throw 'It did not stay open' }
   firefox:
+    needs: installer
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -28,7 +43,7 @@ jobs:
       - name: Preview release
         run: |
           mkdir cikti
-          cp paket/bouncegecko-*.win64.installer.exe "cikti/Bounce-Gecko_${NAME}_x64-setup.exe"
+          cp paket/bouncegecko.installer.exe "cikti/Bounce-Gecko_${NAME}_x64-setup.exe"
           cp paket/bouncegecko-*.win64.zip "cikti/Bounce-Gecko_${NAME}_x64-portable.zip"
           sed "s/@SOURCE@/$SOURCE/g" docs/engine/PREVIEW.md > notes.md
           (cd cikti && sha256sum * | sed 's/^/    /') >> notes.md

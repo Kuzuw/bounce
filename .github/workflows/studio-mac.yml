@@ -1,6 +1,9 @@
 name: Studio (macOS)
-# The studio for Apple silicon and Intel Macs. Not signed with an Apple account: the first start needs a right click, Open.
-on: { workflow_dispatch: {} }
+# The studio for Apple silicon Macs. Not signed with an Apple account: the first start needs a right click, Open.
+on:
+  workflow_dispatch:
+    inputs:
+      preview: { description: "Publish as this preview when the test passes, such as 2.4.0-preview1. Empty: only try.", default: '' }
 permissions: { contents: write }
 env:
   WHISPER: v1.9.6
@@ -12,7 +15,6 @@ jobs:
       matrix:
         include:
           - { os: macos-15, arch: aarch64-apple-darwin, name: silicon }
-          - { os: macos-15-intel, arch: x86_64-apple-darwin, name: intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -51,3 +53,18 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "studio-mac-${{ matrix.name }}", path: "src-tauri/target/release/bundle/dmg/*.dmg\nsonuc/*", retention-days: 14 }
+  # Never the latest release: the Windows updater looks at that one.
+  publish:
+    needs: mac
+    if: inputs.preview != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", NAME: "${{ inputs.preview }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: studio-mac-silicon, path: gelen }
+      - run: |
+          [[ "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+-preview[0-9]+$ ]]
+          cp "$(find gelen -name '*.dmg' | head -1)" "Bounce_${NAME}_mac-silicon.dmg"
+          (cat docs/engine/PREVIEW-MAC.md; sha256sum *.dmg | sed 's/^/    /') > notes.md
+          gh release create "mac-$NAME" *.dmg --target "$GITHUB_SHA" --title "Bounce for Mac $NAME" --notes-file notes.md --prerelease --latest=false
