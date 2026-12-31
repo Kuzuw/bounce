@@ -1,0 +1,17 @@
+name: Engine disk check
+# How much room a free Windows runner really has.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  look:
+    strategy: { matrix: { os: [windows-2025, windows-2022] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - shell: pwsh
+        run: |
+          Get-PSDrive -PSProvider FileSystem | ForEach-Object { '{0}: free {1:N0} GB, used {2:N0} GB' -f $_.Name, ($_.Free/1GB), ($_.Used/1GB) }
+          'cores {0}, memory {1:N0} GB' -f $env:NUMBER_OF_PROCESSORS, ((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)
+          Get-CimInstance Win32_PageFileUsage | Format-List Name, AllocatedBaseSize
+          foreach ($d in 'C:\Android','C:\hostedtoolcache\windows','C:\Program Files\dotnet','C:\Program Files\MongoDB','C:\Program Files\PostgreSQL','C:\ProgramData\docker','C:\Program Files (x86)\Android','C:\tools','C:\vcpkg','C:\Miniconda','C:\Strawberry','C:\mingw64','C:\msys64','C:\Program Files\Azure Cosmos DB Emulator','C:\SeleniumWebDrivers','C:\selenium','C:\Julia','C:\rtools45','C:\Program Files\Unity Hub','C:\ghcup') {
+            if (Test-Path $d) { $r = robocopy $d NULL /L /S /NJH /BYTES /NC /NDL /NFL /XJ /R:0; $b = ($r | Select-String 'Bytes\s*:\s*(\d+)').Matches.Groups[1].Value; '{0,6:N1} GB {1}' -f ($b/1GB), $d }
+          }
