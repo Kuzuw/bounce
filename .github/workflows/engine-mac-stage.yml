@@ -23,16 +23,11 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: bounce-src, persist-credentials: false }
       - name: Make it Bounce
-        run: python3 bounce-src/engine/chromium/prepare.py . && rm -rf bounce-src
+        run: python3 bounce-src/engine/chromium/prepare.py . && cp bounce-src/engine/chromium/mac_icon.sh /tmp/ && rm -rf bounce-src
       - uses: ./.github/actions/prepare-environment
       - name: App icon
         if: ${{ !inputs.resume }}
-        run: |
-          mkdir /tmp/ikon
-          xcrun actool resources/assets/AppIcon.icon --compile /tmp/ikon --app-icon AppIcon --platform macosx \
-            --minimum-deployment-target 13.0 --output-partial-info-plist /tmp/ikon/p.plist --errors --warnings
-          ls -la /tmp/ikon
-          cp /tmp/ikon/Assets.car resources/assets/Assets.car
+        run: bash /tmp/mac_icon.sh
       - name: Source and patches
         if: ${{ !inputs.resume }}
         run: |
