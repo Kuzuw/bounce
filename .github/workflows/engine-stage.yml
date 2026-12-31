@@ -18,6 +18,8 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
       packaged: ${{ steps.pack.outputs.done }}
     steps:
+      # Windows git would turn every line ending into CRLF; the sources and patches are meant to be read as they are.
+      - run: git config --global core.autocrlf false
       # helium-windows a2c0cdd = Helium 0.23.4.1, Chromium 159.0.8154.112
       - uses: actions/checkout@v4
         with:

@@ -14,7 +14,7 @@ const SAID = {
 const DOOR = { bounce: 'bounce://settings/importData', gecko: 'about:preferences#general' };
 /** Orada yapılacaklar. */
 const STEPS = {
-  bounce: ['İçe aktarma sayfasının adresini kopyala, yeni tarayıcının adres kutusuna yapıştır.', 'Listeden “Eski Bounce”u seç, içe aktar’a bas. Favorilerin ve geçmişin gelir.', 'Listede yoksa “Yer işaretleri HTML dosyası”nı seç ve favori dosyasını göster. O zaman yalnızca favoriler gelir.'],
+  bounce: ['İçe aktarma sayfasının adresini kopyala, yeni tarayıcının adres kutusuna yapıştır.', 'Listeden “Bounce Studio”u seç, içe aktar’a bas. Favorilerin ve geçmişin gelir.', 'Listede yoksa “Yer işaretleri HTML dosyası”nı seç ve favori dosyasını göster. O zaman yalnızca favoriler gelir.'],
   gecko: ['Ayarlar sayfasının adresini kopyala, yeni tarayıcının adres kutusuna yapıştır, “Tarayıcı verilerini içe aktar”a bas.', 'Listeden “Yer imleri HTML dosyası”nı seç ve favori dosyasını göster. Şimdilik yalnızca favoriler gelir.'],
 };
 const VAULT = {

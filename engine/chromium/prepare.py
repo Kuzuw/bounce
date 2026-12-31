@@ -216,7 +216,7 @@ def moving(core):
           f'  return result.AppendASCII("{BUNDLE}").AppendASCII("tasinma");\n'
           '}\n\n' + start))
     last = 'inline constexpr char kBraveBrowser[] = "Brave";\n'
-    swap(common / 'importer_constants.h', (last, last + 'inline constexpr char kBounceStudio[] = "Eski Bounce";\n'))
+    swap(common / 'importer_constants.h', (last, last + 'inline constexpr char kBounceStudio[] = "Bounce Studio";\n'))
     first = 'base::BlockingType::WILL_BLOCK);\n'
     swap(browser / 'chrome_importer_list.cc',
          (first, first + '#if BUILDFLAG(IS_WIN)\n'
