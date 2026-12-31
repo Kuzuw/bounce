@@ -7,7 +7,7 @@ export const locale = lang === 'tr' ? 'tr' : /^en\b/i.test(told) ? told : 'en';
 export const EN = {
   'Yeni sekme': 'New tab', 'Ara ya da adres yaz': 'Search or type an address', Ara: 'Search', Aç: 'Open', Ad: 'Name', Adres: 'Address', 'ornek.com': 'example.com', Vazgeç: 'Cancel', Kaydet: 'Save', Ekle: 'Add', Kaldır: 'Remove', Düzenle: 'Edit',
   'Klasör boş': 'Empty folder', 'Yeni sekmede aç': 'Open in new tab', 'Öne al': 'Move left', 'Bu bir adrese benzemiyor': 'That doesn’t look like an address', 'Klasörü düzenle': 'Edit folder', 'Favoriyi düzenle': 'Edit favourite', 'Favori ekle': 'Add favourite',
-  'Görünüm ilk hâline döndü': 'The look is back to its original', Özelleştir: 'Customise', 'Favoriler çubuğu': 'Favourites bar', 'Bu bir Bounce skini değil': 'This isn’t a Bounce skin',
+  'Görünüm ilk hâline döndü': 'The look is back to its original', Özelleştir: 'Customise', Stüdyo: 'Studio', 'Stüdyo açılamadı': 'Couldn’t open the studio', 'Favoriler çubuğu': 'Favourites bar', 'Bu bir Bounce skini değil': 'This isn’t a Bounce skin',
   // Panel
   Skin: 'Skin', Renkler: 'Colours', 'Renk {0}': 'Colour {0}', '{0}: kaldır': 'Remove {0}', 'Vurgu rengi': 'Accent', Zemin: 'Background', 'Kendi vurgu rengin': 'Your own accent', 'Kendi zemin rengin': 'Your own background',
   Kömür: 'Coal', Siyah: 'Black', Lacivert: 'Navy', Mürdüm: 'Plum', Kahve: 'Coffee', Orman: 'Forest', Bordo: 'Burgundy', Petrol: 'Petrol', Gri: 'Grey', 'Toz pembe': 'Dusty pink', 'Buz mavisi': 'Ice blue', Krem: 'Cream', Beyaz: 'White',

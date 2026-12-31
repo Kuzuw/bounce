@@ -6,6 +6,7 @@ a.favourite:hover { color: var(--text); }
 .favourite { overflow-wrap: normal; }
 .favourite > span:last-child { white-space: nowrap; }
 .favourite.drop .face { box-shadow: 0 0 0 2px var(--vivid); }
+.to-studio { right: auto; left: 16px; }
 .whole { white-space: nowrap; }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .theme-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--vivid); }
