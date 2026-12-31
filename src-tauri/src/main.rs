@@ -195,7 +195,11 @@ fn create_window(app: &App, quiet: bool) -> tauri::Result<()> {
 
     let size: LogicalSize<f64> = window.inner_size()?.to_logical(window.scale_factor()?);
     let opener = app.handle().clone();
-    let language = told_language().map(|one| format!("window.BOUNCE_LANG = '{one}'"));
+    let language = told_language().map(|one| {
+        format!(
+            "window.BOUNCE_LANG = '{one}'; for (const kind of ['error', 'unhandledrejection']) addEventListener(kind, (event) => {{ const box = document.createElement('pre'); box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#c00;font-size:13px;white-space:pre-wrap'; const what = event.reason ?? event.error ?? event.message ?? event.target?.src; box.textContent = `${{what}} ${{what?.stack ?? ''}} ${{event.filename ?? ''}}:${{event.lineno ?? ''}}`; document.documentElement.append(box); }}, true)"
+        )
+    });
     let ui = WebviewBuilder::new("ui", WebviewUrl::App("index.html".into()))
         .initialization_script(language.unwrap_or_default())
         .additional_browser_args(privacy::ARGUMENTS)

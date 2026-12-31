@@ -1,7 +1,7 @@
 name: Studio (macOS)
 # The studio for Apple silicon and Intel Macs. Not signed with an Apple account: the first start needs a right click, Open.
 on: { workflow_dispatch: {} }
-permissions: { contents: read }
+permissions: { contents: write }
 env:
   WHISPER: v1.9.6
   STEMS: ca26fa9f61be1a747d5534abb53c2f8344bde26c
@@ -40,10 +40,14 @@ jobs:
         run: cargo test --release --manifest-path core/Cargo.toml
       - name: Build
         run: |
-          cd src-tauri && cargo check --message-format short 2>&1 | tail -120 && cd ..
           npx --yes "@tauri-apps/cli@2" build
       - name: Try it
         run: bash scripts/mac_try.sh
+      - name: Keep the results
+        if: always()
+        run: |
+          mkdir -p sonuc && cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit --allow-empty -qm "mac ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/studio-mac-${{ matrix.name }}
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "studio-mac-${{ matrix.name }}", path: "src-tauri/target/release/bundle/dmg/*.dmg\nsonuc/*", retention-days: 14 }
