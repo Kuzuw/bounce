@@ -1,0 +1,98 @@
+[
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Connections",
+    "tr": "Bağlantılar"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Choose what Bounce may download by itself",
+    "tr": "Bounce'un kendiliğinden neleri indirebileceğini seçin"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Install and update extensions from the Chrome Web Store",
+    "tr": "Chrome Web Mağazası'ndan eklenti kur ve güncelle"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Connects to Google when you install an extension, and regularly to check the ones you installed for updates.",
+    "tr": "Eklenti kurarken ve kurduğunuz eklentilerin güncellemelerine düzenli olarak bakarken Google'a bağlanır."
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Update the ad blocker's filter lists",
+    "tr": "Reklam engelleyicinin listelerini güncelle"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "uBlock Origin downloads its lists from their authors' own addresses. When off, it uses the lists that came with Bounce and only downloads optional ones.",
+    "tr": "uBlock Origin listeleri hazırlayanların kendi adreslerinden indirir. Kapalıyken Bounce ile gelen listeleri kullanır, yalnızca isteğe bağlı olanları indirir."
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Download dictionaries for spell checking",
+    "tr": "Yazım denetimi sözlüklerini indir"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Downloads missing dictionaries from Google. When off, languages without a dictionary aren't checked.",
+    "tr": "Eksik sözlükleri Google'dan indirir. Kapalıyken sözlüğü olmayan dillerde yazım denetlenmez."
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Update Bounce automatically",
+    "tr": "Bounce'u otomatik güncelle"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Checks GitHub for a new version and installs it. Keep this on to get security fixes.",
+    "tr": "Yeni sürüm var mı diye GitHub'a bakar ve kurar. Güvenlik düzeltmelerini almak için açık bırakın."
+  },
+  {
+    "name": "IDS_SETTINGS_LANGUAGES_DICTIONARY_DOWNLOAD_FAILED_HELP_HELIUM",
+    "source": "chrome/app/settings_strings.grdp",
+    "en": "Turn on dictionary downloads in the Connections settings, then try again.",
+    "tr": "Bağlantılar ayarından sözlük indirmeyi açıp yeniden deneyin."
+  },
+  {
+    "name": "IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_HELIUM_SERVICES_DISABLED",
+    "source": "chrome/app/generated_resources.grd",
+    "en": "Extension downloads are off. Turn them on in the Connections settings, then try again.",
+    "tr": "Eklenti indirme kapalı. Bağlantılar ayarından açıp yeniden deneyin."
+  },
+  {
+    "name": "IDS_COMPONENTS_SVC_STATUS_ERROR_HELIUM_SERVICES",
+    "source": "chrome/app/generated_resources.grd",
+    "en": "Bounce doesn't update components separately.",
+    "tr": "Bounce'ta bileşenler ayrıca güncellenmez."
+  },
+  {
+    "name": "IDS_HELIUM_DRM_SERVICES_DISABLED",
+    "source": "chrome/app/generated_resources.grd",
+    "en": "Bounce can't install Widevine yet, so this video can't play here.",
+    "tr": "Bounce, Widevine'i henüz kuramıyor. Bu video burada oynatılamaz."
+  },
+  {
+    "name": "IDS_HELIUM_DRM_OPEN_SETTINGS",
+    "source": "chrome/app/generated_resources.grd",
+    "en": "Open settings",
+    "tr": "Ayarları aç"
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_WELCOME_FOOTER",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "en": "You can change all of this later in settings.",
+    "tr": "Bunların hepsini daha sonra ayarlardan değiştirebilirsiniz."
+  }
+]

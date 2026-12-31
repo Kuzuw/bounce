@@ -10,6 +10,8 @@ servers. Copyright notices of the original authors are left untouched. Every rep
 must match: when upstream changes, the build stops here instead of hours later.
 """
 
+import configparser
+import hashlib
 import json
 import re
 import shutil
@@ -25,6 +27,15 @@ CLSIDS = {'E9852F6C': 'D6E2595C', '140DE20F': '7B159307', 'C89A04FF': 'AB75FA12'
 OLD_GUID = '{FB68A146-637A-48C2-A0C4-1565DE45FEBD}'
 # Never resolves. Helium uses the same idea for "services are disabled".
 NOWHERE = 'bounce-has-no-servers.qjz9zk'
+# A release that only holds the signed update lists. See docs/engine/UPDATES.md.
+FEED = 'https://github.com/Kuzuw/bounce/releases/download/engine-feed/'
+# Files in chromium/ that take the place of one of Helium's, with the checksum of the original they
+# were written against. A different one means that Helium changed it: look before replacing it.
+SETTINGS = 'chrome/browser/resources/settings/privacy_page'
+REPLACED = {
+    f'{SETTINGS}/services_page.html': '1fe3c17c28233e4282aa189ed7bbad8fef4c8bf248df8bc0cd1a7ae755b83c9c',
+    f'{SETTINGS}/services_page.ts': '781fa842f81a0cf7732e10d64a02fa7177f4334b8a57f5beb465d0694ec41671',
+}
 
 
 def swap(path, *pairs):
@@ -109,6 +120,16 @@ def windows(win):
          ('Copyright The Helium Authors"', 'Copyright The Helium and Bounce authors"'),
          ('$TEMP\\helium_install', '$TEMP\\bounce_engine_install'))
     swap(win / 'scripts/installer.py', ("f'helium_{version}", "f'bounce-browser_{version}"))
+    # Helium only builds its updater when it also has a certificate. We have none: the EdDSA signature
+    # is enough, see patches/bounce/updates-by-signature.patch. No key means no updater at all.
+    swap(win / 'scripts/gn.py',
+         ('import os\n', 'import base64\nimport os\n'),
+         ('    if winsparkle_ed_key and authenticode_org:\n',
+          '    if winsparkle_ed_key:\n'
+          '        if len(base64.b64decode(winsparkle_ed_key, validate=True)) != 32:\n'
+          "            raise ValueError('WINSPARKLE_ED_KEY is not a public Ed25519 key')\n"
+          # Once a day is enough for weekly releases, Helium asks every hour.
+          "        gn_flags += 'winsparkle_check_interval=86400\\n'\n"))
 
 
 def mac(tree):
@@ -140,13 +161,16 @@ def servers(core):
          ('wss://push.helium.computer/', f'wss://{NOWHERE}/'),
          ('http://heliumconnectivitycheck.com/', f'http://{NOWHERE}/'))
     swap(helpers / 'helium_services_helpers.cc',
-         ('https://updates.helium.computer/', f'https://{NOWHERE}/'),
+         ('https://updates.helium.computer/', FEED),
+         # Release assets have no folders.
+         ('"mac/appcast-"', '"appcast-mac-"'), ('"win/appcast.xml"', '"appcast-win.xml"'),
          ('https://components.helium.computer/', f'https://{NOWHERE}/'))
     patches = core / 'patches/helium/core'
     swap(patches / 'crash-reporting-prefs.patch', ('https://crash.helium.computer/', f'https://{NOWHERE}/'))
     swap(patches / 'proxy-extension-downloads.patch', ('"helium.computer"', f'"{NOWHERE}"'))
-    swap(core / 'chromium/chrome/browser/resources/settings/privacy_page/services_page.html',
-         ('https://services.helium.imput.net', 'https://'))
+    # The name goes into the registry path and the user agent of update checks.
+    swap(core / 'chromium/chrome/browser/win/winsparkle_glue.cc',
+         ('win_sparkle_set_app_details(L"Helium", L"Helium"', f'win_sparkle_set_app_details(L"{COMPANY}", L"{NAME}"'))
     swap(core / 'patches/helium/ui/crashes-webui-fixes.patch',
          ('github.com/imputnet/helium/issues', 'github.com/Kuzuw/bounce/issues'))
     for path in sorted(core.glob('patches/**/*.patch')):
@@ -171,14 +195,60 @@ def brand(core):
     shutil.copytree(HERE / 'branding', core / 'resources/branding', dirs_exist_ok=True)
 
 
-def patches(core):
+def files(core):
+    """Whole files of ours that replace one of Helium's."""
+    for path, original in REPLACED.items():
+        target = core / 'chromium' / path
+        if hashlib.sha256(target.read_bytes()).hexdigest() != original:
+            sys.exit(f'{target}: Helium changed this file. Compare it with ours, then update REPLACED.')
+        shutil.copy(HERE / 'chromium' / path, target)
+
+
+def filters(core):
+    """Give uBlock Origin the public addresses of its lists. The packaged one has none for the default lists."""
+    text = (HERE / 'ublock/lists.json').read_bytes()
+    json.loads(text)
+    deps = configparser.RawConfigParser()
+    deps.read(core / 'deps.ini', encoding='utf-8')
+    if deps['ublock_origin']['version'] != (HERE / 'ublock/version.txt').read_text().strip():
+        print('Warning: uBlock Origin was updated. Run ublock/update_lists.py to refresh lists.json.')
+    # uBlock keeps what it read under the name of the file, so new contents need a new name.
+    name = f'bounce-{hashlib.sha256(text).hexdigest()[:8]}'
+    target = core / f'chromium/third_party/ublock/assets/{name}.json'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(text)
+    return name
+
+
+def strings(core):
+    """Texts of ours, in English and Turkish. The English ones must be the same in patches/bounce/."""
+    source_path, turkish_path = core / 'i18n/source.gen.json', core / 'i18n/translations/tr.json'
+    source = json.loads(source_path.read_text(encoding='utf-8'))
+    turkish = json.loads(turkish_path.read_text(encoding='utf-8'))
+    ours = json.loads((HERE / 'strings.json').read_text(encoding='utf-8'))
+    known = {(one['name'], one['source']) for one in source}
+    for one in ours:
+        if (one['name'], one['source']) not in known:
+            sys.exit(f"{source_path}: not found: {one['name']}")
+    names_ = {one['name'] for one in ours}
+    source = [one for one in source if one['name'] not in names_]
+    turkish = [one for one in turkish if one and one['name'] not in names_]
+    for one in ours:
+        source.append({'name': one['name'], 'source': one['source'], 'context': 'Bounce', 'message': one['en']})
+        turkish.append({'name': one['name'], 'source': one['en'], 'message': one['tr']})
+    for path, data in ((source_path, source), (turkish_path, turkish)):
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+
+
+def patches(core, lists):
     """Bounce's own patches go last."""
     series = core / 'patches/series'
     own = [line for line in (HERE / 'patches/series').read_text().split() if line]
     for name in own:
         target = core / 'patches' / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(HERE / 'patches' / name, target)
+        text = (HERE / 'patches' / name).read_text(encoding='utf-8').replace('@LISTS@', lists)
+        target.write_text(text, encoding='utf-8', newline='\n')
     with series.open('a', encoding='utf-8', newline='\n') as file:
         file.write('\n' + ''.join(f'{name}\n' for name in own))
 
@@ -188,9 +258,11 @@ def main():
     core = tree / 'helium-chromium'
     names(core)
     mac(tree) if (tree / 'sign_and_package_app.sh').exists() else windows(tree)
+    files(core)
     servers(core)
+    strings(core)
     brand(core)
-    patches(core)
+    patches(core, filters(core))
     print('Bounce engine tree is ready.')
 
 
