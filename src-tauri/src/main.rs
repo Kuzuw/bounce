@@ -202,6 +202,7 @@ fn create_window(app: &App, quiet: bool) -> tauri::Result<()> {
     });
     let ui = WebviewBuilder::new("ui", WebviewUrl::App("index.html".into()))
         .initialization_script(language.unwrap_or_default())
+        .initialization_script(test_page())
         .additional_browser_args(privacy::ARGUMENTS)
         .background_color(tabs::BACKGROUND)
         // Aynı profili paylaşan bütün sekmelerde aynı olmalı, yoksa sekme açılmaz.
@@ -254,6 +255,13 @@ fn insist(app: AppHandle) {
 fn told_language() -> Option<String> {
     let told = std::env::var("BOUNCE_DIL").ok()?;
     matches!(told.as_str(), "tr" | "en").then_some(told)
+}
+
+/// Mac'te sayfanın içine dışarıdan bakılamıyor; sınama betiğini Bounce kendisi yükler.
+fn test_page() -> String {
+    let path = std::env::var_os("BOUNCE_SINAMA").filter(|_| cfg!(target_os = "macos"));
+    path.and_then(|path| std::fs::read_to_string(path).ok())
+        .unwrap_or_default()
 }
 
 /// Arayüz açılınca dilini bildirir; tepsi menüsü sonraki açılışta o dilde kurulur.

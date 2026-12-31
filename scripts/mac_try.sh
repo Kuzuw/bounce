@@ -1,20 +1,29 @@
 #!/bin/bash
-# Mac'te derlenen Bounce'u açar, penceresini ve günlüğünü saklar.
+# Mac'te derlenen Bounce'u açar; komutlarını, motorlarını ve sayfalarını içeriden dener (mac_page.js).
 set -uo pipefail
-mkdir -p sonuc
+mkdir -p sonuc "/tmp/bounce sınama"
 app=src-tauri/target/release/bundle/macos/Bounce.app
-codesign -dv "$app" 2>&1 | head -5
-lipo -archs "$app/Contents/MacOS/"* ; ls -la "$app/Contents/Resources" "$app/Contents/Resources/motor"
 data="$HOME/Library/Application Support/io.github.kuzuw.bounce"
-BOUNCE_DIL=en "$app/Contents/MacOS/bounce" > sonuc/cikti.txt 2>&1 &
+say -o /tmp/k.aiff "And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country."
+afconvert -f WAVE -d LEI16@44100 -c 2 /tmp/k.aiff "/tmp/bounce sınama/konuşma.wav"
+BOUNCE_DIL=en BOUNCE_SINAMA="$PWD/scripts/mac_page.js" "$app/Contents/MacOS/bounce" > sonuc/cikti.txt 2>&1 &
 pid=$!
-sleep 25
-screencapture -x sonuc/acilis.png
-kill -0 $pid && echo "GEÇTİ Bounce açık kaldı" || { echo "KALDI Bounce kapandı"; cat sonuc/cikti.txt; exit 1; }
-find "$HOME/Library" -path "*io.github.kuzuw.bounce*" -maxdepth 5 | head -40
-find "$HOME/Library" -name "gunluk.txt" -path "*bounce*" -exec cp {} sonuc/ \;
-cat sonuc/gunluk.txt 2>/dev/null | head -40
-osascript -e 'tell application "System Events" to get name of every window of (first process whose name is "bounce")' 2>&1 | head -2
+sleep 12; screencapture -x sonuc/acilis.png
+result=$(find "$data" -name "sinama.json" 2>/dev/null | head -1)
+for _ in $(seq 60); do
+  sleep 10; result=$(find "$data" -name "sinama.json" 2>/dev/null | head -1)
+  [ -n "$result" ] && grep -q bitti "$result" && break
+done
+screencapture -x sonuc/son.png
+kill -0 $pid && echo "GEÇTİ Bounce açık kaldı" || echo "KALDI Bounce kapandı"
 kill $pid
-# Arayüz gerçekten geldiyse dilini bildirmiştir.
-grep -rq '"language": *"en"' "$data" 2>/dev/null && echo "GEÇTİ Arayüz geldi" || { echo "KALDI Arayüz haber vermedi"; exit 1; }
+find "$data" -name "gunluk.txt" -exec cp {} sonuc/ \;
+cp "$data"/**/soz-hatasi.txt "$data"/soz-hatasi.txt sonuc/ 2>/dev/null
+[ -n "$result" ] && cp "$result" sonuc/ || { echo "KALDI Sınama hiç yazmadı"; exit 1; }
+python3 - <<'P'
+import json,sys
+all_=json.load(open('sonuc/sinama.json'));bad=0
+for name,(ok,*rest) in all_.items():
+    print('GEÇTİ' if ok else 'KALDI',name,json.dumps(rest,ensure_ascii=False)[:400]); bad+=not ok and name!='indir'
+sys.exit(bool(bad or 'bitti' not in all_))
+P
