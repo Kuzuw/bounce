@@ -31,7 +31,7 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 2. [ ] Smoke test passes, screenshots reviewed (`engine-results` branch)
 3. [ ] Firefox edition compiles (`engine-firefox.yml`)
 4. [ ] Bounce look: colours, new tab, customise panel and `.bounce-tema` skins in the new shell (written and tested as an unpacked extension in plain Chromium; the window's side waits for a real build)
-5. [ ] Studio and browser talk to each other ([STUDIO.md](STUDIO.md): studio side written, browser side described)
+5. [ ] Studio and browser talk to each other ([STUDIO.md](STUDIO.md): studio side and Chromium side written, Firefox side described; not tried in a build)
 6. [ ] Moving favourites, history and looks from today's Bounce ([STUDIO.md](STUDIO.md))
 7. [ ] Updates: signed appcast from our own releases ([UPDATES.md](UPDATES.md), prepared, waits for the owner's key), weekly Chromium bump by workflow
 8. [ ] Extension installs straight from the Chrome Web Store, with a switch and a clear note ([CONNECTIONS.md](CONNECTIONS.md)). Written, not tried in a build

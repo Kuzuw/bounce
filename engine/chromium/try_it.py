@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import winreg
 import zipfile
 from pathlib import Path
 
@@ -85,6 +86,13 @@ try:
     target, _ = visit('chrome://newtab', 'yeni-sekme-bounce')
     check('New tab is our own page', js(target, "document.querySelector('.stage') ? chrome.runtime.id : ''") == PAGE)
     check('Our page reads the window layout', js(target, "import('/js/frame.js').then((m) => m.here() && m.frame('layout') !== undefined)"))
+    check('No studio, no studio button', js(target, "import('/js/frame.js').then((m) => m.studio()).then((yes) => !yes && !document.querySelector('.to-studio'))"))
+    # Stands in for the studio's own key (src-tauri/src/browsers.rs). Nothing is started.
+    studio = r'Software\Classes\bounce-studio\shell\open\command'
+    winreg.SetValue(winreg.HKEY_CURRENT_USER, studio, winreg.REG_SZ, f'"{sys.executable}" --kapi "%1"')
+    target, _ = visit('chrome://newtab', 'yeni-sekme-studyo')
+    check('With a studio the button shows', js(target, "Boolean(document.querySelector('.to-studio'))"))
+    winreg.DeleteKey(winreg.HKEY_CURRENT_USER, studio)
     for name, file in (('Şeker', 'skin-seker'), ('Kulüp', 'skin-kulup'), ('Bounce', 'skin-bounce')):
         js(target, f"import('/js/skin.js').then((m) => m.wearLook('{name}', false))")
         time.sleep(3)

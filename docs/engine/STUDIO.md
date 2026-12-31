@@ -59,6 +59,15 @@ port was not chosen: a port is reachable from web pages, a pipe needs its own ch
 - "Stüdyoya gönder" in the menu of a link, picture or finished download: start `<program> --al <full path or address>` from browser code (`base::LaunchProcess`, `nsIProcess`), with arguments as a list, never through a shell, and only after a user's click. Save a picture to a file first.
 - Never let a page, an extension message or a URL parameter choose the arguments.
 
+### Chromium edition
+
+`patches/bounce/studio.patch`. Written, not tried in a build yet.
+
+- `components/bounce_studio` finds the program (the key, then the known folder; only a local `.exe` that exists) and starts it. On macOS it always answers "not installed".
+- The new tab page asks through `chrome.settingsPrivate.bounceStudio(open, callback)`. `open` is a yes or no and needs a click, the answer says whether the studio is installed.
+- "Stüdyoya gönder" is in the menu of an `http(s)` link and in the download bubble's menu of a finished file of an accepted type. The `chrome://downloads` page and pictures on a page do not have it.
+- `bounce.json` is not read. The importer only carries history, favourites and the like, and takes them from a helper process into the browser's own stores. The shortcuts live in our page's storage, so this needs a reader of its own.
+
 ## Open points
 
 - All three installers create `Bounce.lnk` in the Start menu and on the desktop, so the last one installed wins. The studio's shortcut needs its own name, such as "Bounce Stüdyo".
