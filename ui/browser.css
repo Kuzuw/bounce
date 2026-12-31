@@ -138,6 +138,7 @@ body[data-front="web"] .toast > span { overflow: hidden; text-overflow: ellipsis
 body[data-front="web"] .toast button { height: 26px; }
 /* Sitenin yanındaki panel, çubuğun altından başlar */
 body[data-front="web"] .skin-panel { top: 84px; }
+body[data-front="studio"] .skin-panel { top: 40px; }
 @media (max-width: 720px) { .tabline .chip { display: none; } .web-tab { padding-left: 9px; } }
 
 /* Karşılama */
