@@ -1,5 +1,5 @@
 /** Günlük ve "Sorun bildir". Kayıt bu bilgisayarda durur; rapor ancak kullanıcı kopyalarsa bir yere gider. */
-import { call, saveFile } from './backend.js';
+import { call, onSlow, saveFile } from './backend.js';
 import { attempt, dialog, el, onfail, toast } from './dom.js';
 
 const waiting = [];
@@ -29,6 +29,7 @@ export function start(songs) {
   // Boyut değişince tarayıcının verdiği zararsız uyarı yazılmaz.
   addEventListener('error', (event) => event.message.startsWith('ResizeObserver loop') || note(`HATA ${event.message}${where(event.error)}`));
   addEventListener('unhandledrejection', (event) => note(`HATA ${event.reason?.message ?? event.reason}${where(event.reason)}`));
+  onSlow((text) => note(`UYARI ${text}`));
   onfail.add((error) => note(`UYARI ${error?.message ?? error}${where(error)}`));
 }
 

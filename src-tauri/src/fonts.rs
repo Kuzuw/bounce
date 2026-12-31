@@ -6,7 +6,7 @@ use bounce_core::digest::base64url;
 use tauri::{ipc, AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::library::{clean_name, header};
+use crate::library::{clean_name, content, header};
 
 const KINDS: [&str; 4] = ["ttf", "otf", "woff", "woff2"];
 
@@ -104,9 +104,7 @@ pub fn font_add(app: AppHandle) -> Result<Vec<String>, String> {
 /// Uygulamada çizilen yazı tipi. Dosyanın yolunu döndürür ki Windows'a da kurulabilsin.
 #[tauri::command(async)]
 pub fn font_save(app: AppHandle, request: ipc::Request<'_>) -> Result<PathBuf, String> {
-    let ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Dosya içeriği yok".into());
-    };
+    let bytes = content(request.body()).ok_or("Dosya içeriği yok")?;
     let name = clean_name(&header(&request, "x-name").ok_or("Ad yok")?);
     if !is_font(&name) {
         return Err("Bilinmeyen yazı tipi".into());

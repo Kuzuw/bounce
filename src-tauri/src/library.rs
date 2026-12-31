@@ -1,6 +1,7 @@
 //! Klasörlerdeki şarkılar: listeleme, export takibi, analiz, dışa aktarma.
 
 use std::{
+    borrow::Cow,
     collections::HashMap,
     fs,
     path::{Path, PathBuf},
@@ -231,9 +232,7 @@ pub fn file_save(
     app: AppHandle,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Option<PathBuf>, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Dosya içeriği yok".into());
-    };
+    let bytes = content(request.body()).ok_or("Dosya içeriği yok")?;
     let name = header(&request, "x-name").unwrap_or_else(|| "bounce.txt".into());
     let extension = name.rsplit('.').next().unwrap_or("txt").to_string();
     let target = app
@@ -601,20 +600,16 @@ pub fn start_reminders(app: AppHandle) {
 static WRITING: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// Klasöre yeni dosya yazar. Aynı adda dosya varsa üstüne yazmaz, numara ekler.
-/// `x-append` gelirse az önce kendi oluşturduğu dosyanın sonuna ekler, başkasına dokunmaz.
+/// `x-append` gelirse az önce kendi oluşturduğu dosyaya o bayttan sonrasını yazar, başkasına
+/// dokunmaz. Aynı parça iki kez gelirse dosya bozulmaz.
 #[tauri::command(async)]
 pub fn file_write(request: tauri::ipc::Request<'_>) -> Result<PathBuf, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("Dosya içeriği yok".into());
-    };
-    if header(&request, "x-append").is_some() {
+    let bytes = content(request.body()).ok_or("Dosya içeriği yok")?;
+    if let Some(at) = header(&request, "x-append") {
+        let at = at.parse().map_err(|_| "Dosyanın parçası karıştı")?;
         let writing = WRITING.lock().unwrap();
         let target = writing.as_ref().ok_or("Eklenecek dosya yok")?;
-        fs::OpenOptions::new()
-            .append(true)
-            .open(target)
-            .and_then(|mut file| std::io::Write::write_all(&mut file, bytes))
-            .map_err(|error| format!("Kaydedilemedi: {error}"))?;
+        continue_at(target, at, &bytes).map_err(|error| format!("Kaydedilemedi: {error}"))?;
         return Ok(target.clone());
     }
     let folder = PathBuf::from(header(&request, "x-folder").ok_or("Klasör yok")?);
@@ -626,6 +621,32 @@ pub fn file_write(request: tauri::ipc::Request<'_>) -> Result<PathBuf, String> {
     fs::write(&target, bytes).map_err(|error| format!("Kaydedilemedi: {error}"))?;
     *WRITING.lock().unwrap() = Some(target.clone());
     Ok(target)
+}
+
+fn continue_at(target: &Path, at: u64, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::{Error, Seek, SeekFrom, Write};
+    let mut file = fs::OpenOptions::new().write(true).open(target)?;
+    if file.metadata()?.len() < at {
+        return Err(Error::other("önceki parça eksik"));
+    }
+    file.set_len(at)?;
+    file.seek(SeekFrom::Start(at))?;
+    file.write_all(bytes)
+}
+
+/// İsteğin gövdesindeki dosya. Tauri yavaş yola geçtiyse baytlar sayı dizisi olarak gelir.
+pub fn content(body: &tauri::ipc::InvokeBody) -> Option<Cow<'_, [u8]>> {
+    use serde_json::Value;
+    use tauri::ipc::InvokeBody;
+    match body {
+        InvokeBody::Raw(bytes) => Some(Cow::Borrowed(bytes)),
+        InvokeBody::Json(Value::Array(list)) => list
+            .iter()
+            .map(|one| one.as_u64().and_then(|one| u8::try_from(one).ok()))
+            .collect::<Option<Vec<u8>>>()
+            .map(Cow::Owned),
+        InvokeBody::Json(_) => None,
+    }
 }
 
 pub fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Option<String> {
@@ -837,4 +858,35 @@ fn summary(analysis: &Analysis) -> String {
         count => format!("{count} yerde patlama var"),
     });
     parts.join(" · ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri::ipc::InvokeBody;
+
+    #[test]
+    fn files_arrive_on_both_roads() {
+        let slow = |text: &str| InvokeBody::Json(serde_json::from_str(text).unwrap());
+        assert_eq!(
+            content(&InvokeBody::Raw(vec![0, 172, 255])).unwrap()[..],
+            [0, 172, 255]
+        );
+        assert_eq!(content(&slow("[0, 172, 255]")).unwrap()[..], [0, 172, 255]);
+        for wrong in ["[256]", "[-1]", "[1.5]", "[\"a\"]", "{}", "null"] {
+            assert!(content(&slow(wrong)).is_none());
+        }
+    }
+
+    #[test]
+    fn a_repeated_piece_does_not_break_the_file() {
+        let file = std::env::temp_dir().join(format!("bounce-parca-{}", std::process::id()));
+        fs::write(&file, "bir").unwrap();
+        for _ in 0..2 {
+            continue_at(&file, 3, b"iki").unwrap();
+        }
+        assert_eq!(fs::read(&file).unwrap(), b"biriki");
+        assert!(continue_at(&file, 99, b"uc").is_err());
+        fs::remove_file(file).unwrap();
+    }
 }
