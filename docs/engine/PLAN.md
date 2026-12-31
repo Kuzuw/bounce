@@ -43,11 +43,34 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 A partial clone of `chromium/chromium` at the tag in `chromium_version.txt`, sparse-checked-out to the files the
 patches touch, is enough to apply everything (about 170 MB). Files from sub-repositories (V8, DevTools, BoringSSL, Skia) are missing there; those 15 patches are only proven by a real build.
 
-## Firefox edition: still to do
+## Firefox edition: how it is put together
 
-- Updates are off on purpose. Builds embed a throwaway signing key, never Zen's. A real key belongs to the owner of this repository.
-- The mods marketplace and tab sharing depend on Zen's servers. Their buttons are hidden; skins need our own answer.
-- `Assets.car` (macOS icon) was dropped because it held Zen's logo.
+- `prepare.py` gives the Zen checkout our name, icon and addresses; `look.py` gives it our colours, welcome, words and skins. Files under `tree/` are copied as they are, `words/` holds our English and Turkish texts. Each replacement stops the build when Zen's text changed.
+- The profile folder is `bouncegecko`. Builds from before 31 December 2026 used `zen`, the folder of a real Zen install.
+- Updates are off on purpose. Builds embed a throwaway signing key, never Zen's. A real key belongs to the owner of this repository. The update rows come back with `bounce.updates.enabled`.
+- The mods marketplace and tab sharing depend on Zen's servers. Their buttons are hidden.
+- `Assets.car` (macOS icon) is made on the Mac runner from our icon. Without it the build tool fills in the icon of Mozilla's test builds.
+- Macs: `engine-firefox-mac.yml` compiles on Linux and signs on a Mac.
+- To try packages of an earlier run again without compiling, start `engine-firefox.yml` with that run's number.
+
+### Skins (`.bounce-tema`)
+
+Settings > Appearance wears the ready skins or a file. `BounceSkin.sys.mjs` turns a skin into preferences and one stylesheet, `chrome/zen-themes.css` in the profile. Nothing runs at startup.
+
+| In the file | In the Firefox edition |
+|---|---|
+| `accent`, `ground` | Accent, window ground, panels, form controls. Light or dark follows from the ground |
+| `radius`, `gap`, `calm` | Corners, letter spacing, reduced motion |
+| `font` | Used when it is installed on the computer; our 45 fonts are not packed yet |
+| `image` with `dim`, `blur` | Picture behind the whole window |
+| `css` | Applied to the browser window. Refused when it wants something from the internet or its braces do not match. It needs `!important` to win over the built-in styles, and class names of the WebView2 shell mean nothing here |
+| `web.tabs` | `yan`: one sidebar with everything. `ust`: address bar above the page; there is no tab strip on top in this edition |
+| `web.tabLook`, `tabClose: yok` | Tab shape, no close buttons |
+| `web.whereLook`, `whereWidth`, `whereSide`, `fullUrl` | Address bar shape, width, place, whole address |
+| `web.steps`, `reload`, `star`, `downloads`, `exts`, `favbar` | Which buttons show, bookmarks bar |
+| `web.backdrop` with `backdropDim` | Picture behind an empty tab |
+
+Not carried over: `head`, `dense`, `zoom`, `follow`, clock, greeting, tiles, waveform, `tabWidth`, `sideWidth`, `barHeight`, own mark, home and new tab addresses. There is no saving a skin from this edition yet. A space with a colour of its own keeps it over the skin's ground.
 
 ## macOS: what is different
 
