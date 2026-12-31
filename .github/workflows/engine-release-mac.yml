@@ -1,0 +1,34 @@
+name: Engine preview release (Firefox, macOS)
+# The packed app of a finished engine-firefox-mac.yml run: that run signs it for itself, starts it and draws a page.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "Number of the engine-firefox-mac.yml run", required: true }
+      name: { description: "Preview number, such as 3.0-preview1", required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  mac:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", NAME: "${{ inputs.name }}" }
+    steps:
+      - run: |
+          [[ "$RUN" =~ ^[0-9]+$ && "$NAME" =~ ^[0-9]+\.[0-9]+-preview[0-9]+$ ]]
+          run="repos/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          test "$(gh api "$run" -q '.path + " " + .conclusion + " " + .head_branch')" = ".github/workflows/engine-firefox-mac.yml success main"
+          echo "SOURCE=$(gh api "$run" -q .head_sha)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: { name: bounce-gecko-mac-aarch64, path: paket, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: |
+          cp paket/*.dmg "Bounce-Gecko_${NAME}_mac-silicon.dmg"
+          cat > notes.md <<N
+          The Firefox based edition of the Bounce browser for Macs with an Apple chip (M1 and newer). **A first preview**: it starts and shows pages, little more has been tried on a Mac. It does not update itself.
+
+          It has no Apple signature, so macOS blocks the first start. If you trust it, open it once, then go to System Settings > Privacy & Security and choose Open Anyway.
+
+          Türkçe: Bounce tarayıcısının Firefox tabanlı sürümü, Apple çipli Mac'ler için ilk deneme. İlk açılışta macOS engeller; Sistem Ayarları > Gizlilik ve Güvenlik'ten "Yine de Aç"a bas.
+
+          Based on [Zen Browser](https://github.com/zen-browser/desktop) 1.28b and Firefox 162.0.2. Not made or endorsed by Zen or Mozilla. MPL-2.0; [source code of this build](https://github.com/$GITHUB_REPOSITORY/tree/$SOURCE/engine/firefox).
+
+          SHA-256: $(sha256sum *.dmg)
+          N
+          gh release create "gecko-mac-$NAME" *.dmg --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Bounce Gecko for Mac $NAME" --notes-file notes.md --prerelease --latest=false
