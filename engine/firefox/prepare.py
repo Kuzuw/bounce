@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from look import cut, look, swap
+from studio import studio
 
 HERE = Path(__file__).resolve().parent
 NAME, FULL, BINARY = 'Bounce', 'Bounce Gecko', 'bouncegecko'
@@ -143,6 +144,7 @@ def main():
     words(zen)
     buttons(zen)
     look(zen)
+    studio(zen)
     servers(zen)
     print('Bounce Gecko tree is ready.')
 

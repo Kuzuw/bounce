@@ -188,7 +188,7 @@ def words(zen):
         if sorted(ids(ours / page.name)) != sorted(ids(page)):
             sys.exit(f'{page}: other messages than ours: {sorted(set(ids(ours / page.name)) ^ set(ids(page)))}')
         shutil.copy(ours / page.name, page)
-        for name in ('zen-settings.ftl', 'zen-about.ftl'):
+        for name in ('zen-settings.ftl', 'zen-about.ftl', 'zen-general.ftl', 'zen-migration.ftl'):
             both = set(ids(ours / name)) & set(ids(theirs / name))
             if both:
                 sys.exit(f'{theirs / name}: already there: {both}')
