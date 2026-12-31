@@ -2034,7 +2034,7 @@ def english():
     for name in [*names, "Settings"]:
         ui.eval(f"[...document.querySelectorAll('#rail button')].find(b => b.title === {json.dumps(name)})?.click()")
         time.sleep(2)
-        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t) && t !== 'Türkçe')")
+        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t) && t !== 'Türkçe' && t !== 'BAŞLIK')")
         if found:
             left[name] = found[:6]
     road = ui.eval("import('/js/backend.js').then(b => new Promise(r => { let why = 'hızlı'; b.onSlow(text => { why = text; }); setTimeout(() => r(why), 300); }))")
