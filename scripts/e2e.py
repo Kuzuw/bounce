@@ -1964,6 +1964,19 @@ def tailored():
         check(f"{plug} kutusu açılıp kapanıyor", len(open_) == 1 and bool(inside) and shut, [names, open_, inside, shut], required=not asleep)
     check("uBlock kutusu arkadaki siteyi görüyor, ayarları açılıyor", seen_site and opened_page, [metrics.get("ublock_kutu"), opened_page, metrics.get("ublock_ayar")], required=not asleep)
     metrics["acilan_sayfalar"] = [[t["type"], t["url"][:120]] for t in raw_targets()]
+
+    # Tek bir istek bile düşerse Tauri yavaş yola geçer ve şarkı sayı dizisi olarak gelir.
+    song = str(MUSIC / "gece_v1.wav")
+    ui.eval("document.getElementById('studio').click()")
+    until(ui, f"{ROWS}.length > 0", 20)
+    click(ui, "Visualizer")
+    desk = "document.querySelector('.visual iframe')?.contentWindow"
+    playing = until(ui, f"{desk}?.signalform?.audio.media?.duration > 5", 40)
+    time.sleep(1)
+    grab("ublock-sarki.png")
+    road = ui.eval(f"__TAURI_INTERNALS__.invoke('track_audio', {{ path: {json.dumps(song)} }}).then(b => b instanceof ArrayBuffer ? 'hızlı' : 'yavaş', String)")
+    asked = ui.eval("performance.getEntriesByType('resource').map(one => one.name).filter(name => name.startsWith('http://ipc.localhost/')).slice(-3)")
+    check("uBlock açıkken şarkı açılıyor, hızlı yol sürüyor", playing and road == "hızlı", [bool(playing), road, asked, ui.eval("document.querySelector('#toasts').innerText")], required=not asleep)
     invoke(ui, "passwords_set", who="bitwarden")
     check("Şifre seçimi kalıyor", invoke(ui, "privacy_get")["passwords"] == "bitwarden")
     invoke(ui, "passwords_set", who="bounce")
@@ -1974,6 +1987,20 @@ def tailored():
     check("Uzantılar temiz kaldırılıyor", not {"bitwarden", "darkreader", "ublock"} & set(left), left)
     ui.eval(f"{shape}.then(s => {{ s.reset(); return 1; }})")
     time.sleep(1)
+
+    # Hızlı yol kapansa da şarkı açılmalı, dosya sağlam yazılmalı. Bundan sonra bu pencere hep yavaş yolda.
+    folder = OUT.resolve() / "yavas-yol"
+    folder.mkdir(parents=True, exist_ok=True)
+    fallen = ui.eval(
+        f"""(async () => {{ window.fetch = async () => {{ throw new TypeError('deneme'); }};
+        const [audio, backend] = await Promise.all(['audio', 'backend'].map(name => import(`/js/${{name}}.js`)));
+        audio.release();
+        const song = await audio.load({{ path: {json.dumps(song)}, modified: -1 }}, {{ keep: false }});
+        const file = await backend.writeFile({json.dumps(str(folder))}, 'parca.bin', new Blob([new Uint8Array(1.5 * 1048576).fill(172), 'son']));
+        return [song.numberOfChannels, song.sampleRate, Math.round(song.duration), file]; }})().catch(error => [String(error?.message ?? error)])"""
+    )
+    whole = len(fallen) == 4 and Path(fallen[3]).read_bytes() == b"\xac" * 1572864 + b"son"
+    check("Yavaş yolda da şarkı açılıyor, dosya sağlam yazılıyor", whole and fallen[2] > 20, fallen)
     stop(app)
     server.shutdown()
     for name in ("browser", "shape", "history", "downloads"):
@@ -2143,6 +2170,9 @@ def quiet():
     (OUT / "gunluk.txt").write_text(text, "utf-8")
     bad = sorted({line[20:] for line in text.splitlines() if " HATA " in line or "ÇÖKME" in line})
     check("Arka planda sessiz hata yok", not bad, bad)
+    # "sayı dizisi" satırı, yavaş yolu bile bile açan sınamadandır.
+    closed = [line[20:] for line in text.splitlines() if "Hızlı yol kapandı" in line and "sayı dizisi" not in line]
+    check("Hızlı yol kendiliğinden hiç kapanmıyor", not closed, closed, required=False)
 
 
 def updates():

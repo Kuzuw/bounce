@@ -22,7 +22,9 @@ let last = {};
 export async function load(track, { keep = true } = {}) {
   if (last.path === track.path && last.modified === track.modified) return last.buffer;
   const bytes = await call('track_audio', { path: track.path });
-  const [rate, channels, frames] = new Uint32Array(bytes, 0, 3);
+  const [rate, channels, frames] = bytes?.byteLength > 12 ? new Uint32Array(bytes, 0, 3) : [];
+  // Baştaki sayılar gelen sesin boyunu tutmuyorsa ses yolda bozulmuştur.
+  if (!frames || !channels || channels > 32 || bytes.byteLength !== 12 + channels * frames * 4) throw 'Şarkının sesi bozuk geldi. Bounce’u kapatıp yeniden aç.';
   const buffer = new AudioBuffer({ sampleRate: rate, numberOfChannels: channels, length: frames });
   for (let channel = 0; channel < channels; channel++) {
     buffer.copyToChannel(new Float32Array(bytes, 12 + channel * frames * 4, frames), channel);

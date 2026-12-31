@@ -4,6 +4,12 @@ Her sürümün notu Bounce'un içinde de görünür. Yeni sürüm çıkarmak iç
 `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki sürümü artır, buraya aynı numarayla başlık aç,
 derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 
+## 2.3.1
+
+- Visualizer'da ve öteki sayfalarda şarkı açılırken çıkan "number of channels" hatası düzeldi.
+- Bir uzantı Bounce'un kendi içindeki bağlantısını kesse bile şarkılar, kapaklar ve yazı tipleri açılıyor, videoların kaydoluyor.
+- Şarkının sesi yine de bozuk gelirse ne yapacağını Türkçe söylüyor. Nedeni sorun raporuna yazılıyor.
+
 ## 2.3.0
 
 - Yeni sekme sade geliyor. Alttaki dalga kapalı, isteyen açıyor.
