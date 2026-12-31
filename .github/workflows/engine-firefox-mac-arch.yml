@@ -1,0 +1,45 @@
+name: Engine, one Mac kind (Firefox)
+# Up to four attempts, each picking up from the compiler cache of the one before, then the Mac half.
+on:
+  workflow_call:
+    inputs:
+      arch: { required: true, type: string }
+permissions: { contents: read }
+jobs:
+  first:
+    uses: ./.github/workflows/engine-firefox-mac-try.yml
+    with: { arch: "${{ inputs.arch }}" }
+  second:
+    needs: first
+    if: needs.first.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-firefox-mac-try.yml
+    with: { arch: "${{ inputs.arch }}" }
+  third:
+    needs: second
+    if: needs.second.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-firefox-mac-try.yml
+    with: { arch: "${{ inputs.arch }}" }
+  fourth:
+    needs: third
+    if: needs.third.outputs.finished == 'false'
+    uses: ./.github/workflows/engine-firefox-mac-try.yml
+    with: { arch: "${{ inputs.arch }}" }
+  pack:
+    needs: [first, second, third, fourth]
+    if: ${{ !cancelled() && !failure() && contains(join(needs.*.outputs.finished, ','), 'true') }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: "mac-unsigned-${{ inputs.arch }}", path: ham }
+      - name: Sign for this Mac only, start it, pack it
+        run: mkdir paket && bash engine/firefox/mac_package.sh ham/*.dmg '${{ inputs.arch }}' 'paket/Bounce-Gecko-${{ inputs.arch }}.dmg'
+      - uses: actions/upload-artifact@v4
+        with: { name: "bounce-gecko-mac-${{ inputs.arch }}", path: 'paket/*', retention-days: 30, compression-level: 0, if-no-files-found: error }
+  not-finished:
+    needs: [first, second, third, fourth]
+    if: ${{ !cancelled() && !contains(join(needs.*.outputs.finished, ','), 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "No attempt finished. The compiler cache is kept, start it again." && exit 1

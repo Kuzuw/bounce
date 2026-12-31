@@ -16,6 +16,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from look import cut, look, swap
+
 HERE = Path(__file__).resolve().parent
 NAME, FULL, BINARY = 'Bounce', 'Bounce Gecko', 'bouncegecko'
 VERSION = '3.0a1'
@@ -23,15 +25,6 @@ HOME = 'https://github.com/Kuzuw/bounce'
 NOWHERE = 'bounce-has-no-servers.qjz9zk'
 SKIP = ('/tests/', '/@types/', 'external-patches')
 ZEN_SITE = re.compile(r'https?://(?:[\w-]+\.)?zen-browser\.app[^\s"\'`<>)]*')
-
-
-def swap(path, *pairs):
-    text = path.read_text(encoding='utf-8')
-    for old, new in pairs:
-        if old not in text:
-            sys.exit(f'{path}: not found: {old!r}')
-        text = text.replace(old, new)
-    path.write_text(text, encoding='utf-8', newline='\n')
 
 
 def files(root, *suffixes):
@@ -53,9 +46,14 @@ def identity(zen):
     swap(zen / 'configs/common/mozconfig',
          ('app-basename=Zen', 'app-basename=BounceGecko'), ('MOZ_APP_BASENAME=Zen', 'MOZ_APP_BASENAME=BounceGecko'),
          ('app.zen-browser', 'io.github.kuzuw.bounce'), ('https://github.com/zen-browser/desktop', HOME))
+    # Zen forces LTO on Intel Macs. It does not fit a free runner.
+    swap(zen / 'configs/macos/mozconfig', ('  if test "$ZEN_RELEASE"; then\n    # override LTO settings', '  if test "$ZEN_RELEASE" && ! test "$ZEN_DISABLE_LTO"; then\n    # override LTO settings'))
     swap(zen / 'src/build/moz-build.patch', ('updates.zen-browser.app', NOWHERE))
     swap(zen / 'src/browser/installer/windows/nsis/uninstaller-nsi.patch',
          ('https://links.zen-browser.app/uninstall-feedback?', HOME + '/issues?'))
+    # The profile folder is named after these. With Zen's name we would open Zen's own profiles.
+    swap(zen / 'src/toolkit/moz-configure.patch', ('default="zen"', f'default="{BINARY}"'), ('default="Zen Team"', 'default="Kuzuw"'),
+         ('return "zen"', f'return "{BINARY}"'), ('default="app.zen-browser"', 'default="io.github.kuzuw.bounce"'))
 
     brand = zen / 'configs/branding/release'
     shutil.rmtree(brand)
@@ -75,19 +73,11 @@ def words(zen):
         sys.exit(f'Only {changed} language files changed')
 
 
-def cut(path, start, end, new=''):
-    text = path.read_text(encoding='utf-8')
-    if start not in text:
-        sys.exit(f'{path}: not found: {start!r}')
-    i = text.index(start)
-    path.write_text(text[:i] + new + text[text.index(end, i) + len(end):], encoding='utf-8', newline='\n')
-
-
 def buttons(zen):
     """Donations are Zen's, and mods and sharing need Zen's servers. Credit stays, dead buttons go."""
     swap(zen / 'src/zen/about/zen-about.inc.xhtml',
          ('<html:a id="zen-about-donate" href="https://www.zen-browser.app/donate" data-l10n-id="zen-about-donate"/>',
-          '<html:a href="https://github.com/zen-browser/desktop">Based on Zen</html:a>'),
+          '<html:a href="https://github.com/zen-browser/desktop" data-l10n-id="bounce-based-on"/>'),
          ('data-l10n-name="github-link" href="https://github.com/zen-browser/desktop"', f'data-l10n-name="github-link" href="{HOME}"'),
          ('https://github.com/zen-browser/desktop/issues', HOME + '/issues'))
     side = zen / 'src/zen/settings/sidebar.inc.xhtml'
@@ -138,6 +128,10 @@ def tools(zen):
     new = new.replace('https://github.com/zen-browser/desktop/issues', HOME + '/issues')
     if count < 8:
         sys.exit(f'{path}: only {count} addresses found')
+    # A new profile must not open web pages nobody asked for.
+    new, count = re.subn(r'(pref\("startup\.homepage_(?:override_url|welcome_url(?:\.additional)?)", ")[^"]*"', r'\1"', new)
+    if count != 3:
+        sys.exit(f'{path}: {count} start pages found, not 3')
     path.write_text(new, encoding='utf-8', newline='\n')
 
 
@@ -148,6 +142,7 @@ def main():
     identity(zen)
     words(zen)
     buttons(zen)
+    look(zen)
     servers(zen)
     print('Bounce Gecko tree is ready.')
 

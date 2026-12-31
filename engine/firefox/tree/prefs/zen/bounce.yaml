@@ -1,0 +1,45 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Bounce's own preferences. Everything else is changed where Zen defines it, see look.py.
+
+# The window's ground, "#rrggbb". Empty means Bounce's own (near black, or near white in light mode).
+- name: zen.theme.ground-color
+  value: ""
+
+- name: bounce.skin.name
+  value: ""
+
+# Shows the update rows in Settings and About. There is no update server yet.
+- name: bounce.updates.enabled
+  value: false
+
+# The accent in windows that follow the system, and in form controls. Lime cannot be read on white.
+- name: ui.accentcolor
+  value: "#6A7B1E"
+
+- name: ui.accentcolortext
+  value: "#FFFFFF"
+
+- name: ui.accentcolor.dark
+  value: "#D4F53C"
+
+- name: ui.accentcolortext.dark
+  value: "#14151A"
+
+# No connection the user did not cause.
+- name: network.captive-portal-service.enabled
+  value: false
+
+- name: network.connectivity-service.enabled
+  value: false
+
+- name: browser.region.update.enabled
+  value: false
+
+- name: browser.region.network.url
+  value: ""
+
+- name: extensions.systemAddon.update.enabled
+  value: false

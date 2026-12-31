@@ -1,0 +1,104 @@
+name: Engine attempt (Firefox, macOS)
+# Same idea as engine-firefox-try.yml: stop before six hours, the next attempt picks up from the compiler cache.
+on:
+  workflow_call:
+    inputs:
+      arch: { required: true, type: string }
+    outputs:
+      finished: { value: "${{ jobs.build.outputs.finished }}" }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs: { finished: "${{ steps.build.outputs.finished }}" }
+    env:
+      SCCACHE_GHA_ENABLED: 'true'
+      SURFER_COMPAT: ${{ inputs.arch }}
+      SURFER_PLATFORM: darwin
+      ZEN_CROSS_COMPILING: 1
+      ZEN_GA_DISABLE_PGO: 'true'
+      ZEN_DISABLE_LTO: 1
+      CARGO_INCREMENTAL: 0
+    steps:
+      - name: Note the time and make room
+        run: |
+          echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell
+          sudo docker image prune -af > /dev/null || true
+          df -h / | tail -1
+      # Zen 1.28b, Firefox 162.0.2
+      - uses: actions/checkout@v4
+        with: { repository: zen-browser/desktop, ref: c5fdd56625e236eb8d309b9cad5fdfc4fbd4b70a, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: bounce-src, persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: mac-files, path: /tmp/mac-files }
+      - name: Make it Bounce
+        run: |
+          python3 bounce-src/engine/firefox/prepare.py .
+          # Without this file the build tool would fill in the icon of Mozilla's test builds.
+          cp /tmp/mac-files/Assets.car configs/branding/release/Assets.car
+          # Updates are off for now: the updater trusts a key whose private half is thrown away right here.
+          openssl req -x509 -newkey rsa:4096 -nodes -keyout /dev/null -days 3650 -subj "/CN=Bounce, updates off" -outform DER -out build/signing/public_key.der
+          mkdir -p ~/mac-sdk && tar -xzf /tmp/mac-files/MacOSX.sdk.tar.gz -C ~/mac-sdk && rm /tmp/mac-files/MacOSX.sdk.tar.gz
+          mv ~/mac-sdk/MacOSX.sdk ~/mac-sdk/MacOSX"$(jq -r .Version ~/mac-sdk/MacOSX.sdk/SDKSettings.json)".sdk
+          ls -d ~/mac-sdk/MacOSX[0-9]*.sdk
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - uses: mozilla-actions/sccache-action@v0.0.9
+        with: { disable_annotations: true }
+      - name: Dependencies
+        run: |
+          git config --global user.name bounce && git config --global user.email noreply@github.com
+          npm ci
+          python3 bounce-src/engine/firefox/prepare.py . --tools
+          rm -rf bounce-src
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y python3 python3-pip python3-requests python3-toml python3-launchpadlib zstd yasm nasm build-essential \
+            m4 uuid xvfb lld llvm autoconf cmake gawk git jq ninja-build pkg-config unzip wget zip rsync \
+            libpython3-dev libasound2-dev libcurl4-openssl-dev libdbus-1-dev libdbus-glib-1-dev libdrm-dev libgtk-3-dev libpulse-dev \
+            libx11-xcb-dev libxt-dev libssl-dev libffi-dev zlib1g-dev
+          npm run surfer -- ci --brand release --display-version 3.0a1
+      - name: Rust
+        run: |
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain "$channel"
+          . "$HOME/.cargo/env"
+          rustup target add '${{ inputs.arch }}-apple-darwin'
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Firefox source
+        run: npm run download
+      - name: Mac linker and disk image tools
+        run: |
+          mkdir -p ~/mac-cross && cd engine
+          ./mach artifact toolchain --from-build linux64-cctools-port linux64-libdmg linux64-hfsplus
+          mv cctools dmg hfsplus ~/mac-cross/
+          ls ~/mac-cross/cctools/bin/'${{ inputs.arch }}'-apple-darwin-ld ~/mac-cross/dmg/dmg ~/mac-cross/hfsplus/newfs_hfs
+      - name: Our changes
+        run: npm run import -- --verbose
+      - name: Bootstrap
+        run: |
+          npm run bootstrap
+          sh scripts/download-language-packs.sh > /tmp/dil.log 2>&1 || { tail -40 /tmp/dil.log; exit 1; }
+          cmp configs/branding/release/Assets.car engine/browser/branding/release/Assets.car
+          df -h / | tail -1
+      - name: Compile
+        id: build
+        run: |
+          # Packing 40 languages takes a while too, and the job ends at six hours sharp.
+          left=$(( 5*3600 - ($(date +%s) - STARTED) ))
+          code=0
+          timeout --signal=INT --kill-after=60 "$left" bash .github/workflows/src/release-build.sh > /tmp/derleme.log 2>&1 || code=$?
+          tail -c 6000 /tmp/derleme.log
+          if [ $code = 124 ] || [ $code = 137 ]; then echo "finished=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ $code = 0 ] || { grep -nE "error(\[|:)|FAILED|fatal" /tmp/derleme.log | head -40; exit $code; }
+          echo "finished=true" >> "$GITHUB_OUTPUT"
+      - name: Package
+        if: steps.build.outputs.finished == 'true'
+        run: |
+          ZEN_RELEASE=1 npm run package
+          ls -la dist
+          mkdir paket && cp dist/bouncegecko-*.en-US.mac.dmg paket/
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.finished == 'true'
+        with: { name: "mac-unsigned-${{ inputs.arch }}", path: 'paket/*', retention-days: 5, compression-level: 0, if-no-files-found: error }
