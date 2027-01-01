@@ -35,7 +35,7 @@ its window, its updates or its rules, and it does not exist on a Mac. This folde
 6. [ ] Moving favourites, history and looks from today's Bounce ([STUDIO.md](STUDIO.md))
 7. [ ] Updates: signed appcast from our own releases ([UPDATES.md](UPDATES.md), prepared, waits for the owner's key), weekly Chromium bump by workflow
 8. [ ] Extension installs straight from the Chrome Web Store, with a switch and a clear note ([CONNECTIONS.md](CONNECTIONS.md)). Written, not tried in a build
-9. [ ] Search engine icons: Helium's `nonfree-search-engines-data` must be checked or replaced before release
+9. [x] Search engine icons: Helium's `nonfree-search-engines-data` is replaced by plain letters of ours
 10. [ ] First public preview
 11. [ ] macOS: Chromium edition (`engine-mac.yml`, Apple silicon and Intel), then the Firefox edition, then the studio
     - Studio: `studio-mac.yml` builds and tries it on Apple silicon (engines, downloader, pages). Missing: editing desk, extensions, saving video with sound on macOS older than 26, Apple signature.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copyright 2026 The Helium Authors
+You can use, redistribute, and/or modify this source code under
+the terms of the GPL-3.0 license that can be found in the LICENSE file.
+-->
+<grit-part>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_BING_IMAGE" file="search_engines/bing.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_BRAVE_IMAGE" file="search_engines/brave.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_DUCKDUCKGO_IMAGE" file="search_engines/duckduckgo.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_ECOSIA_IMAGE" file="search_engines/ecosia.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_GOOGLE_IMAGE" file="search_engines/google.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_KAGI_IMAGE" file="search_engines/kagi.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_QWANT_IMAGE" file="search_engines/qwant.png"/>
+  <structure type="chrome_scaled_image" name="IDR_SEARCH_ENGINE_STARTPAGE_IMAGE" file="search_engines/startpage.png"/>
+</grit-part>

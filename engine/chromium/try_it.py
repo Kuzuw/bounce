@@ -116,7 +116,8 @@ finally:
     time.sleep(2)
     hosts = sorted(set(re.findall(r'"(?:https?|wss?)://([\w.-]+)', log.read_text(errors='replace')))) if log.exists() else []
     log.unlink(missing_ok=True)
-    nosy = [h for h in hosts if re.search(r'helium|imput|google|gstatic|doubleclick', h)]
+    # Ends in .qjz9zk: an address that exists nowhere, put in place of a switched off service; the browser refuses to open it.
+    nosy = [h for h in hosts if not h.endswith('.qjz9zk') and re.search(r'helium|imput|google|gstatic|doubleclick', h)]
     check('Calls neither Google nor Helium on its own', hosts and not nosy, {'all': hosts, 'unwanted': nosy})
     (results / 'result.json').write_text(json.dumps(found, indent=1, ensure_ascii=False), encoding='utf-8')
 sys.exit(not all(one['ok'] for one in found))

@@ -1,0 +1,30 @@
+# Copyright 2026 The Helium Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+search_engine_scaled_resource_files = [
+  "default_100_percent/search_engines/bing.png",
+  "default_100_percent/search_engines/brave.png",
+  "default_100_percent/search_engines/duckduckgo.png",
+  "default_100_percent/search_engines/ecosia.png",
+  "default_100_percent/search_engines/google.png",
+  "default_100_percent/search_engines/kagi.png",
+  "default_100_percent/search_engines/qwant.png",
+  "default_100_percent/search_engines/startpage.png",
+  "default_200_percent/search_engines/bing.png",
+  "default_200_percent/search_engines/brave.png",
+  "default_200_percent/search_engines/duckduckgo.png",
+  "default_200_percent/search_engines/ecosia.png",
+  "default_200_percent/search_engines/google.png",
+  "default_200_percent/search_engines/kagi.png",
+  "default_200_percent/search_engines/qwant.png",
+  "default_200_percent/search_engines/startpage.png",
+  "default_300_percent/search_engines/bing.png",
+  "default_300_percent/search_engines/brave.png",
+  "default_300_percent/search_engines/duckduckgo.png",
+  "default_300_percent/search_engines/ecosia.png",
+  "default_300_percent/search_engines/google.png",
+  "default_300_percent/search_engines/kagi.png",
+  "default_300_percent/search_engines/qwant.png",
+  "default_300_percent/search_engines/startpage.png",
+]

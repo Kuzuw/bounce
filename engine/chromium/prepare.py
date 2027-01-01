@@ -239,6 +239,13 @@ def files(core):
         if hashlib.sha256(target.read_bytes()).hexdigest() != original:
             sys.exit(f'{target}: Helium changed this file. Compare it with ours, then update REPLACED.')
         shutil.copy(HERE / 'chromium' / path, target)
+    # Helium downloads the search engines' own logos; their licence is unclear. Ours are plain letters, in chromium/.
+    deps = core / 'deps.ini'
+    text, found = re.subn(r'\[search_engines_data\]\n(?:[^\[\n].*\n|\n)+', '', deps.read_text(encoding='utf-8'))
+    if found != 1:
+        sys.exit('deps.ini: search_engines_data not found')
+    deps.write_text(text, encoding='utf-8', newline='\n')
+    shutil.copytree(HERE / 'chromium/third_party', core / 'chromium/third_party', dirs_exist_ok=True)
 
 
 def filters(core):
