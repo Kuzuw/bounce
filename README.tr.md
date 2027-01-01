@@ -63,7 +63,7 @@ Seninki de burada dursun: [skin eklemek](CONTRIBUTING.md#skin-eklemek).
 - **Şifrelerin de senin bileceğin iş.** Bounce saklasın, **Bitwarden** saklasın ya da kimse saklamasın.
 - **Uzantılar tek tıkla.** Dark Reader, SponsorBlock, Stylus ve diğerleri kendi geliştiricisinin GitHub'ından iner, özeti doğrulanır, kendiliğinden güncellenir. Listede olmayanı klasörden eklersin.
 - **Takip ekleri silinir.** `utm`, `fbclid`, `gclid` sayfa açılmadan gider. Gizli sekmede de koruma sürer.
-- **Sunucumuz yok.** Kullanım verisi toplanmaz. Bounce'un kendiliğinden yaptığı bütün bağlantılar Ayarlar'da **Bilgisayarından neler çıkar?** altında yazılı.
+- **Sunucumuz yok.** Kullanım verisi toplanmaz. Bounce'un kendiliğinden yaptığı bütün bağlantılar Ayarlar'da **Bilgisayarından neler çıkar?** altında ve [gizlilik politikasında](PRIVACY.md#gizlilik-politikası) yazılı.
 - Bakmadığın sekme uyur. Chrome, Edge, Brave, Opera, Vivaldi ve Yandex'teki favorilerin gelir.
 
 > [!NOTE]

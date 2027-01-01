@@ -65,7 +65,7 @@ Yours belongs here too: [adding a skin](CONTRIBUTING.md#adding-a-skin).
 - **Pick who keeps your passwords.** Bounce, **Bitwarden**, or nobody.
 - **One-click extensions.** They come from their developers' GitHub releases, are checked against the published digest, and update themselves. Anything else loads from a folder.
 - **Tracking tags are removed** from links before the page opens, private tabs included.
-- **No server, no usage data.** Every connection Bounce makes on its own is listed in Settings.
+- **No server, no usage data.** Every connection Bounce makes on its own is listed in Settings and in the [privacy policy](PRIVACY.md).
 - Tabs you are not looking at go to sleep. Favourites come over from Chrome, Edge, Brave, Opera, Vivaldi and Yandex.
 
 > [!NOTE]
