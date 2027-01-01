@@ -102,6 +102,7 @@
     "allow-file-write",
     "allow-take-sync",
     "allow-stems-export",
+    "allow-parts-export",
     "allow-takes-folder",
     "allow-fonts-list",
     "allow-font-read",

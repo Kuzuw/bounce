@@ -526,6 +526,7 @@ fn main() {
             lyrics::lyrics_align,
             lyrics::lyrics_cancel,
             lyrics::stems_export,
+            lyrics::parts_export,
             lyrics::engine_check,
             disk::storage_get,
             disk::storage_set,

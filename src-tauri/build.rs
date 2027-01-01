@@ -91,6 +91,7 @@ const COMMANDS: &[&str] = &[
     "file_write",
     "take_sync",
     "stems_export",
+    "parts_export",
     "takes_folder",
     "fonts_list",
     "font_read",
