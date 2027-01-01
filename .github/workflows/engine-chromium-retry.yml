@@ -1,0 +1,32 @@
+name: Try a finished Chromium build again
+# Tests the packages of an earlier run with that run's own test, without compiling.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: "Number of an engine-chromium.yml run", required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  try-it:
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", PYTHONUTF8: "1" }
+    steps:
+      - id: source
+        shell: bash
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" -q '.path + " " + .head_branch')" = ".github/workflows/engine-chromium.yml main"
+          echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" -q .head_sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: "${{ steps.source.outputs.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: bounce-browser, path: paket, run-id: "${{ inputs.run }}", github-token: "${{ github.token }}" }
+      - run: pip install pillow websocket-client
+      - run: python engine/chromium/try_it.py paket sonuc
+      - name: Keep the results
+        if: always()
+        shell: bash
+        run: |
+          cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "engine $RUN"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/engine-results
