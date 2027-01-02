@@ -103,10 +103,10 @@ fn homes(folder: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// Çalışan programın dosyası yazmaya açılamaz.
+/// Çalışan programın dosyası yazmaya açılamaz. `append` yetmez: Windows onu çalışan programda da açar.
 fn running(home: &Path) -> bool {
     let program = home.join(PROGRAM);
-    program.is_file() && fs::OpenOptions::new().append(true).open(program).is_err()
+    program.is_file() && fs::OpenOptions::new().write(true).open(program).is_err()
 }
 
 /// Bizim indirdiğimiz LYNX açıkken dosyalarına dokunulmaz.
@@ -119,6 +119,11 @@ pub fn closed(app: &AppHandle) -> Result<(), String> {
 
 /// Programı siler, kullanıcının resimleri varsa onları bırakır.
 fn clear(home: &Path) -> std::io::Result<()> {
+    // Önce program: o silinemiyorsa (açıksa) hiçbir şeye dokunulmaz.
+    let program = home.join(PROGRAM);
+    if program.is_file() {
+        fs::remove_file(program)?;
+    }
     for entry in fs::read_dir(home)?.flatten() {
         let path = entry.path();
         if !path.is_dir() {
