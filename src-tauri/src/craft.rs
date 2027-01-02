@@ -236,10 +236,12 @@ fn serve(
 }
 
 const BRIDGE: &str = "bounce-bridge.js";
+const LOGO: &str = "bounce-logo.png";
 
 fn page(app: &AppHandle, desk: &Desk, path: &str) -> Option<Cow<'static, [u8]>> {
     match path {
         BRIDGE => return Some(Cow::Borrowed(include_bytes!("../craft/bridge.js"))),
+        LOGO => return Some(Cow::Borrowed(include_bytes!("../icons/128x128.png"))),
         // İlk açılışta örnek proje yerine boş sayfa; sonra kalınan iş gelir.
         "effectcraft-config.json" => return Some(Cow::Borrowed(br#"{"startup":"empty"}"#)),
         _ => {}
