@@ -1,4 +1,5 @@
 /** Bir sürümün tek karesi ve baştan sona MP4'ü. Önizleme ile dosya aynı çizimi kullanır. */
+import { breathe } from '../breath.js';
 import { drawExtras } from './visual.js';
 import { drawCaption, drawInfo, drawLabel, fontsReady } from './captions.js';
 import { LANES, fullShots } from './footage.js';
@@ -160,7 +161,7 @@ export async function exportVersion(original, scene, clips, { progress = () => {
       while (encoder.encodeQueueSize > 6) await new Promise((resolve) => encoder.addEventListener('dequeue', resolve, { once: true }));
       if (i % 5 === 0) progress((i + 1) / total);
       // Klip yokken hiç beklenmez; arayüz donmasın diye ara verilir.
-      if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve));
+      if (i % 10 === 0) await breathe();
     }
     await encoder.flush();
     if (failure) throw failure;

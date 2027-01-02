@@ -2,6 +2,7 @@
 import { tx, heard } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, toast } from './dom.js';
+import { begin } from './jobs.js';
 import { hostOf } from './browser/address.js';
 import * as files from './browser/downloads.js';
 
@@ -20,6 +21,7 @@ listen('media-step', ({ id, percent, text }) => {
   const one = queue.find((job) => job.id === id);
   if (one?.state !== 'busy') return;
   Object.assign(one, { percent, text: heard(text) });
+  one.bar?.step(percent, percent == null ? one.text : tx`%${Math.round(percent)}, ${one.text}`);
   tell();
 });
 
@@ -47,7 +49,8 @@ async function work() {
   if (working) return;
   working = true;
   for (let one; (one = queue.findLast((job) => job.state === 'wait'));) {
-    Object.assign(one, { state: 'busy', text: tx('Başlıyor') });
+    Object.assign(one, { state: 'busy', text: tx('Başlıyor'), bar: begin(one.name, () => stop(one)) });
+    one.bar.step(null, one.text);
     tell();
     try {
       const { place, size } = await call('media_make', { id: one.id, from: one.from, kind: one.kind, height: one.height });
@@ -60,6 +63,8 @@ async function work() {
       if (text === 'Durduruldu') queue.splice(queue.indexOf(one), 1);
       else { Object.assign(one, { state: 'bad', text: heard(text) }); toast(text, { error: true }); }
     }
+    one.bar.end();
+    delete one.bar;
     tell();
   }
   working = false;

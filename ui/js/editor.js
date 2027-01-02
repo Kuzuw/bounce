@@ -5,7 +5,7 @@ import { accent, attempt, bpmName, clearToast, el, icon, keyColor, keyName, lufs
 import * as lyrics from './lyrics.js';
 import { openExport } from './export.js';
 import * as player from './player.js';
-import { exportStems } from './stems.js';
+import { exportStems, resumeStems } from './stems.js';
 import * as timeline from './timeline.js';
 
 const BIN = 256;
@@ -437,11 +437,14 @@ function createEditor(view, track) {
   }
   document.addEventListener('keydown', keys);
 
+  function setLyrics(value) { project = { ...project, lyrics: value }; save(); }
+  /** Kayıt açılmadan söz yazılırsa kesimler ezilir; o sırada gelen söz doğrudan kayda gider. */
+  const letGo = lyrics.hold({ get path() { return buffer && track.path; }, take: setLyrics });
   const words = lyrics.panel({
     track,
     get clips() { return project.clips; },
     get value() { return project.lyrics; },
-    set(value) { project = { ...project, lyrics: value }; save(); },
+    set: setLyrics,
     seek(source) {
       const at = timeline.placeOf(project.clips, source);
       if (at !== undefined) seek(at);
@@ -450,6 +453,7 @@ function createEditor(view, track) {
 
   const buttons = auto.map(([name, run]) => el('button', { onclick: run, disabled: true }, name));
   const splitting = el('span.row');
+  resumeStems(track, splitting);
   const exportButton = el('button.main', { onclick: exportSong, disabled: true }, tx('Dışa aktar'));
   view.replaceChildren(el('section.page', {},
     el('div.head', {}, el('h1', {}, track.name), status, el('span.grow'), undoButton, redoButton, exportButton),
@@ -480,6 +484,7 @@ function createEditor(view, track) {
   return {
     close() {
       closed = true;
+      letGo();
       handle?.stop();
       write();
       words.close();

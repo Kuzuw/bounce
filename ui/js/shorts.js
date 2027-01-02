@@ -2,6 +2,7 @@ import { tx, locale } from './words.js';
 import { context, heard, load, release, takeOver } from './audio.js';
 import { call, listen, writeFile } from './backend.js';
 import { accent, attempt, baseName, clearToast, drawOverview, el, icon, iconButton, time, toast } from './dom.js';
+import { begin } from './jobs.js';
 import * as library from './library.js';
 import * as lyrics from './lyrics.js';
 import * as montage from './montage.js';
@@ -45,6 +46,8 @@ let versions = [], track, part, project, label = '', editing = null, seed = 1;
 /** Açık çalışma: { id, name }. Videolar üretildiği andan beri kendiliğinden saklanır. */
 let work = null;
 const chosen = new Set();
+/** Kaydedilen videoların işi; sayfadan çıkınca da sürer. */
+let saving = null;
 let addDropped = () => {};
 listen('tauri://drag-drop', ({ paths }) => addDropped(paths));
 
@@ -55,7 +58,7 @@ packs.follow(() => track?.path ?? null);
 
 export function show(view, picked, navigate = () => {}) {
   player.dismiss();
-  let buffer, closed = false, busy = null, playing = null, position = 0, frame, drawnAt = 0, cost = 0;
+  let buffer, closed = false, playing = null, position = 0, frame, drawnAt = 0, cost = 0;
   let scene = { beats: [], lines: [], label: '', part: null, buffer: null };
   const side = el('aside'), stage = el('div.shorts-main'), wave = el('canvas');
   const cards = new Map();
@@ -68,6 +71,7 @@ export function show(view, picked, navigate = () => {}) {
   const songs = () => library.all().filter((one) => one.analysis?.audible);
   async function choose(next) {
     stop();
+    leaveLyrics();
     [track, project, buffer] = [next, null, undefined];
     label = '';
     versions = [];
@@ -483,23 +487,25 @@ export function show(view, picked, navigate = () => {}) {
   }
 
   async function saveAll(list) {
+    if (saving) return toast(tx('Önce süren iş bitsin'));
     const folder = await attempt(() => call('folder_pick'));
-    if (!folder || busy) return;
+    if (!folder || saving) return;
     stop();
-    busy = new AbortController();
-    const { signal } = busy;
-    const meter = el('progress', { max: list.length, value: 0 });
-    const note = el('span');
-    const bar = el('div.exporting', {}, note, meter, el('button', { onclick: () => busy?.abort() }, tx('Durdur')));
-    stage.prepend(bar);
+    const control = new AbortController(), { signal } = control;
+    const bar = saving = begin(tx`${list.length} short kaydediliyor`, () => control.abort());
+    stage.prepend(bar.view());
+    // Kaydederken başka şarkıya geçilebilir; iş başladığı andaki şarkıyla sürer.
+    const [shown, clips, every, song] = [scene, everyClip(), versions, baseName(track.name)];
+    const { fps } = options;
     let done = 0;
     const files = [];
     const began = performance.now();
     for (const version of list) {
-      note.textContent = tx`${done + 1}/${list.length} video hazırlanıyor`;
-      const blob = await attempt(() => exportVersion(version, scene, everyClip(), { signal, fps: options.fps, progress: (value) => { meter.value = done + value; } }));
+      const step = (value) => bar.step(((done + value) / list.length) * 100, tx`${done + 1}/${list.length} video hazırlanıyor`);
+      step(0);
+      const blob = await attempt(() => exportVersion(version, shown, clips, { signal, fps, progress: step }));
       if (!blob) break;
-      const name = version.name?.trim() || `${baseName(track.name)} - short ${versions.indexOf(version) + 1 || done + 1}`;
+      const name = version.name?.trim() || `${song} - short ${every.indexOf(version) + 1 || done + 1}`;
       const path = await attempt(() => writeFile(folder, `${name}.mp4`, blob));
       if (!path) break;
       files.push({ name, path });
@@ -507,15 +513,16 @@ export function show(view, picked, navigate = () => {}) {
     }
     // İsim yazılması gereken klipler kullanıldıysa açıklamaya yapıştırılacak yazı da hazır olsun.
     const used = new Set(list.slice(0, done).flatMap((version) => version.cuts.map((cut) => cut.clip)));
-    const credits = everyClip().filter((clip) => clip.credit && used.has(clip.id)).map((clip) => clip.credit);
+    const credits = clips.filter((clip) => clip.credit && used.has(clip.id)).map((clip) => clip.credit);
     if (credits.length) {
-      await attempt(() => writeFile(folder, tx`${baseName(track.name)} - görüntü kaynakları.txt`, tx`Görüntüler: ${credits.join('; ')}\r\n`));
+      await attempt(() => writeFile(folder, tx`${song} - görüntü kaynakları.txt`, tx`Görüntüler: ${credits.join('; ')}\r\n`));
     }
-    bar.remove();
-    const stopped = signal.aborted;
-    busy = null;
-    if (done && !closed) offerPlan(files, Math.round((performance.now() - began) / 1000));
-    else if (stopped) toast(tx('Kaydetme durduruldu'));
+    bar.end();
+    saving = null;
+    const seconds = Math.round((performance.now() - began) / 1000);
+    if (done && !closed) offerPlan(files, seconds);
+    else if (done) toast(tx`${done} video kaydedildi, ${seconds} saniye sürdü`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path: files.at(-1).path })) });
+    else if (signal.aborted) toast(tx('Kaydetme durduruldu'));
   }
   /** Kaydedilenleri günlere dağıtma satırı; görmezden gelinirse yalnızca bilgi olarak durur. */
   function offerPlan(files, seconds) {
@@ -646,6 +653,10 @@ export function show(view, picked, navigate = () => {}) {
 
   function drawStage() {
     if (closed) return;
+    paintStage();
+    if (saving) stage.prepend(saving.view());
+  }
+  function paintStage() {
     watch.disconnect();
     visible.clear();
     cards.clear();
@@ -665,7 +676,7 @@ export function show(view, picked, navigate = () => {}) {
       return;
     }
     const save = el('button.main');
-    const count = () => { save.textContent = tx`${chosen.size} videoyu kaydet`; save.disabled = !chosen.size || Boolean(busy); };
+    const count = () => { save.textContent = tx`${chosen.size} videoyu kaydet`; save.disabled = !chosen.size; };
     save.onclick = () => saveAll(versions.filter((version) => chosen.has(version.id)));
     count();
     stage.replaceChildren(
@@ -776,6 +787,17 @@ export function show(view, picked, navigate = () => {}) {
     requestAnimationFrame(drawAll);
   }
 
+  function setLyrics(value) {
+    project = { ...project, lyrics: { ...value, lines: [...value.lines].sort((a, b) => a[0].start - b[0].start) } };
+    emptied = false;
+    saveProject();
+    const { sung } = scene;
+    refreshScene();
+    if (!sung && scene.sung) dress();
+  }
+  /** Arkada çıkan sözler açık şarkınınsa hemen görünür. */
+  const letGo = lyrics.hold({ get path() { return project && track?.path; }, take(value) { setLyrics(value); drawSide(); drawAll(); } });
+
   function drawLyrics() {
     editing = null;
     closeStudio();
@@ -785,14 +807,7 @@ export function show(view, picked, navigate = () => {}) {
     const words = lyrics.panel({
       track, clips: [clip], onlyPlaced: true,
       get value() { return project.lyrics; },
-      set(value) {
-        project = { ...project, lyrics: { ...value, lines: [...value.lines].sort((a, b) => a[0].start - b[0].start) } };
-        emptied = false;
-        saveProject();
-        const { sung } = scene;
-        refreshScene();
-        if (!sung && scene.sung) dress();
-      },
+      set: setLyrics,
       seek() {},
     });
     leaveLyrics = () => { words.close(); leaveLyrics = () => {}; };
@@ -826,7 +841,7 @@ export function show(view, picked, navigate = () => {}) {
 
   return () => {
     closed = true;
-    busy?.abort();
+    letGo();
     stop();
     closeStudio();
     store.flush();

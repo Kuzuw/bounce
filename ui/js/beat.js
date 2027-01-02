@@ -6,6 +6,7 @@ import { clipsOf, build, dress, makeVideo, taggedWav } from './beat/video.js';
 import { makePdf } from './beat/pdf.js';
 import { FIELDS, KEYS, PROFILE, fill, money, newBeat, textsOf, valuesOf } from './beat/text.js';
 import { attempt, el, icon, iconButton, time, toast } from './dom.js';
+import { begin } from './jobs.js';
 import * as library from './library.js';
 import { isFull, modeSwitch } from './mode.js';
 import * as player from './player.js';
@@ -24,6 +25,8 @@ const PLACES = shorts.PLACES;
 let beats, profile, sales, tab = 'hazirla', openId = null;
 /** Açık beatin paketi bellekten inmesin. */
 packs.guard((id) => beats?.some((beat) => beat.id === openId && beat.pro?.packs?.includes(id)));
+/** Süren üretim; sayfadan çıkınca da sürer. */
+let busy = null;
 let tall = false;
 const chosen = new Set();
 
@@ -54,7 +57,7 @@ const clock = (at) => new Date(at).toLocaleTimeString(locale, { hour: '2-digit',
 
 export function show(view, visit, wanted, navigate = () => {}) {
   if (typeof wanted === 'string') tab = wanted;
-  let closed = false, busy = null, leave = () => {};
+  let closed = false, leave = () => {};
   const body = el('div.beat-body');
   const nav = el('div.head');
   const TABS = { hazirla: [tx('Hazırla'), drawPrepare], takvim: [tx('Takvim'), drawPlan], satis: [tx('Satışlar'), drawSales], ayar: [tx('Bilgilerim'), drawProfile] };
@@ -66,6 +69,7 @@ export function show(view, visit, wanted, navigate = () => {}) {
     leave = TABS[tab][1]() ?? leave;
   }
   view.replaceChildren(el('section.page.beat', {}, nav, body));
+  if (busy) nav.after(busy.view());
 
   const field = (name, input) => el('label.field', {}, name, input);
   const choice = (value, list, onchange) => el('select', { onchange() { onchange(this.value); } }, list.map(([id, title]) => el('option', { value: id, selected: id === value }, title)));
@@ -299,13 +303,11 @@ export function show(view, visit, wanted, navigate = () => {}) {
   async function produce(list, kinds) {
     if (busy) return toast(tx('Önce süren iş bitsin'));
     const folder = await attempt(() => call('folder_pick'));
-    if (!folder) return;
+    if (!folder || busy) return;
     stopAll();
-    busy = new AbortController();
-    const { signal } = busy;
-    const note = el('span'), meter = el('progress', { max: list.length * kinds.length, value: 0 });
-    const bar = el('div.exporting', {}, note, meter, el('button', { onclick: () => busy?.abort() }, tx('Durdur')));
-    nav.after(bar);
+    const control = new AbortController(), { signal } = control, total = list.length * kinds.length;
+    const bar = busy = begin(tx`${total} beat dosyası hazırlanıyor`, () => control.abort());
+    nav.after(bar.view());
     let done = 0, last;
     const began = performance.now();
     const NAMES = { yatay: tx('YouTube videosu'), dikey: tx('dikey video'), etiketli: tx('etiketli WAV') };
@@ -313,13 +315,13 @@ export function show(view, visit, wanted, navigate = () => {}) {
       const track = trackOf(beat);
       if (!track) { toast(tx`${beat.name}: dosyası bulunamadı`, { error: true }); done += kinds.length; continue; }
       for (const kind of kinds) {
-        note.textContent = `${beat.name}, ${NAMES[kind]}`;
-        const blob = await attempt(() => (kind === 'etiketli' ? taggedWav(profile, track) : makeVideo(beat, profile, track, kind === 'dikey', { signal, progress: (value) => { meter.value = done + value; } })));
+        const step = (value) => bar.step(((done + value) / total) * 100, `${beat.name}, ${NAMES[kind]}`);
+        step(0);
+        const blob = await attempt(() => (kind === 'etiketli' ? taggedWav(profile, track) : makeVideo(beat, profile, track, kind === 'dikey', { signal, progress: step })));
         if (signal.aborted || !blob) break;
         last = await attempt(() => writeFile(folder, { yatay: `${beat.name} - YouTube.mp4`, dikey: tx`${beat.name} - dikey.mp4`, etiketli: tx`${beat.name} - etiketli.wav` }[kind], blob));
         if (last) { beat.files = { ...beat.files, [kind]: last }; save('beats'); }
         done++;
-        meter.value = done;
       }
       if (signal.aborted) break;
       if (kinds.includes('yatay')) {
@@ -327,7 +329,7 @@ export function show(view, visit, wanted, navigate = () => {}) {
         await attempt(() => writeFile(folder, tx`${beat.name} - yazılar.txt`, `\ufeff${[tx('BAŞLIK'), texts.title, '', tx('AÇIKLAMA'), texts.description, '', tx('ETİKETLER'), texts.tags, '', tx('TIKTOK VE INSTAGRAM'), texts.social].join('\n').replace(/\n/g, '\r\n')}\r\n`));
       }
     }
-    bar.remove();
+    bar.end();
     const stopped = signal.aborted;
     busy = null;
     release();
@@ -464,7 +466,6 @@ export function show(view, visit, wanted, navigate = () => {}) {
   });
   return () => {
     closed = true;
-    busy?.abort();
     leave();
     reel.trim(0);
     release();

@@ -2,6 +2,7 @@
 import { tx, heard, locale } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, el, toast } from './dom.js';
+import { begin } from './jobs.js';
 
 export const sizeName = (mb) => (mb >= 1000 ? `${(mb / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} GB` : `${Math.round(mb)} MB`);
 
@@ -76,9 +77,11 @@ export function section() {
     working.hidden = false;
     meter.value = 0;
     say.textContent = name;
-    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`${name}, %${percent}`; };
+    const job = begin(name, () => call('lyrics_cancel'));
+    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`${name}, %${percent}`; job.step(percent, step === 'check' ? say.textContent : undefined); };
     const done = await attempt(async () => { await work(); return true; });
     onStep = () => {};
+    job.end();
     busy = null;
     working.hidden = true;
     await load();

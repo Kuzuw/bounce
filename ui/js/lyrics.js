@@ -2,11 +2,29 @@ import { tx } from './words.js';
 import { confirmDownload } from './storage.js';
 import { call, listen, saveFile } from './backend.js';
 import { attempt, baseName, el, icon, iconButton, menu, time, toast } from './dom.js';
+import { begin } from './jobs.js';
 import { openTap, songPlayer } from './tap.js';
 import { placeOf } from './timeline.js';
 
-let report = () => {};
+/** Süren söz işi: { path, bar, texts, text, percent }. Sayfadan çıkınca da sürer, sonucu şarkının kaydına yazılır. */
+let running = null;
+/** Açık söz panelleri ve sözü elinde tutan sayfalar. */
+const panels = new Set(), holders = new Set();
+function report(step, percent) {
+  if (!running) return;
+  Object.assign(running, { text: running.texts[step] ?? '', percent });
+  running.bar.step(percent, tx`%${percent}, ${running.text}`);
+  for (const one of panels) one.tell();
+}
 listen('lyrics-progress', (progress) => report(...progress));
+/** `holder`: { path, take(sözler) }. Şarkı o sayfada açıkken söz kayda değil ona verilir; bırakan işlevi döndürür. */
+export function hold(holder) { holders.add(holder); return () => holders.delete(holder); }
+async function deliver(path, value) {
+  const open = [...holders].filter((one) => one.path === path);
+  for (const one of open) one.take(value);
+  if (!open.length) await call('project_save', { path, project: { ...await call('project_load', { path }), lyrics: value } });
+  for (const one of panels) if (one.path === path) one.fill(value);
+}
 
 const QUALITIES = {
   usta: [tx('En doğru'), tx('Vokali beatten ayırır, en büyük modelle üç ayrı biçimde dinler. 4 GB ekran kartı yeter.')],
@@ -72,7 +90,11 @@ export const moved = (lines, by) => lines.map((line) => line.map((word) => ({ ..
  */
 export function panel(editor) {
   const element = el('section.panel');
-  let spans = [], lit, busy = false, closed = false;
+  const { path } = editor.track, name = baseName(editor.track.name);
+  let spans = [], lit, closed = false;
+  const busy = () => running?.path === path;
+  /** Panel kapalıysa haberin hangi şarkıdan geldiği de söylenir. */
+  const say = (text, options) => toast([...panels].some((one) => one.path === path) ? text : `${name}: ${text}`, options);
 
   const lines = () => editor.value?.lines ?? [];
   const setLines = (next) => editor.set({ ...editor.value, lines: next.filter((line) => line.length) });
@@ -126,50 +148,46 @@ export function panel(editor) {
   /** `id`: gereken paket. İnmemişse sorar, indirir; sonra `job` çalışır, ilerlemesi görünür. */
   async function work(id, title, ask, job) {
     const chosen = (await attempt(() => call('lyrics_status')))?.find((one) => one.id === id);
-    if (!chosen || busy || !ask()) return;
+    if (!chosen || busy()) return;
+    if (running) return toast(tx('Önce süren iş bitsin'));
+    if (!ask()) return;
     if (chosen.missing_mb && !await confirmDownload(title, chosen.missing_mb)) return;
-    if (busy) return;
-    busy = true;
+    if (running) return;
     const size = chosen.missing_mb >= 1000 ? `${(chosen.missing_mb / 1000).toFixed(1)} GB` : `${chosen.missing_mb} MB`;
     const texts = {
       download: tx`${title} iniyor (${size}). Yalnızca ilk seferde.`, check: tx('İnen dosya doğrulanıyor…'),
       split: tx('Vokal beatten ayrılıyor…'), 'split-cpu': tx('Vokal beatten ayrılıyor. Ekran kartı kullanılamadı, işlemciyle biraz uzun sürer.'),
       listen: tx('Vokal birkaç ayrı biçimde dinleniyor, duyulanlar karşılaştırılacak…'), align: tx('Kelimeler harf harf sese oturtuluyor…'), place: tx('Kelimeler sese oturtuluyor…'),
     };
-    report = (step, percent) => {
-      note.textContent = texts[step];
-      meter.value = percent;
-    };
-    refresh();
+    running = { path, texts, text: '', percent: 0, bar: begin(tx`${name} sözleri`, () => call('lyrics_cancel')) };
+    if (!closed) refresh();
     report(chosen.missing_mb ? 'download' : id === 'zaman' ? 'align' : 'listen', 0);
     await attempt(async () => {
       if (chosen.missing_mb) await call('lyrics_download', { id });
       await job();
     });
-    busy = false;
-    report = () => {};
-    if (!closed) { refresh(); listQualities(); }
+    running.bar.end();
+    running = null;
+    for (const one of panels) one.done();
   }
   const extract = () => work(quality.value, tx('Söz modelleri'), () => !list.childElementCount || confirmReplace(), async () => {
-    const text = known.value.trim();
-    const found = await call('lyrics_start', { path: editor.track.path, quality: quality.value, language: language.value, text });
-    if (closed) return;
-    if (!found.lines.length) return toast(text ? tx('Bu şarkıda vokal duyulmadı') : tx('Sözleri seçemedim. Sözler sendeyse kutuya yapıştır, vokale oturtayım.'), { error: true });
-    editor.set({ language: found.language, lines: found.lines, text: known.value, tuned: quality.value !== 'hizli' });
+    const [given, chosen] = [known.value, quality.value], text = given.trim();
+    const found = await call('lyrics_start', { path, quality: chosen, language: language.value, text });
+    if (!found.lines.length) return say(text ? tx('Bu şarkıda vokal duyulmadı') : tx('Sözleri seçemedim. Sözler sendeyse kutuya yapıştır, vokale oturtayım.'), { error: true });
+    await deliver(path, { language: found.language, lines: found.lines, text: given, tuned: chosen !== 'hizli' });
     const doubtful = found.lines.flat().filter((word) => word.sure < UNSURE).length;
-    if (found.fit === 0) toast(tx('Kelimeleri tek tek duyamadım, satırları vokale sırayla dağıttım. Kayan yeri elle düzelt.'), { error: true });
-    else if (found.fit !== null && found.fit < 0.45) toast(tx('Yapıştırdığın sözler bu şarkıya pek uymadı. Doğru şarkı mı?'), { error: true });
-    else if (text) toast(tx('Sözler şarkıya oturtuldu'));
-    else toast(tx`${found.lines.length} satır söz çıktı.${doubtful ? tx` Emin olmadığım ${doubtful} kelimenin altı çizili, tıklayınca öbür duyduklarımı gösteririm.` : ''}`);
+    if (found.fit === 0) say(tx('Kelimeleri tek tek duyamadım, satırları vokale sırayla dağıttım. Kayan yeri elle düzelt.'), { error: true });
+    else if (found.fit !== null && found.fit < 0.45) say(tx('Yapıştırdığın sözler bu şarkıya pek uymadı. Doğru şarkı mı?'), { error: true });
+    else if (text) say(tx('Sözler şarkıya oturtuldu'));
+    else say(tx`${found.lines.length} satır söz çıktı.${doubtful ? tx` Emin olmadığım ${doubtful} kelimenin altı çizili, tıklayınca öbür duyduklarımı gösteririm.` : ''}`);
   });
   /** Yazıya dokunmadan zamanları yeniden bulur: eski sürümde çıkmış ya da elle yazılmış sözler için. */
   const fixTimes = () => work('zaman', tx('Kelime zamanlayıcı'), () => true, async () => {
     const before = editor.value;
-    const found = await snap(editor.track.path, lines(), 4, { language: before.language, quick: false });
-    if (closed) return;
-    if (!found) return toast(tx('Bu sözleri vokalde bulamadım, zamanları olduğu gibi bıraktım'), { error: true });
-    editor.set({ ...before, lines: found, tuned: true });
-    toast(tx('Kelimeler sese oturdu'), { action: tx('Geri al'), run: () => { editor.set(before); refresh(); } });
+    const found = await snap(path, lines(), 4, { language: before.language, quick: false });
+    if (!found) return say(tx('Bu sözleri vokalde bulamadım, zamanları olduğu gibi bıraktım'), { error: true });
+    await deliver(path, { ...before, lines: found, tuned: true });
+    say(tx('Kelimeler sese oturdu'), { action: tx('Geri al'), run: () => attempt(async () => { await deliver(path, before); for (const one of panels) one.done(); }) });
   });
 
   let confirmed = false;
@@ -291,6 +309,13 @@ export function panel(editor) {
   }
 
   const list = el('div.lyrics');
+  const me = {
+    path,
+    tell() { if (busy()) [note.textContent, meter.value] = [running.text, running.percent]; },
+    fill(value) { known.value = value?.text ?? ''; },
+    done() { refresh(); listQualities(); },
+  };
+  panels.add(me);
   function refresh() {
     spans = [];
     lit = undefined;
@@ -298,18 +323,20 @@ export function panel(editor) {
     const shown = visibleLines();
     const has = shown.length > 0;
     list.replaceChildren(...shown.map(lineRow));
-    working.hidden = !busy;
+    const going = busy();
+    working.hidden = !going;
+    me.tell();
     nameStart();
     element.replaceChildren(...[
       el('div.row.wrap', {}, el('h2', {}, tx('Sözler')), el('span.grow'),
-        !busy && [language, quality, start,
+        !going && [language, quality, start,
           has && el(editor.value?.tuned ? 'button' : 'button.main', { onclick: fixTimes, title: tx('Yazıya dokunmaz; her kelimeyi vokalde harf harf arayıp yerine oturtur') }, tx('Zamanları düzelt')), el('button', { onclick: openTapping, title: tx('Şarkı ağır akarken her yeni sözde boşluğa bas; en kesin zamanlama') }, tx('Boşlukla oturt'))],
-        has && !busy && editor.onlyPlaced && el('button', { onclick: () => copyToEchoes(visibleLines(), true), title: tx('Bu bölümün aynısı şarkıda başka nerede geçiyorsa sözü oraya da yaz') }, tx('Tekrarlara kopyala')),
-        has && !busy && el('button', { onclick: (event) => menu(event.currentTarget, [[tx('LRC (şarkı sözü dosyası)'), () => save('lrc')], [tx('SRT (altyazı)'), () => save('srt')], [tx('Düz metin'), () => save('txt')]]) }, tx('Dosyaya kaydet'))),
+        has && !going && editor.onlyPlaced && el('button', { onclick: () => copyToEchoes(visibleLines(), true), title: tx('Bu bölümün aynısı şarkıda başka nerede geçiyorsa sözü oraya da yaz') }, tx('Tekrarlara kopyala')),
+        has && !going && el('button', { onclick: (event) => menu(event.currentTarget, [[tx('LRC (şarkı sözü dosyası)'), () => save('lrc')], [tx('SRT (altyazı)'), () => save('srt')], [tx('Düz metin'), () => save('txt')]]) }, tx('Dosyaya kaydet'))),
       working,
-      has && !busy && !editor.value?.tuned && el('p.dim', {}, tx('Bu sözler eski zamanlama ile duruyor. “Zamanları düzelt” her kelimeyi sesteki yerine oturtur, yazdıklarına dokunmaz.')),
-      !busy && (has ? el('details', { open: Boolean(known.value) && !lines().length }, el('summary', {}, tx('Sözler sende varsa yapıştır')), known) : known),
-      has ? list : !busy && el('p.dim', {}, tx('Boş bırakırsan vokali beatten ayırıp dinler, sözleri kelime kelime yazar. Hepsi bu bilgisayarda olur, ücretsizdir ve şarkın hiçbir yere gönderilmez.')),
+      has && !going && !editor.value?.tuned && el('p.dim', {}, tx('Bu sözler eski zamanlama ile duruyor. “Zamanları düzelt” her kelimeyi sesteki yerine oturtur, yazdıklarına dokunmaz.')),
+      !going && (has ? el('details', { open: Boolean(known.value) && !lines().length }, el('summary', {}, tx('Sözler sende varsa yapıştır')), known) : known),
+      has ? list : !going && el('p.dim', {}, tx('Boş bırakırsan vokali beatten ayırıp dinler, sözleri kelime kelime yazar. Hepsi bu bilgisayarda olur, ücretsizdir ve şarkın hiçbir yere gönderilmez.')),
     ].filter(Boolean));
   }
 
@@ -329,8 +356,8 @@ export function panel(editor) {
     },
     close() {
       closed = true;
+      panels.delete(me);
       tap?.close();
-      if (busy) call('lyrics_cancel');
     },
   };
 }

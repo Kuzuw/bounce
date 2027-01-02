@@ -5,6 +5,7 @@
 import { tx } from '../words.js';
 import { call, listen } from '../backend.js';
 import { attempt, toast } from '../dom.js';
+import { begin } from '../jobs.js';
 import { byTitle } from './archive.js';
 import { closeVideo, dropClip, importClip, openVideo } from './footage.js';
 import * as stock from './stock.js';
@@ -83,16 +84,17 @@ function makeRoom(count, mine) {
   return Math.max(0, MOST_CLIPS - open);
 }
 
-/** İşi yürütür, ilerlemesini yazar, hatasını söyler. Aynı paket için ikinci iş başlamaz. */
-async function job(id, run) {
+/** İşi yürütür, ilerlemesini yazar, hatasını söyler. Aynı paket için ikinci iş başlamaz. `name` verilirse sol menüde de görünür. */
+async function job(id, run, name) {
   if (jobs.has(id)) return;
-  const state = { text: tx('Hazırlanıyor'), percent: 0, stopped: false };
+  const state = { text: tx('Hazırlanıyor'), percent: 0, stopped: false }, bar = name && begin(name, () => cancel(id));
   jobs.set(id, state);
   tell('is');
-  const say = (text, percent = state.percent) => { Object.assign(state, { text, percent }); tell('is'); };
+  const say = (text, percent = state.percent) => { Object.assign(state, { text, percent }); bar?.step(percent, text); tell('is'); };
   try {
     await attempt(() => run(say, () => state.stopped));
   } finally {
+    bar?.end();
     jobs.delete(id);
     remember();
     tell('klip');
@@ -162,7 +164,7 @@ export function fill(id, name, files, { trim = false, seed = Date.now() % 2 ** 3
       if (!room) break;
     }
     if (!sizeOf(pack)) drop(pack);
-  });
+  }, name);
 }
 
 /** Paketi boşaltıp yeni çekimlerle doldurur. */
@@ -215,7 +217,7 @@ export function addFilm(film) {
     const options = { want: Math.ceil(SHOTS / files.length), calm: film.calm, seed: Math.floor(Math.random() * 2 ** 31) };
     const clips = await bring(files, film.name, say, stopped, options);
     settle(`film:${film.id}`, film.name, clips, options, stopped());
-  });
+  }, film.name);
 }
 
 /** Stok video teması; her basışta başka klipler. */
@@ -228,7 +230,7 @@ export function addTheme(theme) {
     const options = { want: 2, calm: theme.calm, seed: Math.floor(rand() * 2 ** 31) };
     const clips = await bring(files, theme.name, say, stopped, options);
     settle(`tema:${theme.id}`, theme.name, clips, options, stopped());
-  });
+  }, theme.name);
 }
 
 function settle(id, name, clips, { failed }, stopped) {
@@ -253,7 +255,7 @@ export function again(pack) {
       clips.push(...await shots.split(file, { want, trim: pack.trim, seed: Math.floor(Math.random() * 2 ** 31), stopped, progress: (count) => say(tx`${count} / ${want} sahne seçildi`, (count / want) * 100) }));
     }
     if (clips.length) refill(pack, clips);
-  });
+  }, pack.name);
 }
 
 function drop(pack) {
