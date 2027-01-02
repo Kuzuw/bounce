@@ -2,6 +2,7 @@
 
 mod accounts;
 mod audio;
+mod brand;
 mod browsers;
 mod bubble;
 mod chrome;
@@ -450,9 +451,6 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .register_asynchronous_uri_scheme_protocol("montaj", montage::serve)
-        .register_asynchronous_uri_scheme_protocol("photocraft", craft::photocraft)
-        .register_asynchronous_uri_scheme_protocol("lightcraft", craft::lightcraft)
-        .register_asynchronous_uri_scheme_protocol("effectcraft", craft::effectcraft)
         .manage(audio::Cache::default())
         .manage(embed::Guests::default())
         .manage(library::Watch::default())
@@ -567,8 +565,8 @@ fn main() {
             craft::craft_status,
             craft::craft_download,
             craft::craft_remove,
-            craft::craft_media,
-            craft::craft_read,
+            craft::craft_pick,
+            craft::craft_open,
             craft::craft_folder,
             library::page_open,
             library::cover_save,

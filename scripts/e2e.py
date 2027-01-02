@@ -1190,27 +1190,109 @@ def invoke_long(page, command, **arguments):
     return result.get("value")
 
 
+def windows(pid):
+    """Sürecin bütün pencereleri."""
+    user = ctypes.WinDLL("user32")
+    found = []
+    kind = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    def each(window, _):
+        owner = ctypes.c_uint32()
+        user.GetWindowThreadProcessId(ctypes.c_void_p(window), ctypes.byref(owner))
+        if owner.value == pid:
+            found.append(window)
+        return True
+
+    user.EnumWindows(kind(each), None)
+    return found
+
+
+def rect(window):
+    box = (ctypes.c_long * 4)()
+    ctypes.WinDLL("user32").GetWindowRect(ctypes.c_void_p(window), box)
+    return list(box)
+
+
 def crafts():
-    """Üç program iner, açılır, dosya alır; PhotoCraft'tan çıkan dosya Bounce'a gelir."""
+    """Üç program iner; kendi pencereleri sayfaya oturur, dosya alır, tuşları dinler, kapanır."""
+    user = ctypes.WinDLL("user32")
+    user.GetForegroundWindow.restype = ctypes.c_void_p
+
+    def holder():
+        """Klavyenin o an kimde olduğu."""
+        pid = ctypes.c_uint32()
+        user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(pid))
+        return psutil.Process(pid.value).name() if pid.value else ""
+
     app, _ = launch()
     ui = studio()
     until(ui, f"{ROWS}.length > 0", 20)
     picture = MUSIC / "deneme kapağı.png"
-    ui.eval("window.__heard = []; addEventListener('message', ({ data }) => data?.craft && __heard.push([data.craft, data.name, data.blob?.size ?? 0]))")
     made = ui.eval("(async () => { const c = new OffscreenCanvas(600, 600); const g = c.getContext('2d'); g.fillStyle = '#d4f53c'; g.fillRect(0, 0, 600, 600); return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())]; })()")
     picture.write_bytes(bytes(made))
+    button = lambda text: f"[...document.querySelectorAll('#view button')].find(b => b.innerText === {text!r})"
     for id, name in (("photocraft", "Fotoğraf"), ("lightcraft", "Renk"), ("effectcraft", "Efekt")):
+        alive = lambda: [one for one in psutil.process_iter(["name"]) if one.info["name"] == f"{id}.exe"]
+        state = lambda: invoke(ui, "guest_state", id=id)
         began = time.time()
-        invoke_long(ui, "craft_download", id=id)
+        invoke_long(ui, "craft_download", id=id, name=name)
         metrics[f"{id}_inme_sn"] = round(time.time() - began)
-        ui.eval("__heard.length = 0")
         more(ui)
         click(ui, name)
-        ready = until(ui, "__heard.some(([what]) => what === 'ready')", 90)
-        pieces = invoke(ui, "craft_media", id=id, paths=[str(picture)])
-        time.sleep(4)
+        until(ui, f"Boolean({button('Aç')})", 20)
+        began = time.time()
+        ui.eval(f"{button('Aç')}.click()")
+        inside = wait(lambda: state() == "icinde", 90, 0.25)
+        metrics[f"{id}_acilma_sn"] = round(time.time() - began, 1)
+        time.sleep(8)
         grab(f"{id}.png")
-        check(f"{name} iniyor ve Bounce'un içinde açılıyor", ready and len(pieces) == 1, [ready, pieces])
+        running = alive()
+        seen = [one for run in running for one in windows(run.pid) if user.IsWindowVisible(ctypes.c_void_p(one))]
+        spot = ui.eval("(() => { const r = document.querySelector('.guest-spot')?.getBoundingClientRect(); return r ? [r.width, r.height].map(Math.round) : [0, 0]; })()")
+        sizes = [[right - left, bottom - top] for left, top, right, bottom in map(rect, seen)]
+        fits = any(abs(size[0] - spot[0]) <= 2 and abs(size[1] - spot[1]) <= 2 for size in sizes)
+        check(f"{name} iniyor ve penceresi sayfaya oturuyor", inside and fits, [state(), spot, sizes])
+        if not running:
+            continue
+        metrics[f"{id}_bellek_mb"] = round(sum(one.memory_info().rss for one in running) / 1e6)
+        said = ui.eval(f"__TAURI_INTERNALS__.invoke('craft_open', {json.dumps({'id': id, 'paths': [str(picture)]})}).then(() => 'gitti', String)")
+        time.sleep(8)
+        grab(f"{id}-dosya.png")
+        check(f"{name} açıkken dosya", said == "gitti" if id == "photocraft" else "üstüne bırak" in said, said)
+        check(f"{name} tek pencere kalıyor", len(alive()) == len(running) and state() == "icinde", [len(alive()), state()])
+        # Ctrl+N gerçek klavyeden: odak programa geçmiş olmalı; sonucu resimde.
+        for key, up in ((0x11, 0), (0x4E, 0), (0x4E, 2), (0x11, 2)):
+            user.keybd_event(key, 0, up, 0)
+            time.sleep(0.05)
+        owner = holder()
+        time.sleep(2)
+        grab(f"{id}-tus.png")
+        check(f"{name} klavyeyi alıyor", owner == f"{id}.exe", owner)
+        invoke(ui, "guest_close", id=id)
+        gone = wait(lambda: state() == "yok", 20, 0.5)
+        grab(f"{id}-kapan.png")
+        check(f"{name} kapanıyor", gone, state(), required=False)
+        end = lambda: ([one.kill() for one in alive()], wait(lambda: state() == "yok", 10, 0.1))
+        end()
+        # Odak bir yarışa bağlı olmasın: birkaç kez daha açılır, her seferinde tuşlar programın olmalı.
+        owners = []
+        for _ in range(4):
+            until(ui, f"Boolean({button('Aç')})", 20)
+            ui.eval(f"{button('Aç')}.click()")
+            # Klavye sırayla kimlere geçti; kalırsa nedeni buradan okunur.
+            path, began, docked = [], time.time(), None
+            while time.time() - (docked or began) < (4 if docked else 60):
+                if not docked and state() == "icinde":
+                    docked = time.time()
+                    path.append("icinde")
+                if (now := holder()) not in path[-1:]:
+                    path.append(now)
+                time.sleep(0.03)
+            owners.append(path)
+            invoke(ui, "guest_close", id=id)
+            wait(lambda: state() == "yok", 5, 0.1)
+            end()
+        check(f"{name} her açılışta klavyeyi alıyor", all(path[-1] == f"{id}.exe" for path in owners), owners)
     stop(app)
 
 
@@ -1218,25 +1300,6 @@ def native():
     """LYNX SHARE iner; kendi penceresi sayfanın içine oturur, sayfayla gelir gider, Bounce çökse de yaşar."""
     user = ctypes.WinDLL("user32")
     user.GetWindowLongW.restype = ctypes.c_uint32
-
-    def windows(pid):
-        found = []
-        kind = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
-
-        def each(window, _):
-            owner = ctypes.c_uint32()
-            user.GetWindowThreadProcessId(ctypes.c_void_p(window), ctypes.byref(owner))
-            if owner.value == pid:
-                found.append(window)
-            return True
-
-        user.EnumWindows(kind(each), None)
-        return found
-
-    def rect(window):
-        box = (ctypes.c_long * 4)()
-        user.GetWindowRect(ctypes.c_void_p(window), box)
-        return list(box)
 
     def lynx():
         return [one for one in psutil.process_iter(["name"]) if one.info["name"] == "LYNX.exe"]
@@ -2553,7 +2616,7 @@ def everywhere():
         for name in ui.eval(f"[...{pages}].map(b => b.title)"):
             ui.eval(f"[...{pages}].find(b => b.title === {json.dumps(name)}).click()")
             time.sleep(1.5)
-            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#craft')?.hidden || !document.querySelector('#guest')?.hidden"):
+            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#guest')?.hidden"):
                 missing.append(name)
             tabs = "document.querySelectorAll(':is(#view, #visual:not([hidden])) :is(.page-tabs button, [role=tab])')"
             for one in range(ui.eval(f"{tabs}.length")):

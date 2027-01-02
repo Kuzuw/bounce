@@ -24,7 +24,7 @@ TYPES = {
     "subdocument": "sub_frame", "ping": "ping", "websocket": "websocket", "media": "media", "font": "font", "other": "other",
 }
 DOMAIN = re.compile(r"^\|\|([a-z0-9.-]+\.[a-z0-9-]+)\^$")
-OURS = ["tauri.localhost", "montaj.localhost", "photocraft.localhost", "lightcraft.localhost", "effectcraft.localhost", "asset.localhost"]
+OURS = ["tauri.localhost", "montaj.localhost", "asset.localhost"]
 
 
 def options(text):

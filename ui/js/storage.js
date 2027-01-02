@@ -150,7 +150,7 @@ export function section() {
         missing.length > 0 && el(started ? 'button.main' : 'button', { disabled: Boolean(busy), onclick: () => run(tx`${pack.name} iniyor`, () => call('lyrics_download', { id: pack.id })) }, started ? tx('Kaldığı yerden sürdür') : tx('İndir')));
     };
     const models = files.filter((file) => file.ready || file.part_mb);
-    const remove = async (name, work) => { await attempt(work); toast(tx`${name} silindi`); load(); };
+    const remove = async (name, work) => { if (await attempt(async () => { await work(); return true; })) toast(tx`${name} silindi`); load(); };
     box.replaceChildren(
       el('h2', {}, tx('Disklerin')),
       el('div.disks', {}, state.drives.map((drive) => el('div', {}, el('div.row', {}, el('b.grow', {}, drive.name), el('span', { className: drive.free_mb < 3000 ? 'warn' : 'dim' }, tx`${sizeName(drive.free_mb)} boş`)), el('progress', { max: drive.total_mb, value: drive.total_mb - drive.free_mb })))),
@@ -171,7 +171,7 @@ export function section() {
         crafts.map(({ id, ready, megabytes }) => el('div.list-row', {}, el('div.grow', {}, el('div', {}, CRAFTS[id][0]), el('div.dim', {}, CRAFTS[id][1])),
           el('span', { className: ready ? 'good' : 'dim' }, ready ? tx('Hazır') : sizeName(megabytes)),
           ready ? el('button', { onclick: () => remove(CRAFTS[id][0], () => call('craft_remove', { id })) }, tx('Sil'))
-            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${CRAFTS[id][0]} iniyor`, () => call('craft_download', { id })) }, tx('İndir')))),
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${CRAFTS[id][0]} iniyor`, () => call('craft_download', { id, name: CRAFTS[id][0] })) }, tx('İndir')))),
         lynx && el('div.list-row', {}, el('div.grow', {}, el('div', {}, DAW), el('div.dim', {}, tx('FL Studio projelerini açan DAW (LYNX SHARE).'))),
           el('span', { className: lynx.ready ? 'good' : 'dim' }, lynx.own ? tx('Kendi kurduğun') : lynx.ready ? tx('Hazır') : sizeName(lynx.megabytes)),
           !lynx.own && (lynx.ready ? el('button', { onclick: () => remove(DAW, () => call('lynx_remove')) }, tx('Sil'))

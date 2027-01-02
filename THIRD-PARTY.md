@@ -55,6 +55,6 @@ stems.cpp was started by ath (tinycrops) and is maintained by betweentwomidnight
 
 ## Downloaded only when you ask
 
-uBlock Origin, Bitwarden, Dark Reader and the other extensions, the lyrics models, the editing desk, PhotoCraft, LightCraft, EffectCraft and LYNX SHARE are not inside Bounce. They come from their own releases when you choose them, under their own licenses.
+uBlock Origin, Bitwarden, Dark Reader and the other extensions, the lyrics models, the editing desk, PhotoCraft, LightCraft, EffectCraft and LYNX SHARE are not inside Bounce. They come from their own releases when you choose them, under their own licenses. In the copies of PhotoCraft, LightCraft and EffectCraft that Bounce sets up, the ArtCraft logos are replaced with the Bounce logo and their own update check is off.
 
 If something is missing or wrong, please open an issue and we will fix it.
