@@ -358,8 +358,8 @@ export function show(view, picked, retouch) {
     ].filter(Boolean);
   }
 
-  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, tx('Geri al'));
-  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, tx('Yinele'));
+  const undoButton = iconButton('undo', tx('Geri al (Ctrl+Z)'), () => travel(undo, redo));
+  const redoButton = iconButton('redo', tx('Yinele (Ctrl+Y)'), () => travel(redo, undo));
   function refreshHistory() {
     undoButton.disabled = !undo.length;
     redoButton.disabled = !redo.length;
@@ -408,7 +408,8 @@ export function show(view, picked, retouch) {
     refreshHistory();
     const layer = current();
     side.replaceChildren(
-      el('div.row.wrap', {},
+      el('div.row', {}, el('h1.grow', {}, tx('Kapak')), undoButton, redoButton),
+      el('div.row.wrap.even', {},
         el('button', { onclick: () => file.click() }, tx('Görsel ekle')),
         el('button', { onclick: () => add({ type: 'text', text: tx('BAŞLIK'), font: 'Bahnschrift', size: 420, bold: true, italic: false, spacing: 0, leading: 1, align: 'center', color: layers.some((one) => one.type !== 'text') ? '#ffffff' : '#14151a', outline: 0, outlineColor: '#000000' }) }, tx('Yazı ekle')),
         el('button', { onclick: () => add({ type: 'fill', color: '#2b3a67', color2: '#d8a48f', gradient: true, rotation: 90 }) }, tx('Renk ekle'))),
@@ -420,9 +421,9 @@ export function show(view, picked, retouch) {
       el('h2', {}, tx('Bütün kapak')),
       slider(tx('Gren'), effects.grain, [0, 60], (grain) => { effects = { ...effects, grain }; save(); }),
       slider(tx('Kenar karartma'), effects.vignette, [0, 100], (vignette) => { effects = { ...effects, vignette }; save(); }),
-      el('div.row.wrap', {}, undoButton, redoButton),
-      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak')), retouch && el('button', { onclick: inPhotoCraft, disabled: !layers.length }, tx('Fotoğraf sayfasında aç'))),
-      el('p.dim', {}, tx`${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`));
+      el('p.dim.small', {}, tx`${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`),
+      el('div.produce', {}, el('div.row.wrap.even', {}, el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak')), retouch && el('button', { onclick: inPhotoCraft, disabled: !layers.length }, tx('Fotoğraf sayfasında aç'))),
+        el('div.row.even', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')))));
     draw();
   };
 

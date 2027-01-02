@@ -719,19 +719,20 @@ export function show(view, picked, navigate = () => {}) {
     showRange();
     const top = side.scrollTop, sounds = soundChips(sounding, drawSide);
     side.replaceChildren(...[
+      el('h1', {}, 'Shorts'),
       el('h2', {}, tx('1. Şarkı')),
       el('select', { ariaLabel: tx('Şarkı'), onchange() { choose(library.find(this.value)); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name))),
       el('div.wave-box', {}, wave, needle),
       el('div.row', {}, listenButton, range, lengthSelect),
       el('h2', {}, tx('2. Görüntüler')),
       ...[...packs.list, ...packs.READY.filter((pack) => packs.isOn(pack.id))].map(packRow),
-      el('div.row.wrap', {}, el('button', { className: packs.list.length ? '' : 'main', onclick: () => { stop(); drawWall(); } }, tx('Paket seç')), el('button', { onclick: pickClips }, tx('Video ekle')), el('button', { disabled: !buffer, onclick: drawCamera }, tx('Kamerayla çek'))),
+      el('div.row.wrap.even', {}, el('button', { className: packs.list.length ? '' : 'main', onclick: () => { stop(); drawWall(); } }, tx('Paket seç')), el('button', { onclick: pickClips }, tx('Video ekle')), el('button', { disabled: !buffer, onclick: drawCamera }, tx('Kamerayla çek'))),
       status,
       el('h2', {}, tx('3. Sözler')),
       el('div.row', {}, el('span.dim.grow', {}, scene.sung ? tx`Bu bölümde ${words} kelime var` : project ? tx('Bu bölüm için söz yok') : tx('Yükleniyor…')),
         el('button', { disabled: !project, onclick: () => { stop(); drawLyrics(); } }, scene.sung ? tx('Düzelt') : tx('Şarkıdan çıkar'))),
       project && !scene.sung && el('textarea', { rows: 3, value: options.text, placeholder: tx('Ya da buraya yaz, vuruşlara dağıtayım. Her satır ayrı çıkar.'), ariaLabel: tx('Vuruşlara dağıtılacak yazı'), oninput() { options = { ...options, text: this.value }; refreshScene(); remember(); if (!playing) drawAll(); } }),
-      el('h2', {}, '4. Tarif'),
+      el('h2', {}, tx('4. Tarif')),
       chips('recipes', RECIPES),
       el('details', { open: styling, ontoggle() { styling = this.open; } }, el('summary', {}, tx('Tarz, üst yazı ve ince ayar')), el('div.styles', {},
       el('label.row', { title: tx('Her videoya başka bir dikkat çekici cümle; editörde değiştirirsin') }, el('input', { type: 'checkbox', checked: options.hooks, onchange() { options = { ...options, hooks: this.checked }; remember(); } }), tx('Her videoya kanca cümlesi yaz')),
