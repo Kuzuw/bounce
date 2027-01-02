@@ -13,7 +13,8 @@ import * as update from './update.js';
 
 export { deep, inkOn, mix, pickFile, READY, shrink, surfaces } from './look.js';
 /** Menüde değil "Daha fazla"nın altında duran sayfalar. */
-const ASIDE = ['montage', 'tools', 'stream'];
+const CRAFTS = ['photocraft', 'lightcraft', 'effectcraft'];
+const ASIDE = ['montage', ...CRAFTS, 'tools', 'stream'];
 let look = { ...EMPTY, order: [], hidden: ASIDE, menu: 2, mine: {} };
 
 /** Çalan şarkının ton rengi; "vurgu şarkıya uysun" açıkken kullanılır. */
@@ -222,6 +223,7 @@ const about = () => el('div.settings', {},
   el('h2', {}, tx('İçindeki açık kaynak işler')),
   el('div', {}, [
     ['FilmCraft', tx('Montaj masası ve video çıkarma motoru. ArtCraft ekibi, MIT / Apache-2.0'), 'filmcraft'],
+    ['PhotoCraft', tx('Fotoğraf ve kapak düzenleme. ArtCraft ekibi, MIT / Apache-2.0'), 'photocraft'], ['LightCraft', tx('Fotoğraf arşivi ve renk. ArtCraft ekibi, MIT / Apache-2.0'), 'lightcraft'], ['EffectCraft', tx('Hareketli grafik ve efekt. ArtCraft ekibi, MIT / Apache-2.0'), 'effectcraft'],
     [tx('EasyList ve EasyPrivacy'), tx('Reklam ve izleyici listeleri. EasyList ekibi, GPL-3.0')],
     ['scam', tx('SoundCloud hesap değiştirici. Özgün hâli sad, bu sürüm Kuzuw, MIT'), 'scam'],
     [tx('whisper.cpp ve Whisper'), tx('Söz çıkarma. ggml ekibi ve OpenAI, MIT')], ['stems.cpp, Mel-Band RoFormer, HTDemucs', tx('Vokal ayırma. MIT')], ['LAME', tx('MP3 çıkarma. LAME ekibi, LGPL; ayrı bir program olarak gelir, kaynağı ve lisansı kurulum klasöründe')], [tx('Yazı tipleri'), tx('Bounce’la gelen 45 yazı tipi Google Fonts’tan, SIL Open Font License; lisansları uygulamanın içinde')], ['Tauri, Symphonia', tx('Uygulama kabuğu ve ses açma. MIT, Apache-2.0, MPL-2.0')], [tx('Tam liste'), tx('Herkesin adı, lisansı ve Bounce’taki yeri'), 'bounce-isler'],

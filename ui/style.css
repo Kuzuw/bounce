@@ -589,11 +589,13 @@ dialog.small { width: min(460px, 92vw); }
 .switch button { height: 28px; padding: 0 14px; background: none; color: var(--dim); }
 .switch button:hover:not(:disabled) { background: none; color: var(--text); }
 .switch button[aria-pressed="true"] { background: var(--ink); color: var(--text); font-weight: 600; box-shadow: none; }
-#view, #montage { grid-area: view; }
-#montage { position: relative; z-index: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--ink); }
-#montage iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+#view, #montage, #craft { grid-area: view; }
+#montage, .craft-pane { position: relative; z-index: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--ink); }
+#montage iframe, .craft-pane iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
 .montage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .montage-bar .title { width: 180px; }
+#craft { min-width: 0; min-height: 0; }
+.craft-pane { height: 100%; }
 .montage-bar .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .skin-panel { position: fixed; z-index: 2; top: var(--bar); right: 0; bottom: 0; width: 340px; overflow-y: auto; padding: 14px 16px; border-left: 1px solid var(--line); background: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .skin-panel .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

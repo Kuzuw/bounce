@@ -1,5 +1,5 @@
 /* Tarayıcı: sekme şeridi, adres çubuğu ve Bounce'un kendi sekme sayfaları. */
-body[data-front="web"] > :is(#rail, #view, #montage, #player), body[data-front="own"] > :is(#rail, #view, #montage, #player) { display: none; }
+body[data-front="web"] > :is(#rail, #view, #montage, #craft, #player), body[data-front="own"] > :is(#rail, #view, #montage, #craft, #player) { display: none; }
 
 /* Sekme şeridi pencerenin başlık çubuğunun yerinde durur */
 .tabline { grid-area: strip; position: relative; display: flex; align-items: center; height: 40px; padding-left: 6px; background: var(--rail); }

@@ -1099,6 +1099,31 @@ def invoke_long(page, command, **arguments):
     return result.get("value")
 
 
+def crafts():
+    """Üç program iner, açılır, dosya alır; PhotoCraft'tan çıkan dosya Bounce'a gelir."""
+    app, _ = launch()
+    ui = studio()
+    until(ui, f"{ROWS}.length > 0", 20)
+    picture = MUSIC / "deneme kapağı.png"
+    ui.eval("window.__heard = []; addEventListener('message', ({ data }) => data?.craft && __heard.push([data.craft, data.name, data.blob?.size ?? 0]))")
+    made = ui.eval("(async () => { const c = new OffscreenCanvas(600, 600); const g = c.getContext('2d'); g.fillStyle = '#d4f53c'; g.fillRect(0, 0, 600, 600); return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())]; })()")
+    picture.write_bytes(bytes(made))
+    for name in ("PhotoCraft", "LightCraft", "EffectCraft"):
+        id = name.lower()
+        began = time.time()
+        invoke_long(ui, "craft_download", id=id)
+        metrics[f"{id}_inme_sn"] = round(time.time() - began)
+        ui.eval("__heard.length = 0")
+        more(ui)
+        click(ui, name)
+        ready = until(ui, "__heard.some(([what]) => what === 'ready')", 90)
+        pieces = invoke(ui, "craft_media", id=id, paths=[str(picture)])
+        time.sleep(4)
+        grab(f"{id}.png")
+        check(f"{name} iniyor ve Bounce'un içinde açılıyor", ready and len(pieces) == 1, [ready, pieces])
+    stop(app)
+
+
 def packages():
     """Başka diske taşıma, söz motoru denemesi ve montaj masası."""
     app, _ = launch()
@@ -2329,7 +2354,7 @@ def everywhere():
         for number in range(ui.eval("document.querySelectorAll('#tabs .tab-group:first-child button').length")):
             name = ui.eval(f"(() => {{ const b = document.querySelectorAll('#tabs .tab-group:first-child button')[{number}]; if (!b || b.matches('.more-pages')) return null; b.click(); return b.title; }})()")
             time.sleep(1.5)
-            if name and not ui.eval("document.querySelector('#view').childElementCount || !document.querySelector('#montage')?.hidden"):
+            if name and not ui.eval("document.querySelector('#view').childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#craft')?.hidden"):
                 missing.append(name)
             tabs = "document.querySelectorAll('#view .page-tabs button, #view [role=tab]')"
             for one in range(ui.eval(f"{tabs}.length")):
@@ -2440,6 +2465,7 @@ step("Paketler ve montaj", packages)
 # Ekran kartı olmayan makinede yirmi dakika sürer; yalnızca söz motoru değişince.
 if os.environ.get("SOZ") or "Şarkı sözü" in ONLY:
     step("Şarkı sözü", singing)
+step("PhotoCraft, LightCraft ve EffectCraft", crafts)
 step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)
