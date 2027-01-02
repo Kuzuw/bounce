@@ -3,7 +3,7 @@ import { tx } from './words.js';
 import { open as openTab } from './browser/tabs.js';
 import { call } from './backend.js';
 import { songTile } from './covers.js';
-import { ago, attempt, count, dialog, drawOverview, el, icon, iconButton, menu, segments, time, toast } from './dom.js';
+import { ago, attempt, count, dialog, moveOverview, el, icon, iconButton, menu, segments, time, toast } from './dom.js';
 import * as library from './library.js';
 import * as player from './player.js';
 import { get, more, person, playlist, send, song, songsOf, waveOf } from './stream/api.js';
@@ -173,7 +173,7 @@ export function show(view, navigate, visit, joined = () => {}) {
       waveOf(target.song).then(() => paintWave(target));
     }
   }, { rootMargin: '300px' });
-  const paintWave = (canvas) => { if (canvas.isConnected) { const on = player.chosen()?.urn === canvas.song.urn, { seconds, overview, key } = canvas.song.analysis; drawOverview(canvas, overview, on && seconds ? player.at() / seconds : 0, key); } };
+  const paintWave = (canvas) => { if (canvas.isConnected) { const on = player.chosen()?.urn === canvas.song.urn, { seconds, overview, key } = canvas.song.analysis; moveOverview(canvas, overview, on && seconds ? player.at() / seconds : 0, key); } };
 
   const play = (item) => player.play(item, shownSongs.includes(item) ? shownSongs.filter((one) => one.access !== 'blocked') : [item]);
   function facts(item) {
@@ -309,18 +309,18 @@ export function show(view, navigate, visit, joined = () => {}) {
   }
   let frame = 0;
   const follow = () => {
-    cancelAnimationFrame(frame);
+    clearTimeout(frame);
     if (closed) return;
     mark();
     const run = () => {
       const urn = player.current();
       if (!urn || closed) return;
       for (const canvas of page.querySelectorAll('canvas')) if (canvas.song?.urn === urn) paintWave(canvas);
-      frame = requestAnimationFrame(run);
+      frame = setTimeout(run, player.STEP);
     };
     run();
   };
   player.onchange.add(follow);
   attempt(async () => { await restore(); me = await call('sc_me'); }).then(() => { me ??= { connected: false, back: '' }; look ??= { ...PLAIN }; draw(); });
-  return () => { closed = true; cancelAnimationFrame(frame); player.onchange.delete(follow); watched.disconnect(); };
+  return () => { closed = true; clearTimeout(frame); player.onchange.delete(follow); watched.disconnect(); };
 }

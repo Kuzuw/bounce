@@ -3,7 +3,7 @@ import { tx, locale } from './words.js';
 import { stopAll } from './audio.js';
 import { call, writeFile } from './backend.js';
 import { songTile } from './covers.js';
-import { ago, attempt, bpmName, choice, drawOverview, el, icon, iconButton, keyName, menu, surface, accent, time, toast } from './dom.js';
+import { ago, attempt, bpmName, choice, drawOverview, moveOverview, el, icon, iconButton, keyName, menu, surface, accent, time, toast } from './dom.js';
 import { record } from './ideas/recorder.js';
 import { drawNotes, playNotes } from './ideas/roll.js';
 import * as library from './library.js';
@@ -211,13 +211,13 @@ export function show(view, navigate, wanted) {
   function draw() { if (closed) return; drawHead(); drawList(); drawDetail(); }
   let frame = 0;
   const follow = () => {
-    cancelAnimationFrame(frame);
+    clearTimeout(frame);
     mark();
     const run = () => {
       const [wave, idea] = detail.wave ?? [];
       if (closed || !wave?.isConnected || player.current() !== idea.file) return;
-      drawOverview(wave, idea.analysis?.overview, player.at() / idea.seconds, idea.analysis?.key);
-      frame = requestAnimationFrame(run);
+      moveOverview(wave, idea.analysis?.overview, player.at() / idea.seconds, idea.analysis?.key);
+      frame = setTimeout(run, player.STEP);
     };
     run();
   };
@@ -230,7 +230,7 @@ export function show(view, navigate, wanted) {
     closed = true;
     roll?.stop();
     player.onchange.delete(follow);
-    cancelAnimationFrame(frame);
+    clearTimeout(frame);
     document.removeEventListener('keydown', keys, true);
   };
 }

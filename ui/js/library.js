@@ -13,9 +13,10 @@ let focus = null;
 let page, body, actions, summary, open, growing, side;
 
 const fifths = ({ analysis }) => { const key = analysis?.key; return key ? (((key.minor ? key.tonic + 3 : key.tonic) * 7) % 12) * 2 + (key.minor ? 1 : 0) : 99; };
+const byName = new Intl.Collator('tr', { numeric: true }).compare;
 const ORDERS = {
   yeni: [tx('En yeni'), (a, b) => b.modified - a.modified],
-  ad: [tx('Ad'), (a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true })],
+  ad: [tx('Ad'), (a, b) => byName(a.name, b.name)],
   bpm: ['BPM', (a, b) => (a.analysis?.tempo?.bpm ?? 999) - (b.analysis?.tempo?.bpm ?? 999)],
   ton: [tx('Ton (uyanlar yan yana)'), (a, b) => fifths(a) - fifths(b)],
   ses: [tx('Ses yüksekliği'), (a, b) => (b.analysis?.loudness.lufs ?? -99) - (a.analysis?.loudness.lufs ?? -99)],
@@ -59,25 +60,30 @@ async function refresh() {
   analyzeAll();
 }
 
-let analyzing = false;
-async function analyzeAll() {
-  if (analyzing) return;
-  analyzing = true;
+/** Ölçülmekte olan şarkılar. Dört çekirdekten azında tek tek, yoksa ikişer ikişer ölçülür. */
+const measuring = new Set(), LANES = navigator.hardwareConcurrency >= 4 ? 2 : 1;
+let lanes = 0;
+function analyzeAll() {
+  while (lanes < LANES) { lanes++; analyzeNext().finally(() => { lanes--; }); }
+}
+async function analyzeNext() {
   for (;;) {
-    const next = tracks.find((track) => !track.analysis && !failed.has(track.path));
-    if (!next) break;
+    const next = tracks.find((track) => !track.analysis && !failed.has(track.path) && !measuring.has(track.path));
+    if (!next) return;
+    measuring.add(next.path);
     try {
       const done = await call('track_analyze', { path: next.path });
       const at = tracks.findIndex((track) => track.path === next.path);
       if (at >= 0) tracks[at] = done;
     } catch (error) {
       failed.set(next.path, String(error));
+    } finally {
+      measuring.delete(next.path);
     }
     updateRow(next.path);
     if (focus === next.path) drawSide();
     showSummary();
   }
-  analyzing = false;
 }
 
 const nameOf = (path) => path.split(/[\\/]/).filter(Boolean).pop();

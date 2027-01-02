@@ -616,6 +616,7 @@ fn main() {
             shop::keep_fresh(app.handle().clone());
             register_shortcuts(app);
             tabs::start_sleep_timer(app.handle().clone());
+            audio::start_rest_timer(app.handle().clone());
             library::start_reminders(app.handle().clone());
             // Klasör izleyici açılışı bekletmesin.
             let handle = app.handle().clone();
