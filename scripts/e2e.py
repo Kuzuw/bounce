@@ -1108,8 +1108,7 @@ def crafts():
     ui.eval("window.__heard = []; addEventListener('message', ({ data }) => data?.craft && __heard.push([data.craft, data.name, data.blob?.size ?? 0]))")
     made = ui.eval("(async () => { const c = new OffscreenCanvas(600, 600); const g = c.getContext('2d'); g.fillStyle = '#d4f53c'; g.fillRect(0, 0, 600, 600); return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())]; })()")
     picture.write_bytes(bytes(made))
-    for name in ("PhotoCraft", "LightCraft", "EffectCraft"):
-        id = name.lower()
+    for id, name in (("photocraft", "Fotoğraf"), ("lightcraft", "Renk"), ("effectcraft", "Efekt")):
         began = time.time()
         invoke_long(ui, "craft_download", id=id)
         metrics[f"{id}_inme_sn"] = round(time.time() - began)

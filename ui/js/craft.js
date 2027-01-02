@@ -1,4 +1,4 @@
-/** PhotoCraft, LightCraft ve EffectCraft: üçü de bir kez iner, sonra Bounce'un içinde çalışır. */
+/** Fotoğraf, Renk ve Efekt sayfaları (PhotoCraft, LightCraft, EffectCraft): üçü de bir kez iner, sonra Bounce'un içinde çalışır. */
 import { tx, lang } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen, saveFile, writeFile } from './backend.js';
@@ -6,9 +6,9 @@ import { attempt, el, toast } from './dom.js';
 import { confirmDownload } from './storage.js';
 
 export const CRAFTS = {
-  photocraft: { name: 'PhotoCraft', about: tx('Katman, maske, fırça, yazı ve efektlerle fotoğraf ve kapak düzenleme. PSD dosyalarını açar ve kaydeder.'), keeps: tx('PhotoCraft kendiliğinden kaydetmez, bitince Ctrl+S ile kaydet') },
-  lightcraft: { name: 'LightCraft', about: tx('Fotoğraf arşivi ve renk: ışık, renk, maske ve hazır ayarlar. RAW açar, özgün dosyaya dokunmaz. Arayüzü İngilizce.') },
-  effectcraft: { name: 'EffectCraft', about: tx('Hareketli grafik ve efekt: katmanlar, anahtar kareler, 300’den fazla efekt, 3B kamera. Arayüzü İngilizce.') },
+  photocraft: { name: tx('Fotoğraf'), about: tx('Katman, maske, fırça, yazı ve efektlerle fotoğraf ve kapak düzenleme. PSD dosyalarını açar ve kaydeder.'), keeps: tx('Bu sayfa kendiliğinden kaydetmez, bitince Ctrl+S ile kaydet') },
+  lightcraft: { name: tx('Renk'), about: tx('Fotoğraf arşivi ve renk: ışık, renk, maske ve hazır ayarlar. RAW açar, özgün dosyaya dokunmaz. Arayüzü İngilizce.') },
+  effectcraft: { name: tx('Efekt'), about: tx('Hareketli grafik ve efekt: katmanlar, anahtar kareler, 300’den fazla efekt, 3B kamera. Arayüzü İngilizce.') },
 };
 const PIECE = 16 * 1024 * 1024;
 /** Bundan büyüğü sayfanın belleğine sığmaz. */
@@ -39,7 +39,7 @@ async function keep(desk, { name, blob }) {
   toast(tx('Kaydedildi'), { action: tx('Klasörde göster'), run: () => reveal(path) });
   // Çıkan dosya öbür programda sürdürülebilir; yalnızca açabilenler gösterilir.
   const others = await Promise.all(Object.keys(CRAFTS).filter((id) => id !== desk.id).map(async (id) => [id, (await call('craft_media', { id, paths: [path] }).catch(() => [])).length]));
-  desk.next.replaceChildren(...others.filter(([, fits]) => fits).map(([id]) => el('button', { onclick() { desk.next.replaceChildren(); send(id, [path]); } }, tx`Çıkanı ${CRAFTS[id].name}’ta aç`)));
+  desk.next.replaceChildren(...others.filter(([, fits]) => fits).map(([id]) => el('button', { onclick() { desk.next.replaceChildren(); send(id, [path]); } }, tx`Çıkanı ${CRAFTS[id].name} sayfasında aç`)));
 }
 
 /** Açılışı beklerken biriken dosyaları verir. */
@@ -76,7 +76,7 @@ export const wire = (navigate, open_) => { go = navigate; visit = open_; };
 function start(id) {
   const note = el('span.dim'), next = el('span.row');
   const say = (text) => { note.textContent = text || (CRAFTS[id].keeps ?? ''); };
-  const frame = el('iframe', { title: CRAFTS[id].name, allow: 'fullscreen; clipboard-read; clipboard-write; autoplay', src: `${homeOf(id)}/index.html?nosw&lang=${lang}&home=${encodeURIComponent(location.origin)}` });
+  const frame = el('iframe', { title: CRAFTS[id].name, allow: 'fullscreen; clipboard-read; clipboard-write; autoplay', src: `${homeOf(id)}/index.html?nosw&lang=${lang}&name=${encodeURIComponent(CRAFTS[id].name)}&home=${encodeURIComponent(location.origin)}` });
   const desk = { id, frame, say, next, waiting: [], ready: false };
   let sure = false;
   const shut = el('button', { title: tx('Belleği boşaltır'), onclick() {
@@ -132,7 +132,7 @@ export function show(view, id) {
       if (done) run();
     } }, tx('İndir ve aç'));
     view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, name), el('p.dim', {}, about),
-      el('p.dim', {}, tx`Açık kaynak ${name} Bounce’un içinde çalışır; dosyaların bilgisayarından çıkmaz. Bir kez ${state.megabytes} MB iner, hangi diske ineceğini sen seçersin.`), button, working)));
+      el('p.dim', {}, tx`Bounce’un içinde çalışır; dosyaların bilgisayarından çıkmaz. Bir kez ${state.megabytes} MB iner, hangi diske ineceğini sen seçersin.`), button, working)));
   };
   (async () => {
     if (open.has(id)) return run();

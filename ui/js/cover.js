@@ -421,7 +421,7 @@ export function show(view, picked, retouch) {
       slider(tx('Gren'), effects.grain, [0, 60], (grain) => { effects = { ...effects, grain }; save(); }),
       slider(tx('Kenar karartma'), effects.vignette, [0, 100], (vignette) => { effects = { ...effects, vignette }; save(); }),
       el('div.row.wrap', {}, undoButton, redoButton),
-      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak')), retouch && el('button', { onclick: inPhotoCraft, disabled: !layers.length }, tx('PhotoCraft’ta aç'))),
+      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak')), retouch && el('button', { onclick: inPhotoCraft, disabled: !layers.length }, tx('Fotoğraf sayfasında aç'))),
       el('p.dim', {}, tx`${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`));
     draw();
   };

@@ -35,10 +35,16 @@
 
   // Üçü de açılınca kendi "yükleniyor" yazısını kaldırır.
   addEventListener('DOMContentLoaded', () => {
+    // Açılış ve hata yazılarında sayfanın Bounce'taki adı görünsün.
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (node) => (node.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    while (texts.nextNode()) texts.currentNode.data = texts.currentNode.data.replace(/(Photo|Light|Effect)Craft/g, () => params.get('name'));
+    document.querySelector('#loading img')?.remove();
     const cover = document.querySelector('#photocraft_loading, #lightcraft_loading, #loading');
     const look = () => {
       if (cover.isConnected && getComputedStyle(cover).display !== 'none') return;
       watch.disconnect();
+      // EffectCraft karşılama ekranıyla değil, doğrudan çalışma alanıyla açılsın.
+      globalThis.effectcraft?.request('ui.set', { home: false }).catch(() => {});
       tell('ready');
     };
     const watch = new MutationObserver(look);

@@ -5,7 +5,7 @@ import { attempt, el, toast } from './dom.js';
 
 export const sizeName = (mb) => (mb >= 1000 ? `${(mb / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} GB` : `${Math.round(mb)} MB`);
 
-const CRAFTS = { photocraft: ['PhotoCraft', tx('Fotoğraf ve kapak düzenleme, PSD.')], lightcraft: ['LightCraft', tx('Fotoğraf arşivi, renk ve RAW.')], effectcraft: ['EffectCraft', tx('Hareketli grafik ve efekt.')] };
+const CRAFTS = { photocraft: [tx('Fotoğraf'), tx('Fotoğraf ve kapak düzenleme, PSD.')], lightcraft: [tx('Renk'), tx('Fotoğraf arşivi, renk ve RAW.')], effectcraft: [tx('Efekt'), tx('Hareketli grafik ve efekt.')] };
 let onMove = () => {}, onStep = () => {};
 listen('storage-progress', (percent) => onMove(percent));
 listen('lyrics-progress', ([step, percent]) => onStep(step, percent));
