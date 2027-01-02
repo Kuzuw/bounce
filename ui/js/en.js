@@ -1303,6 +1303,7 @@ export default {
   "Hazırlanıyor": "Preparing",
   "{0} hazırlanıyor": "Preparing {0}",
   "{0}: {1} sahne bulundu": "{0}: {1} scenes found",
+  "{0} bu şarkıyla kesmeden çekilmiş. Dudaklar sözle tutsun diye tek klip kaldı.": "{0} was filmed to this song in one take. It stays one clip so the lips match.",
   "{0} içinde kullanılabilir sahne bulamadım": "I couldn’t find a usable scene in {0}",
   "{0} açılıyor": "Opening {0}",
   "Aynı anda en fazla {0} klip açık durabilir. Kullanmadığın paketi kapatıp tekrar dene.": "At most {0} clips can be open at once. Close a pack you don’t use and try again.",
