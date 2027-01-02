@@ -40,6 +40,7 @@ const COMMANDS: &[&str] = &[
     "project_load",
     "project_save",
     "track_export",
+    "sound_level",
     "track_reveal",
     "file_read",
     "file_save",

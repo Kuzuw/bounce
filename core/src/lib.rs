@@ -16,6 +16,7 @@ pub mod render;
 pub mod repeat;
 pub mod resample;
 pub mod sections;
+pub mod sound;
 pub mod spectrum;
 pub mod sqlite;
 pub mod stems;

@@ -46,6 +46,7 @@
     "allow-project-load",
     "allow-project-save",
     "allow-track-export",
+    "allow-sound-level",
     "allow-track-reveal",
     "allow-file-read",
     "allow-file-save",

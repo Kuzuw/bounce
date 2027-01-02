@@ -224,8 +224,15 @@ hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .tools button:hover:not(:disabled) { background: var(--raised); }
 .tools > .dim { margin-right: 4px; }
 .tools .gap { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
-.editor-lower { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; }
+.editor-lower { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
+.editor-side { min-height: 0; display: grid; grid-template-columns: 270px 260px; gap: 24px; }
+.editor-side > * { min-height: 0; overflow-y: auto; }
 .panel { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.sound { display: grid; gap: 8px; align-content: start; padding: 0 6px 12px 0; }
+.sound > .row:first-child { min-height: 32px; }
+.sound .row { gap: 6px; }
+.sound .row.wrap button { height: 26px; padding: 0 9px; font-size: 13px; }
+.sound .check { font-size: 13px; color: var(--dim); }
 .pairs { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
 .pairs dt { color: var(--dim); }
 .pairs dd { margin: 0; }
@@ -366,10 +373,16 @@ dialog::backdrop { background: #000b; }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 420px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--hover); box-shadow: 0 8px 24px #0008; }
 .toast.error { border-color: var(--warn); }
 
+@media (max-width: 1240px) {
+  .editor-side { width: 280px; display: flex; flex-direction: column; overflow-y: auto; }
+  .editor-side > * { flex: none; overflow: visible; }
+  .editor-side > .panel { order: -1; }
+}
 @media (max-width: 860px) {
   .tracks .wide { display: none; }
   .tracks .name { width: 60%; }
   .editor-lower { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .editor-side { width: auto; overflow: visible; }
   .lyrics { overflow: visible; }
   .player .names { width: 120px; }
   .player .loud, .player .clock { display: none; }

@@ -497,6 +497,7 @@ fn main() {
             library::project_load,
             library::project_save,
             mp3::track_export,
+            mp3::sound_level,
             library::track_reveal,
             library::file_read,
             library::file_save,
