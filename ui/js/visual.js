@@ -7,6 +7,7 @@ import { load, stopAll } from './audio.js';
 import { call, saveFile, writeFile } from './backend.js';
 import { wavOf } from './beat/video.js';
 import { attempt, baseName, el, icon, iconButton, toast } from './dom.js';
+import { begin } from './jobs.js';
 import * as library from './library.js';
 import { isFull, modeSwitch } from './mode.js';
 import * as player from './player.js';
@@ -45,9 +46,13 @@ const store = {
 /** Videonun gideceği klasör sorusu. */
 export const where = { pick: () => call('folder_pick') };
 const jobs = new Map();
+/** Sayfanın yeri. Çerçeve yerinden oynarsa baştan açılır; video çıkarken sayfa burada gizlenir, silinmez. */
+const host = document.getElementById('visual');
+/** Gizlenmiş ama videosu süren sayfaya dönüş. */
+let parked = null;
 let serial = 0;
 const clean = (name) => name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Visualizer';
-function bridge(simple, onsaved) {
+function bridge(simple, onsaved, { started, progress, folderOf }) {
   const style = getComputedStyle(document.documentElement), color = (name) => style.getPropertyValue(name).trim();
   return {
     native: true, simple,
@@ -73,7 +78,7 @@ function bridge(simple, onsaved) {
       reveal: (path) => attempt(() => call('track_reveal', { path })),
     },
     render: {
-      mp4: true,
+      mp4: true, started, progress,
       async begin({ fps, rate, channels, samples }) { const id = `v${++serial}`; jobs.set(id, { rate, channels, samples, sound: [], track: { scale: fps, samples: [], store: shelf(), video: {} } }); return { id }; },
       chunk(id, data, key, meta, width, height) {
         const one = jobs.get(id);
@@ -96,7 +101,7 @@ function bridge(simple, onsaved) {
           for (const part of one.sound) { for (let c = 0; c < one.channels; c++) { const out = sound.getChannelData(c); for (let i = c, k = at; i < part.length; i += one.channels, k++) out[k] = part[i]; } at += part.length / one.channels; }
           tracks.push(await encodeSound(sound));
         }
-        const folder = await where.pick();
+        const folder = await folderOf();
         if (!folder) return { path: null };
         const path = await writeFile(folder, `${clean(name.replace(' · Signalform', ' - visualizer'))}.mp4`, writeMp4(tracks));
         onsaved(path);
@@ -112,7 +117,9 @@ function bridge(simple, onsaved) {
 export function show(view, navigate) {
   player.dismiss();
   stopAll();
-  let closed = false, desk = null, ready = null, job = null, meters;
+  if (parked) return parked();
+  /** `live`: çıkan video, { job, bar }. `aim`: gideceği klasör, baştan seçildiyse. */
+  let closed = false, desk = null, ready = null, live = null, asking = false, aim = null, meters;
   const side = el('aside'), stage = el('div.visual-stage'), page = el('section.shorts.visual', {}, side, stage);
   const songs = () => library.all().filter((one) => one.analysis?.audible);
   track = songs().find((one) => one.path === track?.path) ?? player.chosen() ?? songs()[0] ?? null;
@@ -127,9 +134,26 @@ export function show(view, navigate) {
     } });
   }
 
+  // --- Çıkan video: sayfadan çıkılsa da sürer ---
+  function started(job) {
+    live = { job, bar: begin(track ? tx`${baseName(track.name)} videosu` : 'Visualizer', () => job.cancel()) };
+    const mine = live;
+    drawSide();
+    job.result.catch(() => {}).finally(() => { if (live === mine) finished(); });
+  }
+  const progress = ({ p, eta, saving }) => live?.bar.step(p * 100, saving ? tx('Dosya yazılıyor') : tx`%${Math.round(p * 100)}${eta > 1 ? tx`, ${Math.ceil(eta)} sn kaldı` : ''}`);
+  function finished() {
+    live?.bar.end();
+    live = aim = null;
+    asking = false;
+    if (parked === enter) { parked = null; dispose(); } else drawSide();
+  }
+
   // --- Masa ---
   function openDesk() {
-    window.__gorsel = bridge(!isFull(), onsaved);
+    // Çerçeve gidince içindeki iş de yarım kalır.
+    if (live) { live.job.cancel(); finished(); }
+    window.__gorsel = bridge(!isFull(), onsaved, { started, progress, folderOf: () => aim ?? where.pick() });
     const frame = el('iframe', { src: '/signalform/index.html', title: 'Visualizer', allow: 'autoplay; microphone; display-capture; fullscreen' });
     stage.replaceChildren(frame);
     desk = null;
@@ -194,19 +218,15 @@ export function show(view, navigate) {
 
   // --- Video çıkarma ---
   async function save() {
-    if (!desk || job) return;
-    const meter = el('progress', { max: 1, value: 0 }), note = el('span.dim', {}, tx('Hazırlanıyor'));
-    job = { cancel() { this.stopped = true; } };
-    drawSide([note, meter, el('button', { onclick: () => job?.cancel() }, tx('Durdur'))]);
-    const waiting = job;
-    await attempt(async () => {
-      const made = await desk.renderExact(desk.app, { source: 'stage', height: 1080, fps: options.fps, audio: true }, ({ p, eta, saving }) => { meter.value = p; note.textContent = saving ? tx('Dosya yazılıyor') : tx`%${Math.round(p * 100)}${eta > 1 ? tx`, ${Math.ceil(eta)} sn kaldı` : ''}`; });
-      if (waiting.stopped) made.cancel();
-      job = made;
-      await made.result;
-    });
-    job = null;
-    if (!closed) drawSide();
+    if (!desk || live || asking) return;
+    asking = true;
+    // Yer baştan sorulur; video biterken başka sayfada olunabilir.
+    aim = await attempt(() => where.pick()) ?? null;
+    if (aim && !closed) {
+      await attempt(async () => (await desk.renderExact(desk.app, { source: 'stage', height: 1080, fps: options.fps, audio: true }, () => {})).result);
+    }
+    asking = false;
+    aim = null;
   }
 
   const playing = () => Boolean(desk?.app.audio.playing);
@@ -214,7 +234,7 @@ export function show(view, navigate) {
   const playButton = el('button.play', { onclick: toggle, ariaLabel: tx('Çal veya duraklat') });
   const drawPlay = () => playButton.replaceChildren(icon(playing() ? 'pause' : 'play'));
   const chips = (key, list, run) => el('div.chips', {}, list.map(([value, name, hint]) => el('button', { title: hint ?? null, ariaPressed: options[key] === value, onclick: () => pick({ [key]: value }, run) }, name)));
-  function drawSide(busy) {
+  function drawSide() {
     if (closed) return;
     const top = side.scrollTop, list = songs();
     page.classList.toggle('wide', isFull());
@@ -235,26 +255,38 @@ export function show(view, navigate) {
         el('h2', {}, tx('Boyut')),
         chips('aspect', [['9:16', tx('Dikey')], ['1:1', tx('Kare')], ['16:9', tx('Yatay')]], () => desk?.app.stage.setAspect(options.aspect)),
         chips('fps', [[60, '60 kare'], [30, '30 kare']]),
-        el('div.produce', {}, busy ? el('div.exporting', {}, busy) : el('button.main', { onclick: save, disabled: !desk || !track }, tx('Videoyu kaydet'))),
+        el('div.produce', {}, live ? live.bar.view() : el('button.main', { onclick: save, disabled: !desk || !track }, tx('Videoyu kaydet'))),
       ]),
     ].flat().filter(Boolean));
     side.scrollTop = top;
     drawPlay();
   }
 
-  view.replaceChildren(page);
-  drawSide();
-  openDesk();
-  meters = setInterval(drawPlay, 700);
   const keys = (event) => { if (event.key !== ' ' || event.target.closest?.('input, textarea, select, button')) return; event.preventDefault(); toggle(); };
-  document.addEventListener('keydown', keys);
-  return () => {
+  function dispose() {
     closed = true;
-    job?.cancel?.();
-    clearInterval(meters);
-    document.removeEventListener('keydown', keys);
-    desk?.app.audio.media?.pause();
     stage.replaceChildren();
+    page.remove();
     delete window.__gorsel;
-  };
+  }
+  /** Sayfayı gösterir, çıkarken çağrılacak işlevi döndürür. */
+  function enter() {
+    parked = null;
+    view.replaceChildren();
+    host.hidden = false;
+    drawSide();
+    meters = setInterval(drawPlay, 700);
+    document.addEventListener('keydown', keys);
+    return () => {
+      host.hidden = true;
+      clearInterval(meters);
+      document.removeEventListener('keydown', keys);
+      desk?.app.audio.media?.pause();
+      if (live) parked = enter; else dispose();
+    };
+  }
+  host.replaceChildren(page);
+  const leave = enter();
+  openDesk();
+  return leave;
 }

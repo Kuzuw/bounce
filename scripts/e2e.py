@@ -913,6 +913,12 @@ def visualizer():
     until(ui, "window.__hazir", 5)
     began = time.time()
     click(ui, "Videoyu kaydet")
+    until(ui, "document.querySelector('#jobs .job')", 10)
+    click(ui, "Kütüphane")
+    time.sleep(3)
+    behind = ui.eval("document.querySelector('#jobs .job progress')?.value")
+    check("Video sayfadan çıkınca da sürüyor", bool(behind), behind)
+    click(ui, "Visualizer")
     made = wait(lambda: list(folder.glob("*.mp4")) and ui.eval("!document.querySelector('.visual .exporting')"), 420, 0.5)
     seconds = round(time.time() - began, 1)
     files = [(path.name, path.stat().st_size) for path in folder.glob("*.mp4")]

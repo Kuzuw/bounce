@@ -3,6 +3,7 @@ import { tx, locale } from './words.js';
 import { call, listen, saveFile, writeFile } from './backend.js';
 import { stopAll } from './audio.js';
 import { accent, attempt, el, toast } from './dom.js';
+import { begin } from './jobs.js';
 import { confirmDownload } from './storage.js';
 import { deep } from './theme.js';
 import { openVideo, closeVideo } from './shorts/footage.js';
@@ -174,7 +175,12 @@ async function exportVideo() {
   const [, , settings, extension] = KINDS.find(([id]) => id === kind.value) ?? KINDS[0];
   const began = performance.now();
   let written = 0;
-  const show = () => say(tx`Video hazırlanıyor, ${Math.round((performance.now() - began) / 1000)} sn${written ? `, ${written.toLocaleString(locale)} MB` : ''}`);
+  const job = begin(tx`${project.name} videosu`, () => call('lyrics_cancel'));
+  const show = () => {
+    const text = tx`Video hazırlanıyor, ${Math.round((performance.now() - began) / 1000)} sn${written ? `, ${written.toLocaleString(locale)} MB` : ''}`;
+    say(text);
+    job.step(null, text);
+  };
   exporting = (mb) => { written = mb; show(); };
   exportButton.textContent = tx('Durdur');
   const clock = setInterval(show, 1000);
@@ -188,6 +194,7 @@ async function exportVideo() {
     toast(tx`Video hazır, ${Math.round((performance.now() - began) / 1000)} saniye sürdü`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path })) });
   });
   clearInterval(clock);
+  job.end();
   exporting = false;
   exportButton.textContent = tx('Videoyu çıkar');
   say('');
@@ -235,9 +242,11 @@ export function show(view) {
       button.disabled = true;
       working.hidden = false;
       let live = true;
-      listen('lyrics-progress', ([step, percent]) => { if (!live) return; meter.value = percent; text.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`İniyor, %${percent}`; });
+      const job = begin(tx('Montaj masası iniyor'), () => call('lyrics_cancel'));
+      listen('lyrics-progress', ([step, percent]) => { if (!live) return; meter.value = percent; text.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`İniyor, %${percent}`; job.step(percent, text.textContent); });
       const done = await attempt(async () => { await call('montage_download'); return true; });
       live = false;
+      job.end();
       if (closed) return;
       button.disabled = false;
       working.hidden = true;
