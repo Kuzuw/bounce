@@ -22,6 +22,16 @@
     }
     return -1;
   };
+  // Ekranda görünen adlar da aynı boyda yazılarla değişir. Aynı ad dosya biçimlerinde de geçtiği için
+  // her yerde değil, yalnızca yanındaki yazıyla tanınan bu yerlerde.
+  const TEXTS = {
+    photocraft: [['PhotoCraft', params.get('name'), 'Drop an image or PSD']],
+    lightcraft: [
+      ['Welcome to LightCraft', `Welcome to ${params.get('name')}`, 'A fast'],
+      ["This browser may delete LightCraft's", "This browser may discard this page's", ' library'],
+    ],
+  }[location.hostname.split('.')[0]] ?? [];
+  const text = new TextEncoder();
   async function branded(source) {
     const reply = await source, ours = await logo;
     const bytes = new Uint8Array(await reply.arrayBuffer());
@@ -34,6 +44,10 @@
       const end = find(bytes, END, at) + END.length;
       if (end - at < ours.length) continue;
       bytes.fill(0, at, end).set(ours, at);
+    }
+    for (const [was, now, next] of TEXTS) {
+      const at = find(bytes, [...text.encode(was + next)], 0), fresh = text.encode(now);
+      if (at >= 0 && fresh.length <= was.length) bytes.fill(0x20, at, at + was.length).set(fresh, at);
     }
     return new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } });
   }
