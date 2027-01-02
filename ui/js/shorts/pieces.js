@@ -2,6 +2,7 @@
  * Montaj masasının olduğu gibi alamadığı görüntüler için küçük, hazır klipler: kocaman film, masanın açamadığı biçim,
  * Bounce'un çizdiği sahne. Yalnızca kullanılan çekim yazılır; görünüm ve hareket katılmaz, onlar masada verilir.
  */
+import { breathe } from '../breath.js';
 import { tx } from '../words.js';
 import { fullShots } from './footage.js';
 import { stageFor } from './look.js';
@@ -82,7 +83,7 @@ export async function makePiece(uses, [W, H]) {
       const image = await ask(i);
       const drawn = clip.scene ? stageFor(540).draw(image, ...size, { look: 'sade', move: STILL, flip: false, frame: i }) : image;
       if (drawn) g.drawImage(drawn, 0, 0, ...size);
-      if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve));
+      if (i % 10 === 0) await breathe();
     });
     return { blob, kind: 'mp4', size, from };
   } finally {
