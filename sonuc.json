@@ -1,0 +1,167 @@
+{
+  "testler": [
+    {
+      "name": "Fotoğraf iniyor ve penceresi sayfaya oturuyor",
+      "ok": true,
+      "detail": "['icinde', [836, 631], [[16, 16], [836, 631]]]",
+      "required": true
+    },
+    {
+      "name": "Fotoğraf açıkken dosya",
+      "ok": true,
+      "detail": "gitti",
+      "required": true
+    },
+    {
+      "name": "Fotoğraf tek pencere kalıyor",
+      "ok": true,
+      "detail": "[1, 'icinde']",
+      "required": true
+    },
+    {
+      "name": "Fotoğraf klavyeyi alıyor",
+      "ok": true,
+      "detail": "photocraft.exe",
+      "required": true
+    },
+    {
+      "name": "Fotoğraf kapanıyor",
+      "ok": true,
+      "detail": "yok",
+      "required": false
+    },
+    {
+      "name": "Fotoğraf her açılışta klavyeyi alıyor",
+      "ok": true,
+      "detail": "[['bounce.exe', 'photocraft.exe', 'icinde', 'photocraft.exe'], ['bounce.exe', 'photocraft.exe', 'icinde', 'photocraft.exe'], ['bounce.exe', 'photocraft.exe', 'icinde', 'photocraft.exe'], ['bounce.exe', 'photocraft.exe', 'icinde', 'photocraft.exe']]",
+      "required": true
+    },
+    {
+      "name": "Renk iniyor ve penceresi sayfaya oturuyor",
+      "ok": true,
+      "detail": "['icinde', [836, 631], [[16, 16], [836, 631]]]",
+      "required": true
+    },
+    {
+      "name": "Renk açıkken dosya",
+      "ok": true,
+      "detail": "Program açık. Dosyayı penceresinin üstüne bırak.",
+      "required": true
+    },
+    {
+      "name": "Renk tek pencere kalıyor",
+      "ok": true,
+      "detail": "[1, 'icinde']",
+      "required": true
+    },
+    {
+      "name": "Renk klavyeyi alıyor",
+      "ok": true,
+      "detail": "lightcraft.exe",
+      "required": true
+    },
+    {
+      "name": "Renk kapanıyor",
+      "ok": true,
+      "detail": "yok",
+      "required": false
+    },
+    {
+      "name": "Renk her açılışta klavyeyi alıyor",
+      "ok": true,
+      "detail": "[['bounce.exe', 'lightcraft.exe', 'icinde', 'lightcraft.exe'], ['bounce.exe', 'lightcraft.exe', 'icinde', 'lightcraft.exe'], ['bounce.exe', 'lightcraft.exe', 'icinde', 'lightcraft.exe'], ['bounce.exe', 'lightcraft.exe', 'icinde', 'lightcraft.exe']]",
+      "required": true
+    },
+    {
+      "name": "Efekt iniyor ve penceresi sayfaya oturuyor",
+      "ok": true,
+      "detail": "['icinde', [836, 631], [[16, 16], [836, 631]]]",
+      "required": true
+    },
+    {
+      "name": "Efekt açıkken dosya",
+      "ok": true,
+      "detail": "Program açık. Dosyayı penceresinin üstüne bırak.",
+      "required": true
+    },
+    {
+      "name": "Efekt tek pencere kalıyor",
+      "ok": true,
+      "detail": "[2, 'icinde']",
+      "required": true
+    },
+    {
+      "name": "Efekt klavyeyi alıyor",
+      "ok": true,
+      "detail": "effectcraft.exe",
+      "required": true
+    },
+    {
+      "name": "Efekt kapanıyor",
+      "ok": true,
+      "detail": "yok",
+      "required": false
+    },
+    {
+      "name": "Efekt her açılışta klavyeyi alıyor",
+      "ok": true,
+      "detail": "[['bounce.exe', 'effectcraft.exe', 'icinde', 'effectcraft.exe'], ['bounce.exe', 'effectcraft.exe', 'icinde', 'effectcraft.exe'], ['bounce.exe', 'effectcraft.exe', 'icinde', 'effectcraft.exe'], ['bounce.exe', 'effectcraft.exe', 'icinde', 'effectcraft.exe']]",
+      "required": true
+    },
+    {
+      "name": "LYNX SHARE iniyor ve penceresi sayfaya oturuyor",
+      "ok": true,
+      "detail": "[True, [836, 631], [196, 89, 1032, 720]]",
+      "required": true
+    },
+    {
+      "name": "Açıkken silinmiyor",
+      "ok": true,
+      "detail": "Program açık. Önce onu kapat.",
+      "required": true
+    },
+    {
+      "name": "Proje açık olan pencereye gidiyor",
+      "ok": true,
+      "detail": "[1608, {1608: 131618}]",
+      "required": true
+    },
+    {
+      "name": "Sayfayla birlikte gelip gidiyor",
+      "ok": true,
+      "detail": "[True, True]",
+      "required": true
+    },
+    {
+      "name": "Ayrı pencereye çıkıp geri geliyor",
+      "ok": true,
+      "detail": "[True, True, [196, 89, 1032, 720]]",
+      "required": true
+    },
+    {
+      "name": "Bounce çökünce LYNX yaşıyor ve geri görünüyor",
+      "ok": true,
+      "detail": "[True, True]",
+      "required": true
+    },
+    {
+      "name": "Siliniyor, kullanıcının resimleri kalıyor",
+      "ok": true,
+      "detail": "['Backgrounds\\\\benim.png']",
+      "required": true
+    }
+  ],
+  "olcumler": {
+    "photocraft_inme_sn": 7,
+    "photocraft_acilma_sn": 2.1,
+    "photocraft_bellek_mb": 154,
+    "lightcraft_inme_sn": 4,
+    "lightcraft_acilma_sn": 1.8,
+    "lightcraft_bellek_mb": 117,
+    "effectcraft_inme_sn": 3,
+    "effectcraft_acilma_sn": 2.6,
+    "effectcraft_bellek_mb": 455,
+    "lynx_inme_sn": 2,
+    "exe_mb": 14.3
+  }
+}

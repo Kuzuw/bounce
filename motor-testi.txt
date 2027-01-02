@@ -1,0 +1,128 @@
+    Updating crates.io index
+     Locking 7 packages to highest compatible versions
+   Compiling bounce-core v0.3.0 (D:\a\bounce\bounce\core)
+    Finished `release` profile [optimized] target(s) in 14.50s
+     Running unittests src\lib.rs (core\target\release\build\bounce-core/990301891fc3a7a0\out\bounce_core-990301891fc3a7a0.exe)
+
+running 27 tests
+test engines::tests::only_our_own_browsers_are_recognised ... ok
+test engines::tests::only_web_addresses_reach_the_command_line ... ok
+test engines::tests::the_choice_is_respected ... ok
+test engines::tests::registry_and_known_places_find_each_browser_once ... ok
+test engines::tests::the_program_is_cut_out_of_a_registry_command ... ok
+test engines::tests::without_our_browser_nothing_changes ... ok
+test gate::tests::a_link_cannot_turn_into_a_delivery ... ok
+test gate::tests::a_web_page_can_only_open_the_window ... ok
+test gate::tests::everything_else_is_left_at_the_door ... ok
+test gate::tests::songs_pictures_and_links_are_taken ... ok
+test handover::tests::the_html_file_is_safe_and_line_by_line ... ok
+test handover::tests::long_and_odd_history_still_fits ... ok
+test handover::tests::the_profile_file_has_what_importers_read ... ok
+test letters::tests::broken_tables_are_refused ... ok
+test letters::tests::a_tie_goes_to_the_place_it_was_heard ... ok
+test letters::tests::capital_i_is_dotless_only_in_turkish ... ok
+test letters::tests::a_word_never_leaves_its_reach ... ok
+test letters::tests::numbers_stay_between_their_neighbours ... ok
+test letters::tests::words_move_to_where_their_letters_are_heard ... ok
+test repeat::tests::surer_hearing_wins_everywhere ... ok
+test repeat::tests::words_cut_by_the_edge_of_a_twin_keep_their_order ... ok
+test repeat::tests::different_parts_have_no_echo ... ok
+test sqlite::tests::every_row_is_reachable_in_order ... ok
+test repeat::tests::finds_the_copied_hook ... ok
+test sqlite::tests::numbers_survive_the_round_trip ... ok
+test sqlite::tests::small_numbers_take_little_room ... ok
+test repeat::tests::finds_twins_without_being_told ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\export.rs (core\target\release\build\bounce-core/d6b248f9e6ab14e5\out\export-d6b248f9e6ab14e5.exe)
+
+running 4 tests
+test midi_file ... ok
+test tag_size_and_turkish ... ok
+test known_digests ... ok
+test humming_becomes_notes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\song.rs (core\target\release\build\bounce-core/9f8bd01ecd6de9d3\out\song-9f8bd01ecd6de9d3.exe)
+
+running 11 tests
+test render_cuts_without_clicks_and_keeps_joined_audio_intact ... ok
+test resampling_keeps_tone_and_removes_aliases ... ok
+test speed ... ignored, hız ölçümü
+test loudness_matches_the_ebu_reference ... ok
+test splits_vocal_phrases_over_room_noise ... ok
+test the_clap_tells_where_the_bar_begins ... ok
+test trims_only_the_silence ... ok
+test very_short_files_do_not_crash ... ok
+test splits_song_into_its_sections ... ok
+test finds_key ... ok
+test finds_tempo_and_grid ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.65s
+
+     Running tests\sound.rs (core\target\release\build\bounce-core/1e0a66ad32dce64c\out\sound-1e0a66ad32dce64c.exe)
+
+running 7 tests
+test bands_move_only_their_part ... ok
+test export_matches_what_is_heard ... ok
+test speed_of_a_whole_song ... ignored, hız ölçümü
+test untouched_sound_stays_the_same ... ok
+test slowing_makes_it_longer_and_lower ... ok
+test ceiling_holds_and_target_is_reached ... ok
+test odd_input_does_not_crash ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests\stems.rs (core\target\release\build\bounce-core/248160cad0f82fe3\out\stems-248160cad0f82fe3.exe)
+
+running 3 tests
+test a_shorter_mono_vocal_is_fine ... ok
+test removes_the_vocal_across_rates ... ok
+test four_parts_add_up_to_the_song ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\sync.rs (core\target\release\build\bounce-core/3e8df78de20ae065\out\sync-3e8df78de20ae065.exe)
+
+running 3 tests
+test a_take_may_start_before_the_song ... ok
+test another_song_is_not_a_match ... ok
+test finds_a_phone_take ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\words.rs (core\target\release\build\bounce-core/b89851187db38210\out\words-b89851187db38210.exe)
+
+running 21 tests
+test a_silent_first_listen_is_replaced ... ok
+test agir_sarkida_satirlari_buyuk_harf_gosterir ... ok
+test a_firm_first_listen_is_only_questioned ... ok
+test alakasiz_soz_anlasilir ... ok
+test altyazi_imzasi_taninir ... ok
+test duyulmayan_kelimeler_araya_yerlesir_soylenmeyen_satir_atlanir ... ok
+test bozuk_zamanlar_cokertmez ... ok
+test heceler_kelime_olur_isaretler_duser ... ok
+test bir_kez_yazilan_nakarat_her_gelisinde_kullanilir ... ok
+test missed_words_come_back_and_made_up_ones_leave ... ok
+test duyulmayan_sarkida_soz_vokale_dagilir ... ok
+test kelime_basi_vokale_oturur_sessizdeki_atilir ... ok
+test aradaki_satirlar_yalnizca_vokal_varsa_dolar ... ok
+test satirlar_nefese_gore_bolunur ... ok
+test subtitle_signatures_are_cut_out_of_real_lyrics ... ok
+test nakaratlar_birbirini_duzeltir ... ok
+test turkce_benzerlik ... ok
+test takilma_ve_uydurma_atilir_gercek_tekrar_kalir ... ok
+test two_listens_outvote_a_wrong_first_one ... ok
+test yapistirilan_soz_birebir_kalir_zaman_sarkidan_gelir ... ok
+test parcalar_30_saniyeyi_asmaz_ve_nefeste_bolunur ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests bounce_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

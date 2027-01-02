@@ -1,0 +1,16 @@
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling bounce v2.5.0 (D:\a\bounce\bounce\src-tauri)
+   Compiling bounce-core v0.3.0 (D:\a\bounce\bounce\core)
+    Finished `release` profile [optimized] target(s) in 4m 49s
+       Built application at: D:\a\bounce\bounce\src-tauri\target\release\bounce.exe
+        Info Patching D:\a\bounce\bounce\src-tauri\target\release\bounce.exe with bundle type information: nsis
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
+        Info validating hash
+        Info extracting NSIS
+ Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip
+        Info validating hash
+        Info Target: x64
+     Running makensis to produce D:\a\bounce\bounce\src-tauri\target\release\bundle\nsis\Bounce_2.5.0_x64-setup.exe
+    Finished 1 bundle at:
+        D:\a\bounce\bounce\src-tauri\target\release\bundle\nsis\Bounce_2.5.0_x64-setup.exe (20.44 MiB)
+
