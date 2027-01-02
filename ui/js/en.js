@@ -2314,7 +2314,6 @@ export default {
   "Bilgisayarında kurulu olan kullanılıyor.": "Using the one installed on your computer.",
   "Projeni bu sayfaya da bırakabilirsin.": "You can also drop your project on this page.",
   "Bir kez {0} MB iner, hangi diske ineceğini sen seçersin.": "It downloads {0} MB once, and you choose the disk.",
-  "Beste": "Compose",
   "Program LYNX SHARE (Ka1-S), hâlâ beta. Önemli projelerinin yedeğini tut.": "The program is LYNX SHARE by Ka1-S, still a beta. Keep backups of projects that matter.",
   "FL Studio projelerini açan DAW. Ka1-S, AGPL-3.0; istersen iner, ayrı bir program olarak çalışır": "A DAW that opens FL Studio projects. Ka1-S, AGPL-3.0; downloaded only if you want it, runs as a separate program",
   "FL Studio projelerini açan DAW (LYNX SHARE).": "A DAW that opens FL Studio projects (LYNX SHARE).",

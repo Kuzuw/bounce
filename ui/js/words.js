@@ -44,5 +44,5 @@ if (page && lang === 'en') {
   for (const node of document.querySelectorAll('span, button')) if (!node.children.length && node.textContent.trim()) node.textContent = tx(node.textContent.trim());
 }
 
-/** LYNX SHARE'in Bounce'taki adı; yalnızca burada ve en.js'te yazar. */
-export const DAW = tx('Beste');
+/** LYNX SHARE'in Bounce'taki adı; iki dilde de aynı. */
+export const DAW = 'GR8 Studio';
