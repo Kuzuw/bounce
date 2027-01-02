@@ -182,14 +182,14 @@ fn skin_of(store: &Store, url: &Url) -> Option<Skin> {
     let host = url.host_str()?;
     let host = host.strip_prefix("www.").unwrap_or(host);
     let all = store.skins();
-    all.into_iter()
+    all.iter()
         .find(|(one, _)| {
             host == one
                 || host
                     .strip_suffix(one.as_str())
                     .is_some_and(|rest| rest.ends_with('.'))
         })
-        .map(|(_, skin)| skin)
+        .map(|(_, skin)| skin.clone())
 }
 
 /// Görünümü o sitenin açık sekmelerinde hemen değiştirir; kaydı arayüz `skins` olarak yapar.

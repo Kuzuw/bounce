@@ -3,7 +3,7 @@
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{Arc, Mutex},
 };
 
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -102,7 +102,12 @@ pub struct Skin {
 pub struct Store {
     root: PathBuf,
     settings: Mutex<Settings>,
+    /// `skins` kaydının okunmuş hâli. İçinde arka plan resimleri olabilir; her sayfada diskten okunmaz.
+    skins: Mutex<Option<Skins>>,
 }
+
+/// Site adı ve giydiği.
+type Skins = Arc<Vec<(String, Skin)>>;
 
 impl Store {
     pub fn open(root: PathBuf) -> Self {
@@ -142,6 +147,7 @@ impl Store {
         Self {
             root,
             settings: Mutex::new(settings),
+            skins: Mutex::default(),
         }
     }
 
@@ -205,7 +211,13 @@ pub fn site_of(url: &str) -> Option<String> {
 
 impl Store {
     /// Sitelerin görünümleri: site adı ve giydiği. 1.4 ve öncesi sekmenin kendi adıyla saklardı.
-    pub fn skins(&self) -> Vec<(String, Skin)> {
+    pub fn skins(&self) -> Skins {
+        let mut kept = self.skins.lock().unwrap();
+        kept.get_or_insert_with(|| Arc::new(self.read_skins()))
+            .clone()
+    }
+
+    fn read_skins(&self) -> Vec<(String, Skin)> {
         let all: serde_json::Value =
             read(&self.root.join("data").join("skins.json")).unwrap_or_default();
         let worn = |one: &serde_json::Value| serde_json::from_value::<Skin>(one.clone()).ok();
@@ -223,6 +235,18 @@ impl Store {
     }
 }
 
+impl Store {
+    fn save_data(&self, name: &str, value: &serde_json::Value) -> Result<(), String> {
+        let file = data_file(self, name)?;
+        // Yazılırken okunan eski hâl bellekte kalmasın diye kilit yazma bitene dek tutulur.
+        let mut skins = (name == "skins").then(|| self.skins.lock().unwrap());
+        if let Some(kept) = &mut skins {
+            **kept = None;
+        }
+        write(&file, value).map_err(|error| error.to_string())
+    }
+}
+
 #[tauri::command(async)]
 pub fn data_load(
     store: tauri::State<'_, Store>,
@@ -237,7 +261,7 @@ pub fn data_save(
     name: String,
     value: serde_json::Value,
 ) -> Result<(), String> {
-    write(&data_file(&store, &name)?, &value).map_err(|error| error.to_string())
+    store.save_data(&name, &value)
 }
 
 #[derive(Deserialize)]
@@ -267,4 +291,25 @@ pub fn write<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     let draft = path.with_extension("tmp");
     fs::write(&draft, serde_json::to_vec(value)?)?;
     fs::rename(draft, path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn degisen_gorunum_hemen_gecerli_olur() {
+        let root = std::env::temp_dir().join(format!("bounce-skins-{}", std::process::id()));
+        let store = Store::open(root.clone());
+        assert!(store.skins().is_empty());
+        for css in ["a{}", "b{}"] {
+            let worn = json!({ "hosts": { "ornek.com": { "at": 1, "css": css } } });
+            store.save_data("skins", &worn).unwrap();
+            assert_eq!(store.skins()[0].1.css, css);
+            assert!(Arc::ptr_eq(&store.skins(), &store.skins()));
+        }
+        assert!(store.save_data("baska", &json!({})).is_err());
+        let _ = fs::remove_dir_all(root);
+    }
 }
