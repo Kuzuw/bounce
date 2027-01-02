@@ -1,12 +1,12 @@
 /** LYNX SHARE sayfası: ayrı bir program olan DAW bir kez iner, penceresi bu sayfanın içinde çalışır. */
-import { tx } from './words.js';
+import { tx, DAW as NAME } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen } from './backend.js';
 import { attempt, el } from './dom.js';
 import { hold, onGuest, stateOf } from './guest.js';
 import { confirmDownload } from './storage.js';
 
-const ID = 'lynx', NAME = 'LYNX SHARE';
+const ID = 'lynx';
 const box = document.getElementById('guest');
 let redraw = () => {}, shown = false;
 onGuest(ID, () => redraw());
@@ -49,10 +49,10 @@ function welcome(view, state, run) {
   view.replaceChildren(el('section.page', {}, el('div.empty', {}, el('h1', {}, NAME),
     el('p.dim', {}, tx('FL Studio düzeninde çalışan ücretsiz DAW. FL Studio (.flp), Ableton (.als) ve MIDI dosyalarını açar, VST3 eklentilerini çalıştırır. Arayüzü kendi programı, Bounce’un içinde durur.')),
     state.ready
-      ? el('div.row', {}, el('button.main', { onclick: () => launch() }, tx`${NAME}’i aç`), el('button', { onclick: pick }, tx('Proje aç…')))
+      ? el('div.row', {}, el('button.main', { onclick: () => launch() }, tx('Aç')), el('button', { onclick: pick }, tx('Proje aç…')))
       : get,
     el('p.dim', {}, state.own ? tx('Bilgisayarında kurulu olan kullanılıyor.') : state.ready ? tx('Projeni bu sayfaya da bırakabilirsin.') : tx`Bir kez ${state.megabytes} MB iner, hangi diske ineceğini sen seçersin.`),
-    el('p.dim', {}, tx('LYNX SHARE hâlâ beta. Önemli projelerinin yedeğini tut.')), busy)));
+    el('p.dim', {}, tx('Program LYNX SHARE (Ka1-S), hâlâ beta. Önemli projelerinin yedeğini tut.')), busy)));
 }
 
 export function show(view) {

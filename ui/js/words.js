@@ -43,3 +43,6 @@ if (page && lang === 'en') {
   for (const node of document.querySelectorAll('[title], [aria-label]')) for (const name of ['title', 'aria-label']) if (node.hasAttribute(name)) node.setAttribute(name, tx(node.getAttribute(name)));
   for (const node of document.querySelectorAll('span, button')) if (!node.children.length && node.textContent.trim()) node.textContent = tx(node.textContent.trim());
 }
+
+/** LYNX SHARE'in Bounce'taki adı; yalnızca burada ve en.js'te yazar. */
+export const DAW = tx('Beste');

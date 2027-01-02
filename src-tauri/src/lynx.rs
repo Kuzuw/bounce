@@ -112,7 +112,7 @@ fn running(home: &Path) -> bool {
 /// Bizim indirdiğimiz LYNX açıkken dosyalarına dokunulmaz.
 pub fn closed(app: &AppHandle) -> Result<(), String> {
     if homes(&disk::models(app)?).iter().any(|home| running(home)) {
-        return Err("LYNX SHARE açık. Önce onu kapat.".into());
+        return Err("Program açık. Önce onu kapat.".into());
     }
     Ok(())
 }
@@ -216,11 +216,11 @@ pub fn lynx_pick(app: AppHandle) -> Option<PathBuf> {
 #[tauri::command(async)]
 pub fn lynx_open(app: AppHandle, path: Option<PathBuf>) -> Result<(), String> {
     if path.as_deref().is_some_and(|path| !known(path)) {
-        return Err("LYNX SHARE bu dosyayı açamıyor".into());
+        return Err("Program bu dosyayı açamıyor".into());
     }
     let program = installed().map_or_else(|| ours(&app), Ok)?;
     if !program.is_file() {
-        return Err("LYNX SHARE inmemiş".into());
+        return Err("Program inmemiş".into());
     }
     let mut command = Command::new(&program);
     command.args(&path);
