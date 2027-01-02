@@ -1,9 +1,10 @@
 /** İndirici ve dönüştürücünün sırası: sayfa kapansa da sürer. Biten dosya İndirilenler'de de görünür. */
 import { tx, heard } from './words.js';
 import { call, listen } from './backend.js';
-import { attempt, bpmName, keyName, toast } from './dom.js';
+import { attempt, toast } from './dom.js';
 import { hostOf } from './browser/address.js';
 import * as files from './browser/downloads.js';
+import { bpmName, keyName } from './dom.js';
 
 export const SOUNDS = ['mp3', 'wav', 'flac', 'm4a', 'ogg'];
 /** Çubukta indirme düğmesinin çıktığı siteler; ötekiler menüden denenebilir. */
@@ -27,9 +28,9 @@ let working = false, count = 0;
 
 listen('media-step', ({ id, percent, text, name }) => {
   const one = queue.find((job) => job.id === id);
+  if (one?.state === 'busy' && name) one.name = name;
   if (one?.state !== 'busy') return;
   Object.assign(one, { percent, text: heard(text) });
-  if (name) one.name = name;
   tell();
 });
 
