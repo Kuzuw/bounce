@@ -1,0 +1,92 @@
+[
+ {
+  "name": "Browser starts",
+  "ok": true,
+  "detail": "{'Browser': 'Chrome/159.0.8154.112', 'File-Path-Style': 'windows', 'Protocol-Version': '1.3', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', 'V8-Version': '15.9.128.73', 'WebKit-Version': '537.36 (@320e043c27115e490236803d38a3bac84239eff5)', 'webSocketDebuggerUrl': 'ws://127.0.0.1:9333/devtools/browser/e1bc5f66-10c7-4e1e-9592-d710da695f5a'}"
+ },
+ {
+  "name": "First page is our setup",
+  "ok": true,
+  "detail": "['chrome-extension://blockjmkbacgjkknlgpkjjiijinjdanf/background.html', 'chrome://setup/']"
+ },
+ {
+  "name": "yeni-sekme: opens and never says Helium",
+  "ok": true,
+  "detail": "New tab\nS\nSoundCloud\nY\nYouTube\nS\nSpotify\nP\nPinterest\nT\nTwitter\nAdd\nCustomise"
+ },
+ {
+  "name": "ayarlar: opens and never says Helium",
+  "ok": true,
+  "detail": "Settings\n"
+ },
+ {
+  "name": "gorunum: opens and never says Helium",
+  "ok": true,
+  "detail": "Settings - Appearance\n"
+ },
+ {
+  "name": "hakkinda: opens and never says Helium",
+  "ok": true,
+  "detail": "Settings - About Bounce\n"
+ },
+ {
+  "name": "uzantilar: opens and never says Helium",
+  "ok": true,
+  "detail": "Extensions\n"
+ },
+ {
+  "name": "New tab is our own page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Our page reads the window layout",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "No studio, no studio button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "With a studio the button shows",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "The window wears Şeker",
+  "ok": true,
+  "detail": "compare the tab strip in the picture"
+ },
+ {
+  "name": "The window wears Kulüp",
+  "ok": true,
+  "detail": "compare the tab strip in the picture"
+ },
+ {
+  "name": "The window wears Bounce",
+  "ok": true,
+  "detail": "compare the tab strip in the picture"
+ },
+ {
+  "name": "A site opens",
+  "ok": true,
+  "detail": "Example Domain\nThis domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام "
+ },
+ {
+  "name": "Looks like a normal browser to sites",
+  "ok": true,
+  "detail": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+ },
+ {
+  "name": "uBlock Origin is inside",
+  "ok": true,
+  "detail": "['chrome-extension://blockjmkbacgjkknlgpkjjiijinjdanf/background.html']"
+ },
+ {
+  "name": "Calls neither Google nor Helium on its own",
+  "ok": true,
+  "detail": "{'all': ['a.nel.cloudflare.com', 'cdn.jsdelivr.net', 'curbengh.github.io', 'example.com', 'filters.adtidy.org', 'helium-services-are-disabled.qjz9zk', 'pgl.yoyo.org', 'publicsuffix.org', 'ublockorigin.github.io', 'ublockorigin.pages.dev'], 'unwanted': []}"
+ }
+]
