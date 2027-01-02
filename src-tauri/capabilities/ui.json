@@ -64,6 +64,7 @@
     "allow-media-setup",
     "allow-media-stop",
     "allow-media-choose",
+    "allow-media-look",
     "allow-media-make",
     "allow-engine-check",
     "allow-storage-get",

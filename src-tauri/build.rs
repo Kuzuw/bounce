@@ -57,6 +57,7 @@ const COMMANDS: &[&str] = &[
     "media_setup",
     "media_stop",
     "media_choose",
+    "media_look",
     "media_make",
     "montage_status",
     "montage_download",

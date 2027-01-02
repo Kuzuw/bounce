@@ -815,5 +815,9 @@ html { scrollbar-color: color-mix(in srgb, var(--dim) 45%, transparent) transpar
 /* İndirici */
 .grab-grid { margin-bottom: 28px; }
 .grab-grid form { display: grid; gap: 12px; }
-.grab b { font-weight: 550; }
+.grab b, .look b { font-weight: 550; }
+.look { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.look[hidden] { display: none; }
+.look input:not([type]) { width: 84px; }
+.look-list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
 .grab progress { margin: 6px 0 2px; }

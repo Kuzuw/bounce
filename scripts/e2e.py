@@ -2070,9 +2070,9 @@ def media():
     from functools import partial
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-    def make(source, kind):
+    def make(source, kind, **more):
         try:
-            return invoke_long(ui, "media_make", id=kind, **{"from": source}, kind=kind, height=None)
+            return invoke_long(ui, "media_make", id=kind, **{"from": source}, kind=kind, height=None, **more)
         except RuntimeError as error:
             return str(error)
 
@@ -2095,6 +2095,15 @@ def media():
     link = f"http://127.0.0.1:{server.server_port}/gece_v1.wav"
     one = make(link, "mp3")
     check("Bağlantıdan MP3 iniyor", isinstance(one, dict) and one["place"].endswith(".mp3") and one["size"] > 50_000 and Path(one["place"]).is_file(), one)
+    again = make(link, "mp3")
+    check("Aynı adlı dosya eskisinin yerine geçmiyor", isinstance(again, dict) and isinstance(one, dict) and again["place"] != one["place"] and Path(again["place"]).is_file(), again)
+    part = make(link, "wav", cut=[1, 2.5])
+    length = soundfile.info(part["place"]).duration if isinstance(part, dict) else 0
+    check("Yalnızca seçilen aralık iniyor", abs(length - 1.5) < 0.05, [length, part])
+    look = invoke_long(ui, "media_look", url=link)
+    check("İndirmeden önce bağlantıya bakılıyor", look["title"].startswith("gece_v1") and look["items"] == [], look)
+    left = [str(path) for path in Path(one["place"]).parent.glob(".inen")] if isinstance(one, dict) else ["?"]
+    check("Yarım dosya kalmıyor", not left, left)
     server.shutdown()
     bad = make("C:\\Windows\\win.ini", "mp3")
     check("Ses ya da video olmayan dosya açılmıyor", not isinstance(bad, dict) or "place" not in bad, bad)

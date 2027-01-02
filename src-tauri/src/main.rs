@@ -535,6 +535,7 @@ fn main() {
             media::media_setup,
             media::media_stop,
             media::media_choose,
+            media::media_look,
             media::media_make,
             montage::montage_status,
             montage::montage_download,

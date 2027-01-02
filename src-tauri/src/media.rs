@@ -10,13 +10,14 @@ use std::{
     process::{Child, Command, Stdio},
     sync::{
         atomic::{AtomicBool, Ordering},
-        mpsc, Mutex,
+        mpsc, Arc, Mutex, PoisonError,
     },
     time::Duration,
 };
 
 use bounce_core::{digest::sha256, gate};
 use serde::Serialize;
+use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -148,17 +149,28 @@ const OPENS: [&str; 27] = [
 pub struct Media {
     busy: Mutex<()>,
     stop: AtomicBool,
+    /// Süren önizlemeyi durduran; yenisi başlayınca eskisi biter.
+    look: Mutex<Arc<AtomicBool>>,
 }
 
 impl Media {
     /// Bounce kapanırken: süren iş alt programlarıyla birlikte biter.
     pub fn quit(&self) {
+        self.turn();
         self.stop.store(true, Ordering::Relaxed);
         std::thread::sleep(Duration::from_millis(if self.busy.try_lock().is_ok() {
             0
         } else {
             600
         }));
+    }
+
+    /// Önceki önizlemeyi bitirir, yenisinin durdurucusunu verir.
+    fn turn(&self) -> Arc<AtomicBool> {
+        let fresh = Arc::new(AtomicBool::new(false));
+        let mut look = self.look.lock().unwrap_or_else(PoisonError::into_inner);
+        std::mem::replace(&mut *look, fresh.clone()).store(true, Ordering::Relaxed);
+        fresh
     }
 }
 
@@ -200,10 +212,19 @@ struct Step<'a> {
     /// Yoksa süresi bilinmeyen bir iş sürüyor.
     percent: Option<f32>,
     text: &'a str,
+    /// Öğrenilince inenin adı.
+    name: Option<&'a str>,
 }
 
 fn say(app: &AppHandle, id: &str, percent: Option<f32>, text: &str) {
-    let _ = app.emit_to("ui", "media-step", Step { id, percent, text });
+    let name = None;
+    let step = Step {
+        id,
+        percent,
+        text,
+        name,
+    };
+    let _ = app.emit_to("ui", "media-step", step);
 }
 
 /// Programı alt programlarıyla birlikte kapatır: yt-dlp asıl işi bir alt süreçte yapar.
@@ -223,7 +244,7 @@ fn end(child: &mut Child) {
 /// Çalıştırır; çıktısını satır satır `line`a, geçen zamanı `tick`e verir. Hata çıktısının
 /// sonunu hata olarak döndürür.
 fn run(
-    media: &Media,
+    stop: &AtomicBool,
     command: &mut Command,
     mut line: impl FnMut(&str),
     mut tick: impl FnMut(),
@@ -263,7 +284,7 @@ fn run(
         while let Ok(one) = heard.try_recv() {
             line(&one);
         }
-        if media.stop.load(Ordering::Relaxed) {
+        if stop.load(Ordering::Relaxed) {
             end(&mut child);
             return Err(STOPPED.into());
         }
@@ -323,13 +344,13 @@ fn digest_in(text: &str, file: &str) -> Option<String> {
     text.lines().find(named).and_then(words).or_else(alone)
 }
 
-fn newest(media: &Media, tool: &Tool) -> Result<String, String> {
+fn newest(stop: &AtomicBool, tool: &Tool) -> Result<String, String> {
     if let Some(fixed) = tool.sums.strip_prefix('=') {
         return Ok(fixed.into());
     }
     let mut text = String::new();
     run(
-        media,
+        stop,
         curl().arg(format!("{}{}", tool.source, tool.sums)),
         |line| {
             text.push_str(line);
@@ -353,7 +374,7 @@ fn mark(home: &Path, tool: &Tool) -> PathBuf {
 }
 
 fn bring(
-    media: &Media,
+    stop: &AtomicBool,
     home: &Path,
     tool: &Tool,
     digest: &str,
@@ -365,7 +386,7 @@ fn bring(
     fs::create_dir_all(desk.join("ic")).map_err(said)?;
     let part = desk.join(tool.file);
     run(
-        media,
+        stop,
         curl()
             .arg("-o")
             .arg(&part)
@@ -395,7 +416,7 @@ fn bring(
     } else {
         // Yolda "ş" ve "ı" görünce şaşıran arşiv açıcı klasörün içinden, göreli adlarla çalışır.
         run(
-            media,
+            stop,
             hidden(system("tar.exe"))
                 .current_dir(&desk)
                 .args([
@@ -463,8 +484,8 @@ pub fn media_setup(app: AppHandle, media: State<'_, Media>, id: String) -> Resul
     disk::need(&home, u64::from(total) + UNPACKED_MB)?;
     let mut done = 0.0;
     for tool in missing().collect::<Vec<_>>() {
-        let digest = newest(&media, tool)?;
-        bring(&media, &home, tool, &digest, |size| {
+        let digest = newest(&media.stop, tool)?;
+        bring(&media.stop, &home, tool, &digest, |size| {
             let percent = ((done + size) * 100.0 / total as f32).min(99.0);
             say(&app, &id, Some(percent), "İndirici kuruluyor");
         })?;
@@ -474,7 +495,7 @@ pub fn media_setup(app: AppHandle, media: State<'_, Media>, id: String) -> Resul
 }
 
 /// yt-dlp eskidiyse yenisi alınır. Olmazsa eldekiyle devam edilir.
-fn refresh(media: &Media, home: &Path) {
+fn refresh(stop: &AtomicBool, home: &Path) {
     let tool = &TOOLS[0];
     let mark = mark(home, tool);
     let age = mark.metadata().and_then(|meta| meta.modified()).ok();
@@ -484,13 +505,13 @@ fn refresh(media: &Media, home: &Path) {
     {
         return;
     }
-    let Ok(digest) = newest(media, tool) else {
+    let Ok(digest) = newest(stop, tool) else {
         return;
     };
     if fs::read_to_string(&mark).is_ok_and(|old| old == digest) {
         let _ = fs::write(&mark, digest);
     } else {
-        let _ = bring(media, home, tool, &digest, |_| {});
+        let _ = bring(stop, home, tool, &digest, |_| {});
     }
 }
 
@@ -515,9 +536,52 @@ pub fn media_choose(app: AppHandle) -> Vec<PathBuf> {
 pub struct Made {
     place: PathBuf,
     size: u64,
+    /// Birden çok videolu gönderide ötekiler.
+    rest: Vec<Made>,
+}
+
+fn made(mut places: Vec<PathBuf>) -> Result<Made, String> {
+    if places.is_empty() {
+        return Err("Dosya oluşmadı".into());
+    }
+    let place = places.remove(0);
+    let size = place.metadata().map_err(|_| "Dosya oluşmadı")?.len();
+    let rest = places.into_iter().filter_map(|one| made(vec![one]).ok());
+    let rest = rest.collect();
+    Ok(Made { place, size, rest })
+}
+
+/// Başı ve sonu, saniye. Sonu yoksa parça bitene kadar.
+type Cut = (f64, Option<f64>);
+
+fn cut_of(cut: Option<Cut>) -> Result<Option<Cut>, String> {
+    let fine = |(from, to): &Cut| {
+        from.is_finite() && *from >= 0.0 && to.is_none_or(|to| to.is_finite() && to > *from)
+    };
+    if cut.as_ref().is_some_and(|cut| !fine(cut)) {
+        return Err("Aralığın sonu başından büyük olmalı".into());
+    }
+    Ok(cut)
+}
+
+/// "Gece 0.30-0.45": Windows dosya adında iki nokta kabul etmez.
+fn cut_name(name: &str, (from, to): Cut) -> String {
+    let clock = |at: f64| {
+        let tenths = (at * 10.0).round() as u64;
+        let (seconds, rest) = (tenths / 10, tenths % 10);
+        let rest = match rest {
+            0 => String::new(),
+            _ => format!(",{rest}"),
+        };
+        format!("{}.{:02}{rest}", seconds / 60, seconds % 60)
+    };
+    let end = to.map_or("son".into(), clock);
+    format!("{name} {}-{end}", clock(from))
 }
 
 /// `from`: bağlantı ya da bu bilgisayardaki bir dosya. `kind`: çıkacak tür. `height`: en çok kaç satır.
+/// `item`: sayfadaki kaçıncı video; yoksa hepsi. `cut`: yalnızca bu aralık.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command(async)]
 pub fn media_make(
     app: AppHandle,
@@ -526,6 +590,8 @@ pub fn media_make(
     from: String,
     kind: String,
     height: Option<u32>,
+    item: Option<u32>,
+    cut: Option<Cut>,
 ) -> Result<Made, String> {
     let _busy = media
         .busy
@@ -537,126 +603,287 @@ pub fn media_make(
         return Err("Önce indiriciyi kur".into());
     }
     disk::need(&shelf, 300)?;
-    let height = height.unwrap_or(1080).clamp(144, 4320);
-    let place = if gate::is_link(&from) {
-        say(&app, &id, None, "Bakılıyor");
-        refresh(&media, &home);
-        fetch(&app, &media, &home, &shelf, &id, &from, &kind, height)?
-    } else {
-        convert(
-            &app,
-            &media,
-            &home,
-            &shelf,
-            &id,
-            Path::new(&from),
-            &kind,
-            height,
-        )?
+    let job = Job {
+        stop: &media.stop,
+        home: &home,
+        shelf: &shelf,
+        kind: &kind,
+        height: height.unwrap_or(1080).clamp(144, 4320),
+        cut: cut_of(cut)?,
+        say: &|percent, text, name| {
+            let id = &id;
+            let step = Step {
+                id,
+                percent,
+                text,
+                name,
+            };
+            let _ = app.emit_to("ui", "media-step", step);
+        },
     };
-    let size = place.metadata().map_err(|_| "Dosya oluşmadı")?.len();
-    Ok(Made { place, size })
+    made(if gate::is_link(&from) {
+        (job.say)(None, "Bakılıyor", None);
+        refresh(&media.stop, &home);
+        fetch(&job, &from, item)?
+    } else {
+        vec![convert(&job, Path::new(&from))?]
+    })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn fetch(
-    app: &AppHandle,
-    media: &Media,
-    home: &Path,
-    shelf: &Path,
-    id: &str,
-    url: &str,
-    kind: &str,
+/// Yüzde, ne yapıldığı ve öğrenildiyse ad.
+type Say<'a> = dyn Fn(Option<f32>, &str, Option<&str>) + 'a;
+
+/// Bir işin bütün adımlarında aynı kalanlar.
+struct Job<'a> {
+    stop: &'a AtomicBool,
+    home: &'a Path,
+    shelf: &'a Path,
+    kind: &'a str,
     height: u32,
-) -> Result<PathBuf, String> {
+    cut: Option<Cut>,
+    say: &'a Say<'a>,
+}
+
+/// Her yerde aynı ayarlarla yt-dlp.
+fn finder(home: &Path) -> Command {
     let mut command = hidden(home.join(program_file("yt-dlp")));
+    let mut engine = std::ffi::OsString::from("deno:");
+    engine.push(home.join(program_file("deno")));
     command
         .env("PYTHONUTF8", "1")
-        .args([
-            "--ignore-config",
-            "--no-playlist",
-            "--no-simulate",
-            "--encoding",
-            "utf-8",
-        ])
-        .args([
-            "--newline",
-            "--progress",
-            "--no-mtime",
-            "--windows-filenames",
-        ])
-        .args([
-            "--trim-filenames",
-            "120",
-            "--no-overwrites",
-            "--embed-metadata",
-        ])
+        .args(["--ignore-config", "--no-playlist", "--encoding", "utf-8"])
+        .args(["--socket-timeout", "20", "--cache-dir"])
+        .arg(home.join("onbellek"))
+        .arg("--js-runtimes")
+        .arg(engine);
+    command
+}
+
+#[derive(Serialize)]
+pub struct Item {
+    title: String,
+    seconds: Option<f64>,
+    /// Kendi sayfası; yoksa asıl adresten sırasıyla istenir.
+    url: Option<String>,
+    item: usize,
+}
+
+#[derive(Serialize)]
+pub struct Look {
+    title: String,
+    by: String,
+    seconds: Option<f64>,
+    /// Liste ya da albümse içindekiler.
+    items: Vec<Item>,
+}
+
+/// Önizlemede gösterilen en çok parça.
+const MOST: &str = "1:200";
+
+fn seen(page: &Value) -> Option<Look> {
+    let text = |one: &Value, name: &str| one[name].as_str().unwrap_or_default().to_string();
+    let single = |one: &Value| Look {
+        title: text(one, "title"),
+        by: text(one, "uploader"),
+        seconds: one["duration"].as_f64(),
+        items: Vec::new(),
+    };
+    if page["_type"] != "playlist" {
+        return Some(single(page));
+    }
+    let entries = page["entries"].as_array()?;
+    if let [only] = &entries[..] {
+        return (!only.is_null()).then(|| single(only));
+    }
+    let items = entries.iter().enumerate().filter(|(_, one)| !one.is_null());
+    let items: Vec<_> = items
+        .map(|(index, one)| Item {
+            title: text(one, "title"),
+            seconds: one["duration"].as_f64(),
+            // Ötekilerde "url" dosyanın kendi adresidir ve kısa sürede geçersiz olur.
+            url: one["url"]
+                .as_str()
+                .filter(|url| {
+                    let page = one["_type"]
+                        .as_str()
+                        .is_some_and(|it| it.starts_with("url"));
+                    page && gate::is_link(url)
+                })
+                .map(String::from),
+            item: index + 1,
+        })
+        .collect();
+    (!items.is_empty()).then(|| Look {
+        items,
+        ..single(page)
+    })
+}
+
+/// İndirmeden önce bağlantıda ne olduğuna bakar. Yeni bir bakış öncekini bitirir.
+#[tauri::command(async)]
+pub fn media_look(app: AppHandle, media: State<'_, Media>, url: String) -> Result<Look, String> {
+    let stop = media.turn();
+    let home = home(&app)?;
+    if !gate::is_link(&url) {
+        return Err("Bu dosya açılamıyor".into());
+    }
+    if TOOLS.iter().any(|one| !home.join(one.program).is_file()) {
+        return Err("Önce indiriciyi kur".into());
+    }
+    // Süren bir iş varken program yenilenmez.
+    if let Ok(_busy) = media.busy.try_lock() {
+        refresh(&stop, &home);
+    }
+    look(&stop, &home, &url)
+}
+
+fn look(stop: &AtomicBool, home: &Path, url: &str) -> Result<Look, String> {
+    let mut text = String::new();
+    run(
+        stop,
+        finder(home)
+            .args(["-J", "--flat-playlist", "--playlist-items", MOST, "--"])
+            .arg(url),
+        |line| text.push_str(line),
+        || {},
+    )
+    .map_err(|error| why(&error))?;
+    let page = serde_json::from_str(&text).ok();
+    page.as_ref()
+        .and_then(seen)
+        .ok_or("Bu sayfada indirilecek bir şey bulamadım".into())
+}
+
+/// Dosyayı yerine taşır. Virüs programı yeni inen dosyayı bir süre tutabilir.
+fn settle(from: &Path, to: &Path) -> Result<(), String> {
+    let mut tries = 0;
+    while let Err(error) = fs::rename(from, to) {
+        tries += 1;
+        if tries > 40 {
+            return Err(format!("Dosya yerine taşınamadı: {error}"));
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    Ok(())
+}
+
+/// Önce kendi klasörüne indirir, bitince yerine taşır: yarım kalan dosya ortada durmaz, aynı adlı
+/// eski bir dosya yenisinin yerine geçmez.
+fn fetch(job: &Job, url: &str, item: Option<u32>) -> Result<Vec<PathBuf>, String> {
+    if !SOUNDS.contains(&job.kind) && job.kind != "mp4" {
+        return Err("Bağlantıdan yalnızca ses ya da MP4 inebilir".into());
+    }
+    let desk = job.shelf.join(".inen");
+    let clean = || {
+        let _ = fs::remove_dir_all(&desk);
+    };
+    let covered = job.cut.is_none() && ["mp3", "m4a", "flac"].contains(&job.kind);
+    clean();
+    let mut done = pull(job, &desk, url, item, covered);
+    // Kapak yüzünden şarkı inmemezlik etmesin.
+    if covered && done.as_ref().is_err_and(|error| of_cover(error)) {
+        clean();
+        done = pull(job, &desk, url, item, false);
+    }
+    let done = done.map_err(|error| why(&error)).and_then(|all| {
+        let each = all.iter().map(|one| {
+            let name = one.file_stem().unwrap_or_default().to_string_lossy();
+            if let Some(cut) = job.cut {
+                let target = free(job.shelf, &cut_name(&name, cut), job.kind);
+                return cook(job, one, target);
+            }
+            let kind = one.extension().unwrap_or_default().to_string_lossy();
+            let target = free(job.shelf, &name, &kind);
+            settle(one, &target).map(|()| target)
+        });
+        each.collect::<Result<Vec<_>, _>>()
+    });
+    clean();
+    done.and_then(|all| match all.is_empty() {
+        true => Err("Bu sayfada indirilecek bir şey bulamadım".into()),
+        false => Ok(all),
+    })
+}
+
+fn of_cover(error: &str) -> bool {
+    let error = error.to_lowercase();
+    ["thumbnail", "mutagen", "postprocessing"]
+        .iter()
+        .any(|word| error.contains(word))
+}
+
+/// Hatası yt-dlp'nin kendi sözüdür.
+fn pull(
+    job: &Job,
+    desk: &Path,
+    url: &str,
+    item: Option<u32>,
+    cover: bool,
+) -> Result<Vec<PathBuf>, String> {
+    let mut command = finder(job.home);
+    command
+        .args(["--no-simulate", "--newline", "--progress", "--no-mtime"])
+        .args(["--windows-filenames", "--trim-filenames", "120"])
+        .arg("--embed-metadata")
         .args([
             "--progress-template",
             "download:BOUNCE %(progress._percent_str)s",
         ])
-        .args([
-            "--print",
-            "after_move:BITTI %(filepath)s",
-            "--socket-timeout",
-            "20",
-        ])
-        .args(["-o", "%(title)s.%(ext)s", "-P"])
-        .arg(shelf)
+        .args(["--print", "before_dl:ADI %(title)s"])
+        .args(["--print", "after_move:BITTI %(filepath)s"])
+        // Aynı gönderideki videoların adı aynı olabilir; her biri kendi klasörüne iner.
+        .args(["-o", "%(playlist_index|0)s/%(title)s.%(ext)s", "-P"])
+        .arg(desk)
         .arg("--ffmpeg-location")
-        .arg(home)
-        .arg("--cache-dir")
-        .arg(home.join("onbellek"))
-        .arg("--js-runtimes");
-    let mut engine = std::ffi::OsString::from("deno:");
-    engine.push(home.join(program_file("deno")));
-    command.arg(engine);
-    if SOUNDS.contains(&kind) {
-        let kind = if kind == "ogg" { "vorbis" } else { kind };
-        command.args([
-            "-f",
-            "ba/b",
-            "-x",
-            "--audio-format",
-            kind,
-            "--audio-quality",
-            "320K",
-        ]);
-    } else if kind == "mp4" {
-        // Her programın açtığı H.264 ve AAC varsa o seçilir, yoksa en iyi görüntü alınır.
-        let order = format!("res:{height},vcodec:h264,acodec:aac");
-        command.args([
-            "-S",
-            &order,
-            "--merge-output-format",
-            "mp4",
-            "--remux-video",
-            "mp4",
-        ]);
-    } else {
-        return Err("Bağlantıdan yalnızca ses ya da MP4 inebilir".into());
+        .arg(job.home);
+    if let Some(item) = item {
+        command.args(["--playlist-items", &item.to_string()]);
     }
-    let mut place = None;
-    run(
-        media,
+    if cover {
+        command.args(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
+    }
+    if job.kind == "mp4" {
+        // Her programın açtığı H.264 ve AAC varsa o seçilir, yoksa en iyi görüntü alınır.
+        let order = format!("res:{},vcodec:h264,acodec:aac", job.height);
+        command.args(["-S", &order, "--merge-output-format", "mp4"]);
+        command.args(["--remux-video", "mp4"]);
+    } else {
+        command.args(["-f", "ba/b"]);
+        // Kesilecek ses olduğu gibi iner, türüne keserken bir kez çevrilir.
+        if job.cut.is_none() {
+            let kind = if job.kind == "ogg" {
+                "vorbis"
+            } else {
+                job.kind
+            };
+            command.args(["-x", "--audio-format", kind, "--audio-quality", "320K"]);
+        }
+    }
+    let mut places = Vec::new();
+    let ended = run(
+        job.stop,
         command.arg("--").arg(url),
         |line| {
             if let Some(percent) = line.strip_prefix("BOUNCE ") {
                 let percent = percent.trim().trim_end_matches('%').parse().ok();
                 match percent {
-                    Some(percent) if percent >= 100.0 => say(app, id, None, "Hazırlanıyor"),
-                    _ => say(app, id, percent, "İniyor"),
+                    Some(percent) if percent >= 100.0 => (job.say)(None, "Hazırlanıyor", None),
+                    _ => (job.say)(percent, "İniyor", None),
                 }
+            } else if let Some(name) = line.strip_prefix("ADI ") {
+                (job.say)(None, "İniyor", Some(name));
             } else if let Some(path) = line.strip_prefix("BITTI ") {
-                place = Some(PathBuf::from(path));
+                places.push(PathBuf::from(path));
             }
         },
         || {},
-    )
-    .map_err(|error| why(&error))?;
-    place
-        .filter(|place| place.starts_with(shelf))
-        .ok_or("Bu sayfada indirilecek bir şey bulamadım".into())
+    );
+    places.retain(|place| place.starts_with(desk));
+    match ended {
+        // Gönderideki bir video inmediyse inenler yine de verilir.
+        Err(error) if error == STOPPED || places.is_empty() => Err(error),
+        _ => Ok(places),
+    }
 }
 
 /// yt-dlp'nin İngilizce hatası yerine ne yapılacağı.
@@ -743,17 +970,7 @@ fn seconds(clock: &str) -> Option<f32> {
     })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn convert(
-    app: &AppHandle,
-    media: &Media,
-    home: &Path,
-    shelf: &Path,
-    id: &str,
-    from: &Path,
-    kind: &str,
-    height: u32,
-) -> Result<PathBuf, String> {
+fn convert(job: &Job, from: &Path) -> Result<PathBuf, String> {
     let known = from
         .extension()
         .and_then(|one| one.to_str())
@@ -761,13 +978,21 @@ fn convert(
     if !known || !gate::on_disk(&from.to_string_lossy()) || !from.is_file() {
         return Err("Bu dosya açılamıyor".into());
     }
-    let recipe = recipe(kind, height).ok_or("Bu türe çevrilemez")?;
     let name = from.file_stem().unwrap_or_default().to_string_lossy();
-    let target = free(shelf, &name, kind);
+    let name = match job.cut {
+        Some(cut) => cut_name(&name, cut),
+        None => name.into_owned(),
+    };
+    cook(job, from, free(job.shelf, &name, job.kind))
+}
+
+/// FFmpeg ile `target`a çevirir; aralık verildiyse yalnızca orasını.
+fn cook(job: &Job, from: &Path, target: PathBuf) -> Result<PathBuf, String> {
+    let recipe = recipe(job.kind, job.height).ok_or("Bu türe çevrilemez")?;
     let mut length = 0.0;
     let _ = run(
-        media,
-        hidden(home.join(program_file("ffprobe")))
+        job.stop,
+        hidden(job.home.join(program_file("ffprobe")))
             .args([
                 "-v",
                 "error",
@@ -780,10 +1005,21 @@ fn convert(
         |line| length = line.trim().parse().unwrap_or(length),
         || {},
     );
-    say(app, id, None, "Çevriliyor");
+    let mut range = Vec::new();
+    if let Some((start, end)) = job.cut {
+        if length > 0.0 && start >= length {
+            return Err("Seçtiğin aralık parçanın dışında kalıyor".into());
+        }
+        range.extend(["-ss".to_string(), start.to_string()]);
+        if let Some(end) = end {
+            range.extend(["-t".to_string(), (end - start).to_string()]);
+        }
+        length = (end.unwrap_or(length).min(length) - start).max(0.0);
+    }
+    (job.say)(None, "Çevriliyor", None);
     let done = run(
-        media,
-        hidden(home.join(program_file("ffmpeg")))
+        job.stop,
+        hidden(job.home.join(program_file("ffmpeg")))
             // Dosyanın içindeki bir adres internete çıkamaz.
             .args([
                 "-v",
@@ -791,8 +1027,9 @@ fn convert(
                 "-nostdin",
                 "-protocol_whitelist",
                 "file,pipe,crypto,data",
-                "-i",
             ])
+            .args(range)
+            .arg("-i")
             .arg(from)
             .args(recipe)
             .args([
@@ -807,19 +1044,15 @@ fn convert(
         |line| {
             let now = line.strip_prefix("out_time=").and_then(seconds);
             if let Some(now) = now.filter(|_| length > 0.0) {
-                say(
-                    app,
-                    id,
-                    Some((now * 100.0 / length).clamp(0.0, 99.0)),
-                    "Çevriliyor",
-                );
+                let percent = (f64::from(now) * 100.0 / length).clamp(0.0, 99.0);
+                (job.say)(Some(percent as f32), "Çevriliyor", None);
             }
         },
         || {},
     );
     if let Err(error) = done {
         let _ = fs::remove_file(&target);
-        let silent = SOUNDS.contains(&kind) && error.contains("matches no streams");
+        let silent = SOUNDS.contains(&job.kind) && error.contains("matches no streams");
         return Err(match error.as_str() {
             STOPPED => error,
             _ if silent => "Bu dosyada ses yok".into(),
@@ -832,6 +1065,7 @@ fn convert(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn digests_are_found_in_every_shape() {
@@ -851,5 +1085,47 @@ mod tests {
         assert!(why("ERROR: [Instagram] login required").contains("herkese açık"));
         assert!(why("ERROR: This video is DRM protected").contains("korumalı"));
         assert_eq!(why("ERROR: garip"), "İndirilemedi: garip");
+    }
+
+    #[test]
+    fn pages_are_told_apart() {
+        let one = json!({ "title": "Gece", "uploader": "Kuzu", "duration": 61.5 });
+        let look = seen(&one).unwrap();
+        assert_eq!((look.title.as_str(), look.by.as_str()), ("Gece", "Kuzu"));
+        assert_eq!((look.seconds, look.items.len()), (Some(61.5), 0));
+
+        // Listedeki parçanın kendi adresi vardır; aynı gönderideki videoların yoktur, sırasıyla istenir.
+        let list = json!({ "_type": "playlist", "title": "Albüm", "entries": [
+            { "_type": "url", "url": "https://a.com/1", "title": "Bir" },
+            { "url": "https://cdn.a.com/x.mp4", "title": null },
+            null,
+        ] });
+        let look = seen(&list).unwrap();
+        assert_eq!(look.items.len(), 2);
+        assert_eq!(look.items[0].url.as_deref(), Some("https://a.com/1"));
+        assert_eq!(
+            (look.items[1].url.as_deref(), look.items[1].item),
+            (None, 2)
+        );
+
+        // Tek videolu gönderi liste gibi gösterilmez.
+        let alone = json!({ "_type": "playlist", "entries": [{ "title": "Tek", "duration": 5 }] });
+        let look = seen(&alone).unwrap();
+        assert_eq!((look.title.as_str(), look.items.len()), ("Tek", 0));
+        assert!(seen(&json!({ "_type": "playlist", "entries": [] })).is_none());
+    }
+
+    #[test]
+    fn cuts_are_checked_and_named() {
+        assert_eq!(cut_of(None), Ok(None));
+        assert_eq!(
+            cut_of(Some((30.0, Some(45.5)))),
+            Ok(Some((30.0, Some(45.5))))
+        );
+        assert!(cut_of(Some((45.0, Some(30.0)))).is_err());
+        assert!(cut_of(Some((-1.0, None))).is_err());
+        assert!(cut_of(Some((f64::NAN, None))).is_err());
+        assert_eq!(cut_name("Gece", (30.0, Some(125.5))), "Gece 0.30-2.05,5");
+        assert_eq!(cut_name("Gece", (65.0, None)), "Gece 1.05-son");
     }
 }
