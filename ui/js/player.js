@@ -4,7 +4,7 @@ import { open as openTab } from './browser/tabs.js';
 import { load, playClips } from './audio.js';
 import { call } from './backend.js';
 import { songTile } from './covers.js';
-import { attempt, drawOverview, el, icon, iconButton, time } from './dom.js';
+import { attempt, moveOverview, el, icon, iconButton, time } from './dom.js';
 
 const bar = document.getElementById('player');
 let track, sound, handle, position = 0, frame, request = 0, list = [], volume = Number(localStorage.getItem('ses') ?? 1);
@@ -26,13 +26,17 @@ function paint() {
   if (!track || bar.hidden) return;
   if (handle?.playing) position = handle.position;
   const all = length();
-  drawOverview(wave, track.analysis?.overview, all ? position / all : 0, track.analysis?.key);
-  clock.textContent = `${time(position)} / ${time(all)}`;
+  moveOverview(wave, track.analysis?.overview, all ? position / all : 0, track.analysis?.key);
+  const text = `${time(position)} / ${time(all)}`;
+  if (clock.textContent !== text) clock.textContent = text;
 }
 
+/** Dalganın çubuğu da saat de saniyede bir iki kez değişir; her karede uyanmaya gerek yok. */
+export const STEP = 100;
 function tick() {
+  clearTimeout(frame);
   paint();
-  frame = handle?.playing && !document.hidden ? requestAnimationFrame(tick) : undefined;
+  frame = handle?.playing && !document.hidden ? setTimeout(tick, STEP) : undefined;
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && handle?.playing && !frame) tick();
@@ -105,7 +109,7 @@ export function seek(to) {
   handle?.stop();
   position = to;
   if (playing) begin();
-  else paint();
+  paint();
 }
 export const at = () => (handle?.playing ? handle.position : position);
 

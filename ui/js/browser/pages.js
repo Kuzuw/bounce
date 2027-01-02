@@ -1,7 +1,7 @@
 /** Bounce'un kendi sekme sayfaları: yeni sekme, geçmiş, indirilenler, favoriler, tarayıcı ayarları. */
 import { tx, heard, locale } from '../words.js';
 import { call, listen } from '../backend.js';
-import { attempt, choice, drawOverview, el, icon, iconButton, menu, toast } from '../dom.js';
+import { attempt, choice, moveOverview, el, icon, iconButton, menu, toast } from '../dom.js';
 import * as library from '../library.js';
 import * as player from '../player.js';
 import { asAddress, ENGINES, hostOf, KEYS, short } from './address.js';
@@ -113,9 +113,9 @@ function skyline() {
     if (!track) return;
     const on = player.chosen() === track && Boolean(player.current());
     if (shown !== `${track.path}${on}`) { shown = `${track.path}${on}`; name.textContent = track.name.replace(/\.[^.]+$/, ''); node.querySelector('button').ariaLabel = `${on ? tx('Duraklat') : tx('Çal')}: ${track.name}`; node.querySelector('svg').replaceWith(icon(on ? 'pause' : 'play')); }
-    drawOverview(canvas, track.analysis?.overview, player.chosen() === track ? player.at() / (track.analysis?.seconds || 1) : 0, track.analysis?.key);
-    cancelAnimationFrame(frame);
-    if (on) frame = requestAnimationFrame(paint);
+    moveOverview(canvas, track.analysis?.overview, player.chosen() === track ? player.at() / (track.analysis?.seconds || 1) : 0, track.analysis?.key);
+    clearTimeout(frame);
+    if (on) frame = setTimeout(paint, player.STEP);
   };
   canvas.onclick = ({ offsetX }) => { const track = latest(); if (track && player.chosen() === track) player.seek((offsetX / canvas.clientWidth) * track.analysis.seconds); else if (track) player.play(track); };
   const sized = new ResizeObserver(paint);
@@ -123,7 +123,7 @@ function skyline() {
   player.onchange.add(paint);
   library.onload.add(paint);
   requestAnimationFrame(paint);
-  return { node, stop() { cancelAnimationFrame(frame); sized.disconnect(); player.onchange.delete(paint); library.onload.delete(paint); } };
+  return { node, stop() { clearTimeout(frame); sized.disconnect(); player.onchange.delete(paint); library.onload.delete(paint); } };
 }
 
 /** Favori ekleme ve düzenleme penceresi. */

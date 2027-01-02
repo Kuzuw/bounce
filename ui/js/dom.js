@@ -168,11 +168,20 @@ export function keyOf(name) {
   return { tonic: (tonic + 12) % 12, minor: Boolean(minor) };
 }
 
+const overviewColors = (done, key) => [keyColor(key), keyColor(key, done > 0 ? 0.32 : 0.7)];
+/** Tuvallerde en son ne çizili olduğu. */
+const painted = new WeakMap();
+/** Görüntüyü belirleyen her şey: boyut, renkler ve boyanan çubuk sayısı. */
+function overviewLook(canvas, overview, done, key) {
+  const { clientWidth: width, clientHeight: height } = canvas, bars = Math.floor(width / 3);
+  return [width, height, window.devicePixelRatio, overview?.length, Math.min(bars, Math.max(0, Math.ceil(done * bars))), ...overviewColors(done, key)].join();
+}
 /** Kütüphane ve çalardaki dalga formu. `done` 0-1: çalınmış kısım; `key`: rengini veren ton. */
 export function drawOverview(canvas, overview, done = 0, key) {
   const { g, width, height } = surface(canvas);
+  painted.set(canvas, { overview, look: overviewLook(canvas, overview, done, key) });
   if (!overview?.length) return;
-  const bars = Math.floor(width / 3), [on, off] = [keyColor(key), keyColor(key, done > 0 ? 0.32 : 0.7)];
+  const bars = Math.floor(width / 3), [on, off] = overviewColors(done, key);
   for (let i = 0; i < bars; i++) {
     const from = Math.floor((i * overview.length) / bars);
     const to = Math.max(from + 1, Math.floor(((i + 1) * overview.length) / bars));
@@ -182,6 +191,11 @@ export function drawOverview(canvas, overview, done = 0, key) {
     g.fillStyle = i / bars < done ? on : off;
     g.fillRect(i * 3, (height - size) / 2, 2, size);
   }
+}
+/** Çalarken ilerleyen dalga: yeni bir çubuk boyanmayacaksa tuvale dokunulmaz. */
+export function moveOverview(canvas, overview, done = 0, key) {
+  const last = painted.get(canvas);
+  if (last?.overview !== overview || last.look !== overviewLook(canvas, overview, done, key)) drawOverview(canvas, overview, done, key);
 }
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

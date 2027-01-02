@@ -182,7 +182,8 @@ function createEditor(view, track) {
   }
   function movePlayhead() {
     head.style.transform = `translateX(${toX(playhead)}px)`;
-    clock.textContent = `${clockTime(playhead, 1)} / ${clockTime(total(), 1)}`;
+    const text = `${clockTime(playhead, 1)} / ${clockTime(total(), 1)}`;
+    if (clock.textContent !== text) clock.textContent = text;
     words.highlight(timeline.locate(project.clips, playhead)?.source);
   }
   function seek(to) {

@@ -69,6 +69,14 @@ export function short(url) {
 
 const plain = (text) => text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
 const bare = (url) => plain(url.replace(/^https?:\/\/(www\.)?/, ''));
+/** Yazarken her harfte bütün geçmişe bakılır; bir yerin sade hâli yalnızca değişince yeniden çıkarılır. */
+const simple = new WeakMap();
+function simplified(place) {
+  let one = simple.get(place);
+  if (one?.from !== place.url || one.title !== place.title) simple.set(place, one = { from: place.url, title: place.title, url: bare(place.url), name: plain(place.title ?? ''), host: undefined });
+  return one;
+}
+const hostIn = (place) => { const one = simplified(place); return one.host ??= hostOf(place.url); };
 /**
  * Yazılana uyanlar, en iyisi başta. `places`: { url, title, visits, at, favourite }. Yazılan kelimelerin
  * hepsi başlıkta ya da adreste geçmeli; adresin başıyla başlayan, sık ve yakında gidilen öne çıkar.
@@ -78,7 +86,7 @@ export function match(text, places, most = 6, now = Date.now()) {
   if (!words.length) return [];
   const found = [];
   for (const place of places) {
-    const url = bare(place.url), title = plain(place.title ?? '');
+    const { url, name: title } = simplified(place);
     if (!words.every((word) => url.includes(word) || title.includes(word))) continue;
     const days = Math.max(0, now - (place.at ?? 0)) / 864e5;
     const start = url.startsWith(words[0]) ? 6 : url.includes(`.${words[0]}`) || title.startsWith(words[0]) ? 3 : 0;
@@ -96,8 +104,8 @@ export function complete(text, places) {
   const typed = text.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
   if (!typed || /\s/.test(typed) || typed.includes('/')) return null;
   const best = new Map();
-  for (const { url, visits = 1, favourite } of places) {
-    const host = hostOf(url);
+  for (const place of places) {
+    const { url, visits = 1, favourite } = place, host = hostIn(place);
     if (!host.startsWith(typed)) continue;
     const one = best.get(host) ?? { text: host, url: `${url.split('://')[0]}://${parse(url).host}/`, weight: 0 };
     one.weight += favourite ? 6 : visits;
