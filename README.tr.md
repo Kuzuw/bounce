@@ -97,6 +97,7 @@ Sol üstteki işarete bas. Bounce müzik yapan biri için doğdu, o kısım hâl
 | **Dışa aktarma** | WAV ve MP3. Kapak, BPM, ton ve zamanlı sözler dosyanın içinde. |
 | **Video editörü** | Görüntü, kesim ve kelime şeritleri. Vuruşla hareket, söz stilleri, bulanık zemin. |
 | **Montaj masası** | [FilmCraft](https://github.com/storytold/filmcraft), Türkçe olarak içinde. |
+| **Fotoğraf ve efekt** | Katman ve PSD için [PhotoCraft](https://github.com/storytold/photocraft), renk ve RAW için [LightCraft](https://github.com/storytold/lightcraft), hareketli grafik için [EffectCraft](https://github.com/storytold/effectcraft). İstediğin bir kez iner, Bounce'un içinde çalışır. |
 | **İndirici** | YouTube, Instagram, Twitter, TikTok ve SoundCloud'daki herkese açık gönderilerden MP3, WAV ya da MP4. Listeden seçtiklerini ya da yalnızca istediğin aralığı indirir, BPM ve tonu gösterir. Ses, video ve görsel dönüştürücü. Hepsi bilgisayarında çalışır. |
 | **Beat** | Type beat videosu, başlık ve açıklama şablonları, yayın takvimi, satış kaydı, PDF sözleşme. |
 | **Fikirler** | Sesli not. Mırıldandığın ezgi MIDI olur. |

@@ -9,7 +9,7 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://commons.wikimedia.org; img-src 'self' blob: data: asset: http://asset.localhost https://upload.wikimedia.org https://thumb.wikimedia.org https://images.pexels.com https://cdn.pixabay.com https://*.sndcdn.com https://*.ggpht.com https://*.googleusercontent.com; frame-src 'self' http://montaj.localhost; media-src 'self' blob: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://commons.wikimedia.org; img-src 'self' blob: data: asset: http://asset.localhost https://upload.wikimedia.org https://thumb.wikimedia.org https://images.pexels.com https://cdn.pixabay.com https://*.sndcdn.com https://*.ggpht.com https://*.googleusercontent.com; frame-src 'self' http://montaj.localhost http://photocraft.localhost http://lightcraft.localhost http://effectcraft.localhost; media-src 'self' blob: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'",
       "assetProtocol": {
         "enable": true,
         "scope": []

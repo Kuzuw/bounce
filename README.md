@@ -99,6 +99,7 @@ Press the mark in the top left. Bounce began as a tool for someone who makes mus
 | **Export** | WAV and MP3 with cover, BPM, key and timed lyrics inside the file. |
 | **Video editor** | Footage, cuts and words on separate tracks. Motion on the beat, lyric styles, blurred backgrounds. |
 | **Editing desk** | [FilmCraft](https://github.com/storytold/filmcraft), built in. |
+| **Photos and effects** | [PhotoCraft](https://github.com/storytold/photocraft) for layers and PSD, [LightCraft](https://github.com/storytold/lightcraft) for colour and RAW, [EffectCraft](https://github.com/storytold/effectcraft) for motion graphics. Each downloads once when you want it and runs inside Bounce. |
 | **Downloader** | MP3, WAV or MP4 from public posts on YouTube, Instagram, Twitter, TikTok and SoundCloud. Takes a whole list or only the part you need, and shows the BPM and key. Converts sound, video and pictures. Everything runs on your computer. |
 | **Beat** | Type beat videos, title and description templates, a release calendar, sales notes, PDF contracts. |
 | **Ideas** | Voice notes. Hum a tune and it becomes MIDI. |

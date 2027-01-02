@@ -11,6 +11,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::{
+    craft,
     lyrics::{self, Job},
     montage,
     store::Store,
@@ -116,6 +117,7 @@ pub struct Storage {
     drives: Vec<Drive>,
     files: Vec<lyrics::ModelStatus>,
     montage: montage::Montage,
+    crafts: Vec<craft::Craft>,
 }
 
 pub fn weight(folder: &Path) -> u64 {
@@ -159,6 +161,7 @@ pub fn storage_get(app: AppHandle, store: State<'_, Store>) -> Result<Storage, S
         models: place(models(&app)?, settings.models_dir.is_some()),
         clips: place(clips(&app)?, settings.clips_dir.is_some()),
         montage: montage::status(&app)?,
+        crafts: craft::all(&app)?,
         drives,
     })
 }
