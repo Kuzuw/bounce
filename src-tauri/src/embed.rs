@@ -387,13 +387,14 @@ mod imp {
             }
             unsafe {
                 let now = GetForegroundWindow();
+                let seen = IsWindowVisible(window).as_bool();
                 if !now.is_invalid() && owner_of(now) == owner_of(window) {
-                    steady += 1;
+                    steady = if seen { steady + 1 } else { 0 };
                     continue;
                 }
                 steady = 0;
                 let ours = now.is_invalid() || owner_of(now) == std::process::id();
-                if ours && IsWindowVisible(window).as_bool() {
+                if ours && seen {
                     let _ = SetForegroundWindow(window);
                 }
             }

@@ -7,8 +7,11 @@ listen('guest', ([id, state]) => hearers.get(id)?.(state));
 export const onGuest = (id, heard) => hearers.set(id, heard);
 export const stateOf = (id) => call('guest_state', { id });
 
+/** Yeri en son isteyen. */
+let holder = null;
 /** Programı `box`ın üstünde tutar; dönen işlev saklar. Kutu görünmüyorsa ya da üstünde bir pencere açıksa program çekilir. */
 export function hold(id, box) {
+  const mine = holder = { id };
   let last = '', over = false;
   const put = () => {
     const { left, top, width, height } = box.getBoundingClientRect();
@@ -24,5 +27,11 @@ export function hold(id, box) {
   size.observe(document.body);
   page.observe(document.body, { childList: true, attributes: true, attributeFilter: ['data-front', 'class'] });
   put();
-  return () => { over = true; size.disconnect(); page.disconnect(); put(); };
+  return () => {
+    over = true;
+    size.disconnect();
+    page.disconnect();
+    // Sayfa aynı programla hemen yeniden çizilirse saklanmaz: gizlenen pencere klavyeyi Bounce'a bırakır.
+    setTimeout(() => { if (holder === mine || holder.id !== id) put(); });
+  };
 }
