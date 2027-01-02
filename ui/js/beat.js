@@ -163,7 +163,6 @@ export function show(view, visit, wanted, navigate = () => {}) {
     async function sendMontage(vertical) {
       const clips = await attempt(() => clipsOf(beat, () => {}));
       if (!clips || !track) return;
-      if (!clips.some((clip) => clip.path)) return toast(tx('Seçili görüntüyü Bounce çiziyor, dosyası yok. Bir film paketi ya da kendi videonu seç.'));
       const { version, scene } = build(beat, profile, track.analysis, clips, vertical, buffer);
       montage.send({ name: `${beat.name}${vertical ? tx(' kısa') : ''}`, song: track.path, part: scene.part, cuts: version.cuts, clips, lines: scene.lines, beats: vertical ? scene.beats.filter((one) => one.bar).map((one) => one.at) : [], size: vertical ? [1080, 1920] : [1920, 1080] });
       navigate('montage');

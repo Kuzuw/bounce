@@ -724,11 +724,12 @@ export function show(view, picked, navigate = () => {}) {
       save: () => saveAll([current()]),
       montage() {
         const { cuts, name } = current();
-        const drawn = new Set(everyClip().filter((clip) => clip.scene).map((clip) => clip.id));
-        if (cuts.every((cut) => drawn.has(cut.clip))) return toast(tx('Bu videonun görüntülerini Bounce çiziyor, dosyası yok. Kendi videonu ya da bir film paketini seçip tekrar dene.'));
         stop();
+        // Önizlemesi açılmamış klibin şarkıdaki yeri de bilinsin, dudaklar masada da sözle tutar.
+        const placed = (clip) => { const sync = !clip.span && !clip.shot && !clip.still && !clip.scene && store.syncOf(track.path, clip.path), from = sync && sync.at + sync.nudge - part.start; return sync ? { ...clip, span: [from, from + clip.seconds] } : clip; };
+        const clips = packs.gather(new Set(cuts.map((cut) => cut.clip))).then((found) => found.map(placed));
         montage.send({
-          name: name || `${baseName(track.name)} short`, song: track.path, part, cuts, clips: everyClip(), size: [1080, 1920],
+          name: name || `${baseName(track.name)} short`, song: track.path, part, cuts, clips, size: [1080, 1920],
           lines: current().caption === 'yok' ? [] : fromSong ? scene.lines : current().lines ?? scene.lines, beats: scene.beats.filter((beat) => beat.bar).map((beat) => beat.at),
         });
         navigate('montage');

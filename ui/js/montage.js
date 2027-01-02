@@ -6,6 +6,7 @@ import { accent, attempt, el, toast } from './dom.js';
 import { confirmDownload } from './storage.js';
 import { deep } from './theme.js';
 import { openVideo, closeVideo } from './shorts/footage.js';
+import { makePiece, pieceKey } from './shorts/pieces.js';
 
 const HOME = 'http://montaj.localhost';
 const PIECE = 16 * 1024 * 1024;
@@ -77,8 +78,8 @@ async function fileOf({ path, name, size }) {
   for (let i = 2; media.has(`/files/${own}`) && media.get(`/files/${own}`) !== path; i++) own = name.replace(/(\.[^.]+)?$/, ` ${i}$1`);
   return new File(parts, own);
 }
-/** Bilgisayardaki dosyaları masaya koyar; yol -> { item, path } döndürür. Zaten masada olan yeniden gelmez. */
-async function bring(pieces) {
+/** Bilgisayardaki dosyaları masaya koyar; yol -> { item, path } döndürür. `quiet`: alınamayanı çağıran halleder. */
+async function bring(pieces, quiet = false) {
   const placed = new Map();
   for (const piece of pieces) {
     const known = [...media].find(([, real]) => real === piece.path);
@@ -87,7 +88,7 @@ async function bring(pieces) {
     say(tx`${piece.name} masaya geliyor`);
     const file = await fileOf(piece);
     const { items, errors, paths } = await ask('import', { files: [file] });
-    if (errors?.length) toast(tx`${piece.name} açılamadı: ${errors[0]?.error ?? errors[0]?.message ?? errors[0]}`, { error: true });
+    if (errors?.length && !quiet) toast(tx`${piece.name} açılamadı: ${errors[0]?.error ?? errors[0]?.message ?? errors[0]}`, { error: true });
     for (const path of paths ?? []) media.set(path, piece.path);
     placed.set(piece.path, { item: items?.[0], path: paths?.[0] });
   }
@@ -265,60 +266,95 @@ const wait = (work) => { pending = () => { pending = null; work(); }; };
 
 /**
  * Videoyu kesimleriyle birlikte masaya dizer: her kesim ayrı klip, şarkı kendi kanalında,
- * her söz satırı düzenlenebilir yazı. Sayfa Video'ya geçince başlar.
+ * her söz satırı düzenlenebilir yazı. Sayfa Video'ya geçince başlar. `clips` sonradan gelecek bir liste de olabilir.
  */
 export function send({ name, song, part, cuts, clips, lines, beats, size: [width, height] }) {
   wait(() => attempt(async () => {
-    const byId = new Map(clips.map((clip) => [clip.id, clip]));
+    say(tx('Görüntüler hazırlanıyor'));
+    const byId = new Map((await clips).map((clip) => [clip.id, clip]));
     // Masa kare kare çalışır; yan yana iki parça aynı kareyi istemesin diye her an kareye yuvarlanır.
     const even = (at) => Math.round(at * 30) / 30;
-    const used = cuts.map((cut, i) => ({ cut: { ...cut, at: even(cut.at) }, clip: byId.get(cut.clip), end: even(cuts[i + 1]?.at ?? part.end - part.start) })).filter(({ clip }) => clip?.path);
-    const pieces = await call('montage_media', { paths: [...new Set([song, ...used.map(({ clip }) => clip.path)])] });
+    const used = cuts.map((cut, i) => {
+      const clip = byId.get(cut.clip), at = even(cut.at), end = even(cuts[i + 1]?.at ?? part.end - part.start);
+      return { cut: { ...cut, at }, clip, length: Math.min(end - at, clip?.still || clip?.scene ? Infinity : clip?.seconds ?? 0) };
+    }).filter(({ cut, clip, length }) => clip?.segments[cut.segment] && length > 0);
+    const paths = [...new Set([song, ...used.map(({ clip }) => clip.path).filter(Boolean)])];
+    // Masa dosyayı belleğe alır; sığmayan filmin yalnızca kullanılan çekimleri gider.
+    let room = HEAVY;
+    const pieces = (await call('montage_media', { paths })).filter(({ path, size }) => path === song || (size <= room && (room -= size, true)));
     if (!project.path && !dirty) project.name = name;
     title.value = project.name;
-    const placed = await bring(pieces);
+    const placed = await bring(pieces, true);
+    const ready = await cutPieces(used.filter(({ clip }) => placed.get(clip.path)?.item === undefined), [width, height]);
     say(tx('Kesimler diziliyor'));
     await run('file.newSequence', { name, width, height, fps: 30, video: 3, audio: 2 });
     const sizes = new Map();
     for (const { clip } of used) {
-      if (sizes.has(clip.path) || clip.still) continue;
-      const video = await openVideo(clip.path);
-      sizes.set(clip.path, [video.videoWidth, video.videoHeight]);
-      closeVideo(video);
+      if (sizes.has(clip.path) || clip.still || placed.get(clip.path)?.item === undefined) continue;
+      // Oynatıcının açamadığını masa açabilir; boyu bilinmeyen klip kareye sığdırılır.
+      const video = await openVideo(clip.path).catch(() => null);
+      sizes.set(clip.path, video && [video.videoWidth, video.videoHeight]);
+      if (video) closeVideo(video);
     }
-    // Komutlar sırayla işlenir; cevabı tek tek beklemeden yollanınca dizmesi on kat hızlı.
-    await Promise.all(used.map(async ({ cut, clip, end }) => {
-      const item = placed.get(clip.path)?.item;
-      if (item === undefined) return;
-      const length = Math.min(end - cut.at, clip.seconds);
+    /** Kesimin masadaki dosyası, içindeki başlangıcı, boyu ve kırpılacak yeri. */
+    const sourceOf = ({ cut, clip, length }) => {
+      const item = placed.get(clip.path)?.item, piece = ready.get(pieceKey(cut, clip));
+      if (item === undefined) return piece && { item: piece.item, from: piece.from(cut), size: piece.size, crop: null };
       const { start, length: room } = clip.segments[cut.segment];
       const from = clip.still ? 0 : clip.span ? Math.max(0, cut.at - clip.span[0]) : start + Math.max(0, Math.min(cut.shift ?? 0, room - length));
-      const done = await run('timeline.place', { item, track: 'V1', seconds: cut.at, sourceIn: { seconds: from }, duration: { seconds: length }, audio: false });
-      const id = done.clips?.[0];
-      if (id === undefined) return;
-      const [w, h] = sizes.get(clip.path) ?? [];
-      if (!w) return void await tryRun('clip.fitToFrame', { clips: [id] });
+      return { item, from, size: sizes.get(clip.path), crop: clip.crop };
+    };
+    // Komutlar sırayla işlenir; cevabı tek tek beklemeden yollanınca dizmesi on kat hızlı.
+    const laid = await Promise.all(used.map(async (one) => {
+      const { cut, length } = one, source = sourceOf(one);
+      if (!source) return false;
+      const done = await tryRun('timeline.place', { item: source.item, track: 'V1', seconds: cut.at, sourceIn: { seconds: source.from }, duration: { seconds: length }, audio: false });
+      const id = done?.clips?.[0];
+      if (id === undefined) return false;
+      const [w, h] = source.size ?? [];
+      if (!w) { await tryRun('clip.fitToFrame', { clips: [id] }); return true; }
       // Kareyi doldurur; filmin siyah şeritleri dışarıda kalır.
-      const [x, y, cw, ch] = clip.crop ?? [0, 0, 1, 1];
+      const [x, y, cw, ch] = source.crop ?? [0, 0, 1, 1];
       const scale = Math.max(width / (w * cw), height / (h * ch));
       await Promise.all([
         tryRun('effects.setParam', { clip: id, effect: 'motion', param: 'scale', value: Math.round(scale * 1000) / 10 }),
-        clip.crop && tryRun('effects.setParam', { clip: id, effect: 'motion', param: 'position', value: [width / 2 + (0.5 - x - cw / 2) * w * scale, height / 2 + (0.5 - y - ch / 2) * h * scale] }),
+        source.crop && tryRun('effects.setParam', { clip: id, effect: 'motion', param: 'position', value: [width / 2 + (0.5 - x - cw / 2) * w * scale, height / 2 + (0.5 - y - ch / 2) * h * scale] }),
       ]);
+      return true;
     }));
     const music = placed.get(song)?.item;
-    if (music !== undefined) await tryRun('timeline.place', { item: music, track: 'A1', seconds: 0, sourceIn: { seconds: part.start }, duration: { seconds: part.end - part.start }, video: false });
-    await Promise.all(lines.map(async (line, i) => {
+    const sung = music !== undefined && await tryRun('timeline.place', { item: music, track: 'A1', seconds: 0, sourceIn: { seconds: part.start }, duration: { seconds: part.end - part.start }, video: false });
+    const written = (await Promise.all(lines.map(async (line, i) => {
       const start = even(Math.max(0, line[0].start)), end = even(Math.min(part.end - part.start, lines[i + 1]?.[0].start ?? Infinity, line.at(-1).end + 0.35));
-      if (end - start < 0.1) return;
+      if (end - start < 0.1) return false;
       const text = await tryRun('graphics.newText', { text: line.map((word) => word.text).join(' '), position: [width / 2, height * 0.56], size: Math.round(width / 13), font: 'Inter', fontStyle: 'Bold', seconds: end - start, track: 1, time: Math.round(start * TICKS), newClip: true });
       if (text) await tryRun('graphics.set', { clip: text.clip, layer: 0, props: { align: 'center', shadow: true } });
-    }));
+      return Boolean(text);
+    }))).filter(Boolean).length;
     await Promise.all(beats.map((at) => tryRun('markers.add', { time: Math.round(at * TICKS), name: '' })));
     await tryRun('playhead.set', { seconds: 0 });
     // Bütün video zaman çizgisine sığsın.
     await ask('request', { method: 'ui.set', values: { timeline: { fit: true } } }).catch(() => {});
-    const drawn = cuts.length - used.length;
-    toast(tx`${used.length} kesim, şarkı${lines.length ? tx` ve ${lines.length} söz satırı` : ''} masada.${drawn ? tx` Bounce’un çizdiği ${drawn} kesim boş kaldı.` : tx(' İstediğini kaydır, kırp, efekt ekle.')}`);
+    const there = laid.filter(Boolean).length, empty = cuts.length - there;
+    if (!sung) toast(tx('Şarkının dosyası masada açılamadı, sesi ayrıca eklemen gerek'), { error: true });
+    if (!there) toast(tx('Görüntülerin hiçbiri açılamadı. Dosyaların yeri değişmiş ya da silinmiş olabilir.'), { error: true });
+    else toast(tx`${there} kesim${sung ? tx(', şarkı') : ''}${written ? tx` ve ${written} söz satırı` : ''} masada.${empty ? tx` ${empty} kesimin görüntüsü açılamadı, yerleri boş.` : tx(' İstediğini kaydır, kırp, efekt ekle.')}`, { error: empty > 0 });
   }).then(() => say('')));
+}
+
+/** Masanın olduğu gibi alamadığı görüntülerin kullanılan çekimlerini ayrı klip yapıp masaya koyar; anahtar -> parça. */
+async function cutPieces(uses, size) {
+  const groups = Map.groupBy(uses, ({ cut, clip }) => pieceKey(cut, clip)), ready = new Map();
+  let done = 0;
+  for (const [key, mine] of groups) {
+    say(tx`Görüntüler masaya hazırlanıyor, ${++done}/${groups.size}`);
+    try {
+      const { blob, kind, ...piece } = await makePiece(mine, size);
+      const file = new File([blob], `${mine[0].clip.name.replace(/\.\w+$/, '').replace(/[\\/:*?"<>|]/g, '_')} ${done}.${kind}`);
+      const { items, errors } = await ask('import', { files: [file] });
+      if (items?.[0] === undefined) throw errors?.[0]?.error ?? errors?.[0];
+      ready.set(key, { ...piece, item: items[0] });
+    } catch (error) { console.warn(key, error); }
+  }
+  return ready;
 }
