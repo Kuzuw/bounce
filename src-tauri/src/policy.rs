@@ -11,15 +11,7 @@ pub enum Target {
 }
 
 /// Bounce'un kendi arayüzünün ve dosyalarının adresleri. Hiçbir site buralara geçemez.
-const OWN: [&str; 7] = [
-    "tauri",
-    "ipc",
-    "asset",
-    "montaj",
-    "photocraft",
-    "lightcraft",
-    "effectcraft",
-];
+const OWN: [&str; 4] = ["tauri", "ipc", "asset", "montaj"];
 
 fn is_own_page(scheme: &str, host: Option<&str>) -> bool {
     OWN.contains(&scheme)
@@ -88,8 +80,6 @@ mod tests {
             ("http", Some("ipc.localhost")),
             ("http", Some("asset.localhost")),
             ("http", Some("montaj.localhost")),
-            ("http", Some("photocraft.localhost")),
-            ("http", Some("effectcraft.localhost")),
             ("tauri", Some("localhost")),
         ] {
             assert_eq!(same_tab(scheme, host), Target::Block);

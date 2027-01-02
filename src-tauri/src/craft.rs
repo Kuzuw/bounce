@@ -1,46 +1,57 @@
 //! PhotoCraft, LightCraft ve EffectCraft (github.com/storytold, MIT ya da Apache-2.0).
-//! Montaj masası gibi: tarayıcı sürümleri sabit sürümden, ilk kullanımda iner ve Bounce'un
-//! içinde çalışır. Kuruluma girmezler; indirmeyen için Bounce'un boyu değişmez.
+//! Windows programlarının kendisi: sabit sürümden, ilk kullanımda iner, kendi sürecinde çalışır ve
+//! penceresi Bounce'un sayfasına oturur (embed.rs). Kuruluma girmezler; indirmeyen için Bounce'un
+//! boyu değişmez. Ayarları ve kurtarma dosyaları kendi klasörlerinde durur, silinince kalır.
 
 use std::{
-    borrow::Cow,
     fs,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
+    process::Command,
 };
 
 use serde::Serialize;
-use tauri::{
-    http::{Request, Response},
-    AppHandle, Manager, State, UriSchemeContext, UriSchemeResponder, Wry,
-};
+use tauri::{AppHandle, Manager, State};
 
 use crate::{
-    disk,
+    brand, disk, embed,
     lyrics::{download, Job, Model},
     montage::{settle, unpack},
 };
 
 struct Desk {
     id: &'static str,
+    program: &'static str,
     /// Açıldığı klasör; sürümü de söyler.
     home: &'static str,
     package: Model,
+    /// Arşivin dosyaları en dışta bir klasörün içinde mi.
+    wrapped: bool,
     /// Açılmış hâlinin kapladığı yer.
     unpacked_mb: u64,
+    /// Ekranda görünen adı: eski yazı, yenisi (`{}` sayfanın adı) ve onu tanıtan, hemen ardındaki yazı.
+    texts: &'static [(&'static str, &'static str, &'static str)],
+    options: &'static [&'static str],
+    /// İkinci açılış dosyaları çalışan pencereye verip kapanıyor mu.
+    joins: bool,
     kinds: &'static [&'static str],
 }
 
 const DESKS: [Desk; 3] = [
     Desk {
         id: "photocraft",
-        home: "photocraft-0.25.0",
+        program: "photocraft.exe",
+        home: "photocraft-0.25.0-windows",
         package: Model {
-            file: "photocraft-web-0.25.0.zip",
+            file: "photocraft-0.25.0-windows-x64-portable.zip",
             source: "https://github.com/storytold/photocraft/releases/download/v0.25.0/",
-            sha256: "8a6709a9627548561374e3d9b07675b28686254c18fe6851835d8c08aaa20c92",
-            megabytes: 45,
+            sha256: "02b8f66fe19fbb1f60e7d2754c1edd085d89cc8b0b275e1d56b384235621b9e5",
+            megabytes: 271,
         },
-        unpacked_mb: 46,
+        wrapped: false,
+        unpacked_mb: 455,
+        texts: &[("PhotoCraft", "{}", "infoOKWarning")],
+        options: &[],
+        joins: true,
         kinds: &[
             "psd", "psb", "pcraft", "png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff",
             "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2",
@@ -48,14 +59,19 @@ const DESKS: [Desk; 3] = [
     },
     Desk {
         id: "lightcraft",
-        home: "lightcraft-0.24.0",
+        program: "lightcraft.exe",
+        home: "lightcraft-0.24.0-windows",
         package: Model {
-            file: "lightcraft-web-0.24.0.zip",
+            file: "lightcraft-0.24.0-windows-x64-portable.zip",
             source: "https://github.com/storytold/lightcraft/releases/download/v0.24.0/",
-            sha256: "5aba29711eba34e103ff8d3f86ed3a41538b525bfc135b3bc208e57f0319a57c",
-            megabytes: 102,
+            sha256: "c5e574d2b5740d30c55ae7b29ebeb6f2adaf0d97d76cd411c7b24b4f3256158b",
+            megabytes: 175,
         },
-        unpacked_mb: 82,
+        wrapped: true,
+        unpacked_mb: 203,
+        texts: &[("Welcome to LightCraft", "Welcome to {}", "A fast")],
+        options: &["--no-demo"],
+        joins: false,
         kinds: &[
             "jpg", "jpeg", "png", "webp", "tif", "tiff", "psd", "gif", "bmp", "dng", "cr2", "cr3",
             "nef", "nrw", "arw", "raf", "orf", "rw2", "pef", "srw", "heic", "heif",
@@ -63,14 +79,19 @@ const DESKS: [Desk; 3] = [
     },
     Desk {
         id: "effectcraft",
-        home: "effectcraft-0.27.0",
+        program: "effectcraft.exe",
+        home: "effectcraft-0.27.0-windows",
         package: Model {
-            file: "effectcraft-web-0.27.0.zip",
+            file: "effectcraft-0.27.0-windows-x64-portable.zip",
             source: "https://github.com/storytold/effectcraft/releases/download/v0.27.0/",
-            sha256: "1ab5e26e1aee316f7bb7e8a2cdadcdec8cbf7f2d6f1f1f273c57b89e9d1b2cce",
-            megabytes: 33,
+            sha256: "304bb6a717a4776baaa6aebe8356d669fae64ba3e029f831bec70584c08bcb23",
+            megabytes: 122,
         },
-        unpacked_mb: 107,
+        wrapped: true,
+        unpacked_mb: 157,
+        texts: &[],
+        options: &[],
+        joins: false,
         kinds: &[
             "ecproj", "mp4", "mov", "m4v", "webm", "mkv", "png", "jpg", "jpeg", "webp", "gif",
             "tif", "tiff", "psd", "svg", "wav", "mp3", "flac", "m4a", "aac", "ogg",
@@ -85,14 +106,16 @@ fn desk(id: &str) -> Result<&'static Desk, String> {
         .ok_or_else(|| "Bilinmeyen program".into())
 }
 
-fn home(app: &AppHandle, desk: &Desk) -> Result<PathBuf, String> {
-    Ok(disk::models(app)?.join(desk.home))
+fn program(app: &AppHandle, desk: &Desk) -> Result<PathBuf, String> {
+    Ok(disk::models(app)?.join(desk.home).join(desk.program))
 }
 
 #[derive(Serialize)]
 pub struct Craft {
     id: &'static str,
     ready: bool,
+    /// Çalışırken de dosya alabiliyor mu.
+    joins: bool,
     megabytes: u32,
     unpacked_mb: u64,
 }
@@ -100,7 +123,8 @@ pub struct Craft {
 fn status(app: &AppHandle, desk: &Desk) -> Result<Craft, String> {
     Ok(Craft {
         id: desk.id,
-        ready: home(app, desk)?.join("index.html").is_file(),
+        ready: program(app, desk)?.is_file(),
+        joins: desk.joins,
         megabytes: desk.package.megabytes,
         unpacked_mb: desk.unpacked_mb,
     })
@@ -115,8 +139,28 @@ pub fn craft_status(app: AppHandle, id: String) -> Result<Craft, String> {
     status(&app, desk(&id)?)
 }
 
+/// Çalışan programın dosyası yazmaya açılamaz.
+fn free(app: &AppHandle, desk: &Desk) -> Result<(), String> {
+    let program = program(app, desk)?;
+    if program.is_file() && fs::OpenOptions::new().write(true).open(program).is_err() {
+        return Err("Program açık. Önce onu kapat.".into());
+    }
+    Ok(())
+}
+
+/// Üçünden biri açıkken klasörleri taşınmaz.
+pub fn closed(app: &AppHandle) -> Result<(), String> {
+    DESKS.iter().try_for_each(|desk| free(app, desk))
+}
+
+/// `name`: sayfanın Bounce'taki adı; programın içinde de o görünür.
 #[tauri::command(async)]
-pub fn craft_download(app: AppHandle, job: State<'_, Job>, id: String) -> Result<(), String> {
+pub fn craft_download(
+    app: AppHandle,
+    job: State<'_, Job>,
+    id: String,
+    name: String,
+) -> Result<(), String> {
     if cfg!(not(windows)) {
         return Err("Bu program Mac'te henüz yok".into());
     }
@@ -125,7 +169,7 @@ pub fn craft_download(app: AppHandle, job: State<'_, Job>, id: String) -> Result
         return Ok(());
     }
     let _busy = job.begin()?;
-    let (folder, home) = (disk::models(&app)?, home(&app, desk)?);
+    let folder = disk::models(&app)?;
     fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
     let total = u64::from(desk.package.megabytes);
     disk::need(&folder, total + desk.unpacked_mb + 50)?;
@@ -138,23 +182,29 @@ pub fn craft_download(app: AppHandle, job: State<'_, Job>, id: String) -> Result
     let fresh = folder.join(&opening);
     let _ = fs::remove_dir_all(&fresh);
     fs::create_dir_all(&fresh).map_err(|error| error.to_string())?;
+    // Komut satırı sürümü kullanılmıyor. `portable.txt` ayarları programın yanına yazdırır, güncellenince giderdi.
+    let mut options = vec!["--exclude", "*-cli.exe", "--exclude", "*portable.txt"];
+    if !desk.wrapped {
+        options.extend(["--strip-components", "0"]);
+    }
     unpack(
         &job,
         &folder,
         desk.package.file,
         &opening,
-        // Sunucular için sıkıştırılmış kopyalar; burada yalnızca yer kaplarlar.
-        &["--exclude", "*.br", "--exclude", "*.gz"],
+        &options,
         &[],
         "Program açılamadı. Diskte yer olduğuna bakıp tekrar dene.",
     )?;
+    let failed = |error: std::io::Error| format!("Program kurulamadı: {error}");
+    brand::apply(&fresh.join(desk.program), &name, desk.texts).map_err(failed)?;
     clear(&folder, desk)?;
-    settle(&fresh, &home).map_err(|error| format!("Program kurulamadı: {error}"))?;
+    settle(&fresh, &folder.join(desk.home)).map_err(failed)?;
     let _ = fs::remove_file(archive);
     Ok(())
 }
 
-/// Programı siler, eski sürümlerden kalanlarla birlikte. Kullanıcının işleri burada durmaz.
+/// Programı siler, eski sürümlerden (tarayıcı sürümü dahil) kalanlarla birlikte. Kullanıcının işleri burada durmaz.
 fn clear(folder: &Path, desk: &Desk) -> Result<(), String> {
     for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -172,98 +222,9 @@ fn clear(folder: &Path, desk: &Desk) -> Result<(), String> {
 #[tauri::command(async)]
 pub fn craft_remove(app: AppHandle, job: State<'_, Job>, id: String) -> Result<(), String> {
     let _busy = job.begin()?;
-    clear(&disk::models(&app)?, desk(&id)?)
-}
-
-/// `http://photocraft.localhost` ve kardeşleri: yalnızca Bounce'un kendi arayüzünün içinden açılır.
-/// Her program kendi adresinde durur; biri ötekinin kayıtlarını göremez.
-pub fn photocraft(
-    context: UriSchemeContext<'_, Wry>,
-    request: Request<Vec<u8>>,
-    responder: UriSchemeResponder,
-) {
-    serve(&DESKS[0], context, request, responder);
-}
-pub fn lightcraft(
-    context: UriSchemeContext<'_, Wry>,
-    request: Request<Vec<u8>>,
-    responder: UriSchemeResponder,
-) {
-    serve(&DESKS[1], context, request, responder);
-}
-pub fn effectcraft(
-    context: UriSchemeContext<'_, Wry>,
-    request: Request<Vec<u8>>,
-    responder: UriSchemeResponder,
-) {
-    serve(&DESKS[2], context, request, responder);
-}
-
-fn serve(
-    desk: &'static Desk,
-    context: UriSchemeContext<'_, Wry>,
-    request: Request<Vec<u8>>,
-    responder: UriSchemeResponder,
-) {
-    let ours = context.webview_label() == "ui";
-    let app = context.app_handle().clone();
-    let path = request.uri().path().trim_start_matches('/').to_string();
-    std::thread::spawn(move || {
-        let body = ours.then(|| page(&app, desk, &path)).flatten();
-        let kind = match path.rsplit('.').next() {
-            Some("html") => "text/html; charset=utf-8",
-            Some("js") => "text/javascript; charset=utf-8",
-            Some("json") => "application/json",
-            Some("wasm") => "application/wasm",
-            Some("svg") => "image/svg+xml",
-            Some("png") => "image/png",
-            _ => "application/octet-stream",
-        };
-        let response = Response::builder()
-            .status(if body.is_some() { 200 } else { 404 })
-            .header("Content-Type", kind)
-            .header("Cache-Control", "no-cache")
-            // Dışarıya hiçbir istek çıkamaz. Satır içi betik, programların kendi açılış sayfasında var.
-            .header(
-                "Content-Security-Policy",
-                "default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors http://tauri.localhost",
-            )
-            .body(body.unwrap_or_default());
-        if let Ok(response) = response {
-            responder.respond(response);
-        }
-    });
-}
-
-const BRIDGE: &str = "bounce-bridge.js";
-const LOGO: &str = "bounce-logo.png";
-
-fn page(app: &AppHandle, desk: &Desk, path: &str) -> Option<Cow<'static, [u8]>> {
-    match path {
-        BRIDGE => return Some(Cow::Borrowed(include_bytes!("../craft/bridge.js"))),
-        LOGO => return Some(Cow::Borrowed(include_bytes!("../icons/128x128.png"))),
-        // İlk açılışta örnek proje yerine boş sayfa; sonra kalınan iş gelir.
-        "effectcraft-config.json" => return Some(Cow::Borrowed(br#"{"startup":"empty"}"#)),
-        _ => {}
-    }
-    let inside = Path::new(path)
-        .components()
-        .all(|part| matches!(part, Component::Normal(_)));
-    let file = home(app, desk).ok()?.join(path);
-    let body = inside.then(|| fs::read(file).ok()).flatten()?;
-    if path != "index.html" {
-        return Some(Cow::Owned(body));
-    }
-    let html = String::from_utf8(body).ok()?;
-    let with = format!("<head><script src=\"{BRIDGE}\"></script>");
-    Some(Cow::Owned(html.replacen("<head>", &with, 1).into_bytes()))
-}
-
-#[derive(Serialize)]
-pub struct Piece {
-    path: PathBuf,
-    name: String,
-    size: u64,
+    let desk = desk(&id)?;
+    free(&app, desk)?;
+    clear(&disk::models(&app)?, desk)
 }
 
 fn known(desk: &Desk, path: &Path) -> bool {
@@ -274,52 +235,50 @@ fn known(desk: &Desk, path: &Path) -> bool {
             .is_some_and(|kind| desk.kinds.contains(&kind.to_lowercase().as_str()))
 }
 
-/// Programa konacak dosyalar: seçtirir ya da (`paths` verilirse) içlerinden açılabilenleri döndürür.
+/// Dosya seçtirir; vazgeçilirse boş döner.
 #[tauri::command(async)]
-pub fn craft_media(
-    app: AppHandle,
-    id: String,
-    paths: Option<Vec<PathBuf>>,
-) -> Result<Vec<Piece>, String> {
+pub fn craft_pick(app: AppHandle, id: String) -> Result<Vec<PathBuf>, String> {
     use tauri_plugin_dialog::DialogExt;
-    let desk = desk(&id)?;
-    let paths = paths.unwrap_or_else(|| {
-        let files = app
-            .dialog()
-            .file()
-            .add_filter("Açılabilen dosyalar", desk.kinds)
-            .blocking_pick_files();
-        let files = files.unwrap_or_default().into_iter();
-        files.filter_map(|file| file.into_path().ok()).collect()
-    });
-    Ok(paths
-        .into_iter()
-        .filter(|path| known(desk, path))
-        .filter_map(|path| {
-            Some(Piece {
-                size: path.metadata().ok()?.len(),
-                name: path.file_name()?.to_string_lossy().into(),
-                path,
-            })
-        })
-        .collect())
+    let files = app
+        .dialog()
+        .file()
+        .add_filter("Açılabilen dosyalar", desk(&id)?.kinds)
+        .blocking_pick_files();
+    let files = files.unwrap_or_default().into_iter();
+    Ok(files.filter_map(|file| file.into_path().ok()).collect())
 }
 
-/// Dosyayı parça parça taşır; koca bir film belleğe tek seferde alınmaz.
+/// Programı, varsa bu dosyalarla açar. Zaten açıksa dosyalar açık pencereye gider.
 #[tauri::command(async)]
-pub fn craft_read(
-    id: String,
-    path: PathBuf,
-    at: u64,
-    length: u64,
-) -> Result<tauri::ipc::Response, String> {
-    if !known(desk(&id)?, &path) {
-        return Err("Bu dosya burada açılamaz".into());
+pub fn craft_open(app: AppHandle, id: String, paths: Vec<PathBuf>) -> Result<(), String> {
+    let desk = desk(&id)?;
+    if paths.iter().any(|path| !known(desk, path)) {
+        return Err("Program bu dosyayı açamıyor".into());
     }
-    crate::montage::slice(&path, at, length).map(tauri::ipc::Response::new)
+    let program = program(&app, desk)?;
+    if !program.is_file() {
+        return Err("Program inmemiş".into());
+    }
+    let mut command = Command::new(&program);
+    command.args(desk.options).args(&paths);
+    if let Some(folder) = program.parent() {
+        command.current_dir(folder);
+    }
+    if !embed::alive(&app, desk.id) {
+        return embed::open(&app, desk.id, &mut command);
+    }
+    if paths.is_empty() {
+        return Ok(());
+    }
+    if !desk.joins {
+        return Err("Program açık. Dosyayı penceresinin üstüne bırak.".into());
+    }
+    let sent = command.spawn();
+    sent.map(drop)
+        .map_err(|error| format!("Program başlatılamadı: {error}"))
 }
 
-/// Kaydetme penceresine sığmayacak kadar büyük çıktıların klasörü.
+/// Öbür sayfalardan gelen resimlerin klasörü.
 #[tauri::command(async)]
 pub fn craft_folder(app: AppHandle) -> Result<PathBuf, String> {
     let videos = app.path().video_dir().map_err(|error| error.to_string())?;

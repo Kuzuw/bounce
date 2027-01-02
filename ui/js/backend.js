@@ -2,7 +2,7 @@ import { tx } from './words.js';
 const core = globalThis.__TAURI_INTERNALS__;
 
 /** Dosyanın kendisini getiren komutlar: Rust'ta `Response` döndürenlerin hepsi. Yalnızca okurlar. */
-const FILES = new Set(['track_audio', 'montage_read', 'craft_read', 'sc_bytes', 'file_read', 'cover_load', 'font_read']);
+const FILES = new Set(['track_audio', 'montage_read', 'sc_bytes', 'file_read', 'cover_load', 'font_read']);
 
 /**
  * Tauri her komutu http://ipc.localhost/<komut> adresine istekle gönderir. Tek bir istek bile düşerse sayfa

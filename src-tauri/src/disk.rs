@@ -210,6 +210,7 @@ pub fn storage_set(
     }
     let _busy = job.begin()?;
     lynx::closed(&app)?;
+    craft::closed(&app)?;
     let from = models(&app)?;
     let to = match &target {
         Some(target) => target.clone(),

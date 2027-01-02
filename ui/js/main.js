@@ -27,7 +27,7 @@ const inStudio = () => web.tabs.active === web.STUDIO;
 /** Sekmeye geri dönünce son açılan şarkı ya da sürümler yerinde dursun. */
 const kept = {};
 
-const crafts = async () => { const craft = await import('./craft.js'); craft.wire(navigate, visit); return craft; };
+const crafts = async () => { const craft = await import('./craft.js'); craft.wire(navigate); return craft; };
 /** Sayfalar ilk açıldıklarında yüklenir; Bounce açılırken yalnızca kütüphane okunur. */
 const PAGES = {
   library: [tx('Kütüphane'), () => library.show(view)],
@@ -35,7 +35,7 @@ const PAGES = {
   shorts: ['Shorts', async () => { const shorts = await import('./shorts.js'); return () => shorts.show(view, kept.shorts, navigate); }],
   beat: ['Beat', async () => { const { beat: wanted } = kept; delete kept.beat; const beat = await import('./beat.js'); return () => beat.show(view, visit, wanted, navigate); }],
   visual: ['Visualizer', async () => { const visual = await import('./visual.js'); return () => visual.show(view, navigate); }],
-  cover: [tx('Kapak'), async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked, mac ? null : async (file) => (await crafts()).send('photocraft', [file])); }],
+  cover: [tx('Kapak'), async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked, mac ? null : async (file) => (await crafts()).send('photocraft', file)); }],
   montage: [tx('Montaj'), async () => { const montage = await import('./montage.js'); return () => montage.show(view); }],
   photocraft: [tx('Fotoğraf'), async () => { const craft = await crafts(); return () => craft.show(view, 'photocraft'); }],
   lightcraft: [tx('Renk'), async () => { const craft = await crafts(); return () => craft.show(view, 'lightcraft'); }],
