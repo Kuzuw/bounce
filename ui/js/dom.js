@@ -200,10 +200,10 @@ export function ago(at) {
   return unit === 'second' ? tx('az önce') : say.format(Math.round(seconds / size), unit);
 }
 
-/** Bir düğmenin altında ya da farenin yanında açılan menü. `items`: [ad, iş] ya da null (çizgi). */
+/** Bir düğmenin altında ya da farenin yanında açılan menü. `items`: [ad, iş, simge?, ipucu?] ya da null (çizgi). */
 export function menu(place, items) {
   document.querySelector('.menu')?.remove();
-  const box = el('div.menu', { role: 'menu', popover: 'auto', ontoggle(event) { if (event.newState === 'closed') box.remove(); } }, items.filter((one) => one !== undefined && one !== false).map((one) => (one ? el('button.quiet', { role: 'menuitem', onclick() { box.hidePopover(); one[1](); } }, one[0]) : el('hr'))));
+  const box = el('div.menu', { role: 'menu', popover: 'auto', ontoggle(event) { if (event.newState === 'closed') box.remove(); } }, items.filter((one) => one !== undefined && one !== false).map((one) => (one ? el('button.quiet', { role: 'menuitem', title: one[3] ?? null, onclick() { box.hidePopover(); one[1](); } }, one[0]) : el('hr'))));
   document.body.append(box);
   box.showPopover();
   const spot = place instanceof Element ? place.getBoundingClientRect() : { left: place.clientX, right: place.clientX, top: place.clientY, bottom: place.clientY };
