@@ -1361,9 +1361,10 @@ def packages():
     if not until(ui, "Boolean(document.querySelector('.wall figure button'))", 90):
         raise RuntimeError("short üretilmedi")
     ui.eval("document.querySelector('.wall figure button').click()")
-    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText === 'Montaja gönder')", 60)
+    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Diğer işlemler')", 60)
     ui.eval("window.__said = []; new MutationObserver(() => __said.push(document.getElementById('toasts').innerText)).observe(document.getElementById('toasts'), { childList: true })")
     began = time.time()
+    click(ui, "Diğer işlemler")
     click(ui, "Montaja gönder")
     said = wait(lambda: next((text for text in ui.eval("__said") if "masada" in text), None), 240, 0.5)
     metrics["montaja_gonderme_sn"] = round(time.time() - began, 1)
