@@ -7,6 +7,9 @@ on:
       kosu:
         description: Kurulumu alınacak derlemenin numarası
         required: true
+      deneme:
+        description: Deneme sürümünün adı (ör. 2.5.0-preview1); boşsa kararlı sürüm çıkar
+        default: ''
 
 permissions:
   contents: write
@@ -26,10 +29,22 @@ jobs:
       - name: Yayınla
         env:
           GH_TOKEN: ${{ github.token }}
+          DENEME: ${{ inputs.deneme }}
         run: |
           surum=$(basename kurulum/*-setup.exe | sed -E 's/^[^_]+_([0-9.]+)_.*/\1/')
           kaynak=$(gh run view "${{ inputs.kosu }}" --json headSha --jq .headSha)
+          dosya=$(ls kurulum/*_"$surum"_*-setup.exe)
+          secenek=(--latest)
+          # Deneme sürümü kimseye kendiliğinden gitmez: uygulama yalnızca son kararlı yayına bakar.
+          # Uygulamanın içindeki numara değişmez, deneyenler kararlı sürüm çıkınca onu alır.
+          if [ -n "$DENEME" ]; then
+            [[ "$DENEME" =~ ^[0-9]+\.[0-9]+\.[0-9]+-preview[0-9]+$ ]] || { echo "Ad 2.5.0-preview1 gibi olmalı"; exit 1; }
+            surum=$DENEME
+            mv "$dosya" "kurulum/Bounce_${surum}_x64-setup.exe"
+            dosya="kurulum/Bounce_${surum}_x64-setup.exe"
+            secenek=(--prerelease --latest=false)
+          fi
           if gh release view "v$surum" > /dev/null 2>&1; then echo "v$surum zaten yayında"; exit 0; fi
-          awk -v baslik="## $surum" '$0 == baslik { acik = 1; next } /^## / { acik = 0 } acik' YENILIKLER.md > notlar.md
+          awk -v baslik="## ${surum%%-*}" '$0 == baslik { acik = 1; next } /^## / { acik = 0 } acik' YENILIKLER.md > notlar.md
           grep -q '[^[:space:]]' notlar.md
-          gh release create "v$surum" kurulum/*_"$surum"_*-setup.exe --target "$kaynak" --title "Bounce $surum" --notes-file notlar.md --latest
+          gh release create "v$surum" "$dosya" --target "$kaynak" --title "Bounce $surum" --notes-file notlar.md "${secenek[@]}"
