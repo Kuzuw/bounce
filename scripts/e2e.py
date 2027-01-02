@@ -829,6 +829,15 @@ def shorts():
         spots.append(ui.eval("parseFloat(document.querySelector('.needle').style.left)"))
     click(ui, "Durdur")
     check("Seçilen bölüm dinleniyor", spots[1] > spots[0] + 1, spots)
+    edges = "[...document.querySelectorAll('.part-range input')].map(i => i.value)"
+    write = lambda index, value: ui.eval(f"(() => {{ const box = document.querySelectorAll('.part-range input')[{index}]; box.value = '{value}'; box.onchange(); }})()")
+    first = ui.eval(edges)[0]
+    write(0, "0:02.3")
+    write(1, "9,7")
+    typed = ui.eval(edges)
+    write(0, first)
+    ui.eval("(() => { const list = document.querySelector('[aria-label=\\"Video süresi\\"]'); list.value = '15'; list.onchange(); })()")
+    check("Shorts bölümü istenen saniyeye ayarlanıyor", typed == ["0:02.3", "0:09.7"], typed)
     ui.eval("delete window.__done")
     ui.eval(
         """void (async () => {
