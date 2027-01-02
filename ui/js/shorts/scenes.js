@@ -302,7 +302,7 @@ export const PACKS = [
   ['gece', tx('Gece sürüşü'), ['yol', 'yagmur', 'tunel', 'sehir']],
   ['karanlik', tx('Karanlık'), ['karga', 'koridor', 'duman', 'firtina', 'ekran']],
   ['ruya', tx('Rüya'), ['deniz', 'cicek', 'su', 'yildiz', 'tren']],
-  ['sahne', 'Sahne', ['konser', 'ates', 'kar', 'duman']],
+  ['sahne', tx('Sahne'), ['konser', 'ates', 'kar', 'duman']],
 ];
 export const sceneName = (id) => SCENES[id]?.[0];
 export const sceneSource = (id) => COMMON + SCENES[id][1] + MAIN;

@@ -1260,6 +1260,8 @@ export default {
   "Uygulama görünümü yok": "No app preview",
   "{0} üstünde": "On {0}",
   "Kısayollar": "Shortcuts",
+  "Klipler": "Clips",
+  "Sahne": "Stage",
   "Sözler uymuyorsa: video ağır akarken her yeni sözde boşluğa bas (T)": "If the lyrics don’t fit: press space at every new word while the video plays slowly (T)",
   "İmlecin olduğu yerden kes (S)": "Cut at the playhead (S)",
   "Görüntüleri karıştır": "Shuffle the footage",

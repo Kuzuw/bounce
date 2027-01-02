@@ -1,6 +1,6 @@
 /** Tek videonun editörü: solda görüntü, sağda yazı, altta zaman çizelgesi. */
 import { tx } from '../words.js';
-import { attempt, el, icon, iconButton, time, toast } from '../dom.js';
+import { attempt, el, icon, iconButton, menu, time, toast } from '../dom.js';
 import { isFull, modeSwitch } from '../mode.js';
 import { openTap } from '../tap.js';
 import { fontAdd, fontSelect, myFonts, removeFont } from '../typefaces.js';
@@ -212,7 +212,7 @@ export function openEditor(host) {
             el('button', { ariaPressed: Boolean(cut.flip), onclick: () => { change({ cuts: cuts.map((one, i) => (i === index ? { ...one, flip: !one.flip } : one)) }); drawVideo(); } }, tx('Aynala'))),
           clip && !clip.still && !clip.span && slideShot(index, clip.scene ? 20 : 3),
           clip?.span && lipShift(clip)),
-        ...section('Klipler', el('p.dim.small', {}, cut ? tx('Tıkladığın görüntü seçili kesime girer.') : tx('Tıkla: imlecin olduğu kesime girer. Şeride de sürükleyebilirsin.')),
+        ...section(tx('Klipler'), el('p.dim.small', {}, cut ? tx('Tıkladığın görüntü seçili kesime girer.') : tx('Tıkla: imlecin olduğu kesime girer. Şeride de sürükleyebilirsin.')),
           el('div.shots', {}, shots().map(shotButton))),
         ...section(tx('Paket'), packs()),
         ...section(tx('Kesim hızı'), pace()),
@@ -395,7 +395,7 @@ export function openEditor(host) {
     put(40, 2070 - shape.bottom, 520, 28);
   }
   const title = el('input.title', { value: version().name ?? '', placeholder: tx('Videonun adı'), ariaLabel: tx('Videonun adı'), maxLength: 80, oninput() { change({ name: this.value }, 'ad'); } });
-  const undo = iconButton('undo', 'Geri al (Ctrl+Z)', () => step(past, future)), redo = iconButton('redo', 'Yinele (Ctrl+Y)', () => step(future, past));
+  const undo = iconButton('undo', tx('Geri al (Ctrl+Z)'), () => step(past, future)), redo = iconButton('redo', tx('Yinele (Ctrl+Y)'), () => step(future, past));
   const trash = iconButton('trash', tx('Seçileni sil (Delete)'), () => lanes.removePicked());
   const clock = el('span.clock');
   const zoom = el('input', { type: 'range', min: 0, max: 3, step: 0.1, value: 0, ariaLabel: tx('Zaman çizelgesi yakınlığı'), oninput() { lanes.setZoom(2 ** Number(this.value)); } });
@@ -417,6 +417,12 @@ export function openEditor(host) {
     const own = version();
     host.all(Object.fromEntries(STYLE.map((key) => [key, structuredClone(own[key])])));
   }
+  // Her videoda bir kez gereken işler; üst satırda yalnız kaydetmek durur.
+  const more = [
+    [tx('Görünümü hepsine ver'), shareStyle, null, tx('Yazı, renk, kadraj ve efektler bütün videolara geçer; kesimler ve görüntüler aynı kalır')],
+    [tx('Çoğalt'), host.duplicate, null, tx('Aynısından bir tane daha (Ctrl+D)')],
+    [tx('Montaja gönder'), host.montage, null, tx('Kesimler, şarkı ve sözler ayrı ayrı montaj masasına dizilir')],
+  ];
   const table = [
     el('div.row', {}, host.playButton, clock, el('button', { onclick: openTapping, title: tx('Sözler uymuyorsa: video ağır akarken her yeni sözde boşluğa bas (T)') }, tx('Sözleri boşlukla oturt')), el('span.grow'), undo, redo, el('span.gap'),
       iconButton('split', tx('İmlecin olduğu yerden kes (S)'), () => lanes.splitAt(host.now())), trash, iconButton('dice', tx('Görüntüleri karıştır'), () => reshuffle()),
@@ -427,7 +433,7 @@ export function openEditor(host) {
   const studio = el(`div.studio${open.focus ? '.focus' : ''}`, {},
     el('div.row.studio-top', {}, el('button', { onclick: host.close }, tx('Bütün videolar')), title, el('span.grow'),
       iconButton('help', tx('Kısayollar'), showHelp), iconButton('panels', tx('Panelleri gizle ya da göster'), () => { open.focus = studio.classList.toggle('focus'); }), mode,
-      el('button', { onclick: shareStyle, title: tx('Yazı, renk, kadraj ve efektler bütün videolara geçer; kesimler ve görüntüler aynı kalır') }, tx('Görünümü hepsine ver')), el('button', { onclick: host.duplicate, title: tx('Aynısından bir tane daha (Ctrl+D)') }, tx('Çoğalt')), el('button', { onclick: host.montage, title: tx('Kesimler, şarkı ve sözler ayrı ayrı montaj masasına dizilir') }, tx('Montaja gönder')), el('button.main', { onclick: host.save }, tx('Videoyu kaydet'))),
+      el('button.opens', { onclick() { menu(this, more); } }, tx('Diğer işlemler'), icon('down')), el('button.main', { onclick: host.save }, tx('Videoyu kaydet'))),
     left,
     el('div.studio-middle', {}, phone, el('div.row', {}, apps, iconButton('full', tx('Tam ekran'), () => attempt(() => (document.fullscreenElement ? document.exitFullscreen() : phone.requestFullscreen()))))),
     right,
