@@ -28,5 +28,5 @@ jobs:
         if: always()
         shell: bash
         run: |
-          cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "engine $RUN"
+          cd sonuc && git init -q && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "engine $RUN"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/engine-results
