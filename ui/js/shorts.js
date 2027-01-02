@@ -17,9 +17,11 @@ import { filmOf, makeTheatre } from './shorts/footage.js';
 import { hitsIn, pulsesOf } from './shorts/hits.js';
 import * as reel from './shorts/reel.js';
 import { EDITS, FRAMINGS, LOOKS, stageFor } from './shorts/look.js';
+import { PLAIN, isPlain, mixdown } from './shorts/mix.js';
 import * as packs from './shorts/packs.js';
 import { PACES, beatsOf, makeBatch, placeText, planCuts, random, startOn, variety } from './shorts/plan.js';
 import { drawFrame, exportVersion } from './shorts/render.js';
+import { soundChips, soundSliders } from './shorts/sound.js';
 import * as store from './shorts/store.js';
 import { RECIPES, dropOf, hookText } from './shorts/viral.js';
 import { openWall } from './shorts/wall.js';
@@ -45,6 +47,8 @@ if (!saved.akici) options = { ...options, edits: [...new Set([...options.edits.f
 let versions = [], track, part, project, label = '', editing = null, seed = 1;
 /** Açık çalışma: { id, name }. Videolar üretildiği andan beri kendiliğinden saklanır. */
 let work = null;
+/** Ses ayarı çalışmanındır: bütün videolar aynı sesi kullanır. */
+let mix = PLAIN;
 const chosen = new Set();
 /** Kaydedilen videoların işi; sayfadan çıkınca da sürer. */
 let saving = null;
@@ -76,6 +80,7 @@ export function show(view, picked, navigate = () => {}) {
     label = '';
     versions = [];
     work = null;
+    mix = PLAIN;
     chosen.clear();
     editing = null;
     setPart(next.analysis.highlight_15?.start ?? 0);
@@ -109,8 +114,10 @@ export function show(view, picked, navigate = () => {}) {
     const { seconds } = track.analysis;
     const { beat } = beatsOf(track.analysis, { start: 0, end: 4 }), bar = beat * 4;
     // Döngü: bölüm tam ölçü sayısı kadar sürer, video başa dönünce şarkı kesilmeden akar.
-    const whole = options.loop && track.analysis.tempo?.confidence > 0.25 ? Math.max(1, Math.round(options.seconds / bar)) * bar : options.seconds;
-    const length = Math.min(whole <= seconds ? whole : options.seconds, seconds);
+    // Seçilen süre videonundur; yavaşlatılan videoya şarkının daha azı sığar.
+    const wanted = options.seconds * mix.speed;
+    const whole = options.loop && track.analysis.tempo?.confidence > 0.25 ? Math.max(1, Math.round(wanted / bar)) * bar : wanted;
+    const length = Math.min(whole <= seconds ? whole : wanted, seconds);
     const near = buffer ? startOn(start, hitsIn(buffer, { start: 0, end: seconds })) : start;
     part = { start: Math.min(Math.max(0, near), seconds - length), end: 0 };
     part.end = part.start + length;
@@ -132,14 +139,14 @@ export function show(view, picked, navigate = () => {}) {
   const signed = (pool) => { pool.clips.forEach((clip) => { if (!clip.scene) clip.segments.forEach(sign); }); return pool.clips; };
   function keep() {
     if (!work || !versions.length) return;
-    store.keepWork({ ...work, path: track.path, song: track.name, part, label, text: options.text, seconds: options.seconds, versions });
+    store.keepWork({ ...work, path: track.path, song: track.name, part, label, text: options.text, seconds: options.seconds, mix, versions });
   }
   function refreshScene() {
     const rhythm = track ? beatsOf(track.analysis, part) : { beat: 0.5, beats: [] };
     const sung = track ? linesIn(part.start, part.end) : [];
     const hits = part ? hitsIn(buffer, part) : [];
     scene = {
-      part, buffer, label, sung: sung.length > 0, beats: rhythm.beats, hits, ...(hits.length && { pulses: pulsesOf(hits) }), drop: track && part ? dropOf(track.analysis, part, hits) : null,
+      part, buffer, label, mix, loop: options.loop, sung: sung.length > 0, beats: rhythm.beats, hits, ...(hits.length && { pulses: pulsesOf(hits) }), drop: track && part ? dropOf(track.analysis, part, hits) : null,
       ...(options.loop && { fade: { in: 0, out: 0.006 } }), ...(buffer && { sound: { data: buffer.getChannelData(0), rate: buffer.sampleRate } }),
       song: { title: track ? baseName(track.name) : '', artist: options.artist ?? '', cover: art, seconds: track?.analysis?.seconds ?? 0 },
       language: sung.length ? project.lyrics.language : 'tr',
@@ -170,19 +177,35 @@ export function show(view, picked, navigate = () => {}) {
   }
 
   // --- Çalma: bütün videolar aynı anı gösterir ---
-  function start() {
+  /** Çalınacak ses, dosyaya girecek olanın kendisidir; ayar ya da bölüm değişince yeniden hazırlanır. */
+  let mixed = {}, wish = 0;
+  const mixKey = () => JSON.stringify([track.path, part, mix, options.loop]);
+  function mixing() {
+    const key = mixKey();
+    if (mixed.key !== key) {
+      const mine = mixed = { key };
+      mine.ready = mixdown(scene).then((sound) => { mine.sound = sound; return true; }, (error) => { if (mixed === mine) mixed = {}; throw error; });
+    }
+    return mixed.ready;
+  }
+  async function start() {
     if (!buffer || playing) return;
-    const ctx = context();
-    const source = new AudioBufferSourceNode(ctx, { buffer });
+    const mine = ++wish;
+    if (mixed.key !== mixKey() || !mixed.sound) {
+      if (await attempt(mixing) && mine === wish && !closed) start();
+      return;
+    }
+    const ctx = context(), { speed } = mix;
+    const source = new AudioBufferSourceNode(ctx, { buffer: mixed.sound });
     const volume = new GainNode(ctx);
     source.connect(volume).connect(ctx.destination);
     const length = part.end - part.start;
     if (position >= length - 0.05) position = 0;
-    const begun = ctx.currentTime + 0.04 - position;
-    source.start(ctx.currentTime + 0.04, part.start + position, length - position);
+    const begun = ctx.currentTime + 0.04 - position / speed;
+    source.start(ctx.currentTime + 0.04, position / speed);
     const handle = {
       // Görüntü ekrana bir kare sonra düşer.
-      get now() { return Math.min(length, Math.max(0, heard(ctx) - begun + 0.008)); },
+      get now() { return Math.min(length, Math.max(0, (heard(ctx) - begun + 0.008) * speed)); },
       stop() {
         if (playing !== handle) return;
         position = handle.now;
@@ -222,7 +245,25 @@ export function show(view, picked, navigate = () => {}) {
       return handle;
     },
   };
-  const stop = () => playing?.stop();
+  const stop = () => { wish++; playing?.stop(); };
+  const sounding = {
+    mix: () => mix, length: () => part.end - part.start,
+    setMix(values) {
+      const next = { ...mix, ...values };
+      if (Object.keys(next).every((key) => next[key] === mix[key])) return;
+      const paced = next.speed !== mix.speed;
+      mix = next;
+      // Video üretildiyse bölüm yerinde kalır, kesimler ve sözler bozulmaz.
+      if (paced && !versions.length) { setPart(part.start); drawWave(); range.textContent = `${time(part.start, 1)} – ${time(part.end, 1)}`; } else scene = { ...scene, mix };
+      keep();
+      clearTimeout(sounding.later);
+      // Çalarken değişen ayar, yeni ses hazır olunca kaldığı yerden duyulur.
+      sounding.later = setTimeout(async () => {
+        if (!playing || playing.once || closed || !await attempt(mixing)) return;
+        if (playing && !playing.once && !closed) { stop(); start(); }
+      }, 120);
+    },
+  };
   const toggle = () => (playing ? stop() : start());
   function tick(at) {
     if (!playing || closed) return;
@@ -590,13 +631,13 @@ export function show(view, picked, navigate = () => {}) {
   };
   const range = el('span.dim');
 
-  let styling = false;
+  let styling = false, tuning = false;
   function drawSide() {
     if (closed) return;
     const list = songs();
     const words = scene.lines.flat().length;
     range.textContent = part ? `${time(part.start, 1)} – ${time(part.end, 1)}` : '';
-    const top = side.scrollTop;
+    const top = side.scrollTop, sounds = soundChips(sounding, drawSide);
     side.replaceChildren(...[
       el('h2', {}, tx('1. Şarkı')),
       el('select', { ariaLabel: tx('Şarkı'), onchange() { choose(library.find(this.value)); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name))),
@@ -622,6 +663,9 @@ export function show(view, picked, navigate = () => {}) {
       el('input', { value: options.artist ?? '', placeholder: tx('Sanatçı adın (müzik kartında görünür)'), ariaLabel: tx('Sanatçı adı'), maxLength: 40, oninput() { options = { ...options, artist: this.value }; scene.song.artist = this.value; remember(); if (!playing) drawAll(); } }),
       el('input', { value: label, placeholder: tx('Görüntünün üstünde sabit cümle'), ariaLabel: tx('Üstte sabit yazı'), maxLength: 90, oninput() { label = this.value; scene.label = label; keep(); if (!playing) drawAll(); } }),
       ...GROUPS.flatMap(([key, name, all]) => [el('h2', {}, name), chips(key, all)]))),
+      el('h2', {}, tx('5. Ses')),
+      sounds,
+      el('details', { open: tuning, ontoggle() { tuning = this.open; } }, el('summary', {}, tx('Ses ayarları')), el('div.styles', {}, soundSliders(sounding, drawSide, sounds))),
       el('div.produce', {}, el('label.slider', {}, tx('Kaç video'), el('input', { type: 'range', min: 1, max: 24, value: options.count, oninput() { options = { ...options, count: Number(this.value) }; this.nextSibling.textContent = this.value; } }), el('output', {}, options.count)),
         el(versions.length ? 'button' : 'button.main', { onclick: produce, disabled: !buffer }, versions.length ? tx('Baştan üret') : tx('Videoları üret'))),
     ].filter(Boolean));
@@ -701,6 +745,7 @@ export function show(view, picked, navigate = () => {}) {
     options = { ...options, seconds: one.seconds ?? options.seconds, text: one.text ?? options.text };
     await choose(song);
     if (closed || track !== song) return;
+    mix = { ...PLAIN, ...one.mix };
     setPart(one.part.start);
     part.end = one.part.end;
     label = one.label ?? '';
@@ -724,7 +769,7 @@ export function show(view, picked, navigate = () => {}) {
       if (!playing) drawAll();
     };
     studio = openEditor({
-      stage, part, analysis: track.analysis, gap: () => options.gap, playButton, seek,
+      ...sounding, stage, part, analysis: track.analysis, gap: () => options.gap, playButton, seek,
       get: current, update: replace, scene: () => scene, clips: everyClip, poolOf,
       lines: () => (fromSong ? scene.lines : current().lines ?? scene.lines),
       setLines(lines) { if (fromSong) setSongLines(lines); else replace({ ...current(), lines }); if (!playing) drawAll(); },
@@ -743,6 +788,7 @@ export function show(view, picked, navigate = () => {}) {
           lines: current().caption === 'yok' ? [] : fromSong ? scene.lines : current().lines ?? scene.lines, beats: scene.beats.filter((beat) => beat.bar).map((beat) => beat.at),
         });
         navigate('montage');
+        if (!isPlain(mix)) toast(tx('Ses ayarları montaja geçmez, şarkı olduğu gibi gider'));
       },
       duplicate() {
         const copy = { ...structuredClone(current()), id: Math.floor(Math.random() * 2 ** 31), name: tx`${current().name || `short ${versions.indexOf(current()) + 1}`} kopya` };
