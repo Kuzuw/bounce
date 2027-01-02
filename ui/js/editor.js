@@ -1,7 +1,7 @@
 import { tx } from './words.js';
 import { clipLength, context, load, playClips, release, totalLength } from './audio.js';
 import { call } from './backend.js';
-import { accent, attempt, bpmName, clearToast, el, icon, iconButton, keyColor, keyName, lufsName, surface, time, toast } from './dom.js';
+import { accent, attempt, bpmName, clearToast, el, icon, iconButton, keyColor, keyName, lufsName, menu, surface, time, toast } from './dom.js';
 import { soundPanel } from './editor-sound.js';
 import * as lyrics from './lyrics.js';
 import { openExport } from './export.js';
@@ -58,8 +58,8 @@ function createEditor(view, track) {
   const scroller = el('input.wave-scroll', { type: 'range', min: 0, max: 1, step: 'any', value: 0, ariaLabel: tx('Dalga formunda kaydır'), oninput() { offset = Number(scroller.value) * hidden(); draw(); } });
   const clock = el('span', {}, '0:00.0');
   const playButton = el('button.play', { ariaLabel: tx('Çal'), onclick: toggle }, icon('play'));
-  const undoButton = el('button', { onclick: () => travel(undo, redo), title: 'Ctrl+Z' }, tx('Geri al'));
-  const redoButton = el('button', { onclick: () => travel(redo, undo), title: 'Ctrl+Y' }, tx('Yinele'));
+  const undoButton = iconButton('undo', tx('Geri al (Ctrl+Z)'), () => travel(undo, redo));
+  const redoButton = iconButton('redo', tx('Yinele (Ctrl+Y)'), () => travel(redo, undo));
   const snap = el('input', { type: 'checkbox', checked: analysis?.tempo?.confidence > 0.25, onchange: () => draw() });
   const loopButton = el('button', { ariaPressed: 'false', title: tx('Seçtiğin yer, seçim yoksa bütün şarkı döner (L)'), onclick: toggleLoop }, tx('Döngü'));
   const inspector = el('div.panel');
@@ -609,17 +609,17 @@ function createEditor(view, track) {
       applySound(sound);
     },
   });
-  const buttons = auto.map(([name, run]) => el('button', { onclick: run, disabled: true }, name));
+  const autoButton = el('button.opens', { disabled: true, onclick() { menu(this, auto); } }, tx('Otomatik kes'), icon('down'));
+  const splitButton = el('button.opens', { title: tx('Kesimlerden bağımsız, şarkının tamamı ayrılır; her parça ayrı dosya olur.'), onclick() { menu(this, [[tx('Vokali ayır'), () => exportStems(track, splitting)], [tx('Dört parçaya ayır'), () => exportStems(track, splitting, 'four')]]); } }, tx('Parçalarına ayır'), icon('down'));
   const splitting = el('span.row');
   resumeStems(track, splitting);
   const exportButton = el('button.main', { onclick: exportSong, disabled: true }, tx('Dışa aktar'));
   view.replaceChildren(el('section.page', {},
     el('div.head', {}, el('h1', {}, track.name), status, el('span.grow'), undoButton, redoButton, exportButton),
-    el('div.tools', {}, el('span.dim', {}, tx('Otomatik:')), buttons, el('span.gap'),
+    el('div.tools', {}, autoButton,
       el('button', { onclick: () => change(timeline.split(project.clips, snapped(playhead))), title: 'S' }, tx('Buradan böl')),
       el('button', { onclick: () => { picked = null; remember(); apply({ clips: timeline.whole(buffer?.duration ?? total()), sound: null }); } }, tx('Baştan başla')),
-      el('span.gap'), el('button', { onclick: () => exportStems(track, splitting), title: tx('Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının tamamı ayrılır.') }, tx('Vokali ayır')),
-      el('button', { onclick: () => exportStems(track, splitting, 'four'), title: tx('Vokal, davul, bas ve melodi dört ayrı dosya olur; üst üste koyunca şarkının kendisi çıkar.') }, tx('Dört parçaya ayır')), splitting),
+      el('span.gap'), splitButton, splitting),
     el('div', {}, el('div.wave', {}, canvas, head), scroller),
     el('div.row', {}, playButton, clock, loopButton, el('span.grow'), iconButton('smaller', tx('Uzaklaş'), () => zoomBy(1 / 1.5)), iconButton('larger', tx('Yakınlaş (Ctrl ve fare tekerleği)'), () => zoomBy(1.5)), el('label.row', {}, snap, tx('Vuruşa yapış'))),
     el('div.editor-lower', {}, words.element, el('div.editor-side', {}, tuning.element, inspector))));
@@ -635,7 +635,7 @@ function createEditor(view, track) {
     peaks = measurePeaks(buffer);
     const clips = saved?.clips?.filter((clip) => clip.end <= buffer.duration + 0.01 && clip.end > clip.start);
     project = { clips: clips?.length ? clips : timeline.whole(buffer.duration), lyrics: saved?.lyrics ?? null, sound: soundOf(saved?.sound) };
-    for (const button of [...(analysis ? buttons : []), exportButton]) button.disabled = false;
+    for (const button of [...(analysis ? [autoButton] : []), exportButton]) button.disabled = false;
     refresh();
   }).finally(() => { status.textContent = ''; });
 

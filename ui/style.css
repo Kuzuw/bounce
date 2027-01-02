@@ -45,6 +45,8 @@ h2 { font-size: 14px; font-weight: 600; }
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; align-items: center; gap: 8px; }
 .wrap { flex-wrap: wrap; }
+/* Yan yana düğmeler satırı eşit doldurur, sona tek düğme sarkmaz */
+.even > button { flex: 1 1 auto; padding-inline: 8px; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
@@ -79,21 +81,28 @@ hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 7px; background: none; font-size: 18px; font-weight: 600; font-stretch: 85%; }
 .brand:hover:not(:disabled) { background: none; }
 .brand svg { width: 19px; height: 19px; color: var(--dim); }
-.tabs { display: grid; gap: 14px; align-content: start; }
+.tabs { display: grid; gap: 10px; align-content: start; }
 #tabs { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .tab-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
-.tab-group h2 { padding: 0 10px 4px; color: var(--dim); font-size: 12.5px; font-weight: 400; }
 .tabs button { display: flex; align-items: center; gap: 10px; width: 100%; height: calc(34px * var(--dense)); padding: 0 10px; background: none; color: var(--dim); text-align: left; }
 .tabs button span { overflow: hidden; text-overflow: ellipsis; }
 .tabs button:hover { color: var(--text); }
+/* Bölüm başlığı; tıklayınca kapanır, açık sayfa ve üstünde çalışılan şarkı yine görünür */
+.tabs .group-name { height: 24px; justify-content: space-between; font-size: 12.5px; }
+.group-name svg { width: 14px; height: 14px; opacity: 0; }
+.group-name:is(:hover, :focus-visible) svg, .shut .group-name svg { opacity: 1; }
+.shut .group-name svg { transform: rotate(-90deg); }
+.rail:not(.folded) .shut > button:not(.group-name, [aria-current="page"]) { display: none; }
+.folded .tabs .group-name { display: none; }
 .tabs button[aria-current="page"] { color: var(--text); background: var(--hover); font-weight: 600; }
 .tabs button[aria-current="page"] svg { color: var(--vivid); }
 .rail.folded { width: 56px; }
-.folded .brand span, .folded .tabs button span, .folded .tab-group h2, .folded .job > .dim, .folded .job span { display: none; }
+.folded .brand span, .folded .tabs button span, .folded .job > .dim, .folded .job span { display: none; }
 .folded .tabs button { justify-content: center; padding: 0; }
-.folded .tab-group + .tab-group { padding-top: 13px; border-top: 1px solid var(--line); }
+.folded .tab-group + .tab-group { padding-top: 10px; border-top: 1px solid var(--line); }
 .site-tab { position: relative; }
-.site-tab.live > button:first-child { padding-right: 34px; }
+.site-tab.live:is(:hover, :focus-within) > button:first-child { padding-right: 34px; }
+.site-tab:not(:hover, :focus-within) .icon { opacity: 0; }
 .site-tab .icon { position: absolute; right: 4px; top: calc(50% - 13px); width: 26px; height: 26px; padding: 0; justify-content: center; }
 .site-tab .icon:hover { background: var(--line); }
 /* Dar menüde kapatma, sitenin kendi çubuğunda ve sağ tıkta durur; açık olan nokta ile belli olur */
@@ -101,8 +110,18 @@ hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .folded .site-tab.live > button:first-child { padding: 0; }
 .folded .site-tab.live::after { content: ''; position: absolute; right: 5px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--vivid); }
 /* Üstünde çalışılan şarkı, kütüphanenin altında içeriden durur */
-.work > button:first-child { padding-left: 22px; }
+.work > button:first-child { padding-left: 20px; }
 .folded .work > button:first-child { padding: 0; }
+/* Alçak pencerede de bütün sayfalar kaydırmadan görünsün */
+@media (max-height: 800px) {
+  .rail { gap: 4px; padding-block: 6px; }
+  .brand { height: 36px; }
+  .rail .tabs { gap: 9px; }
+  .rail .tabs button { height: calc(30px * var(--dense)); }
+  .rail .tabs .group-name { height: 22px; }
+  .folded .tab-group + .tab-group { padding-top: 6px; }
+}
+@media (max-height: 700px) { .rail .tabs { gap: 5px; } .rail .tabs button { height: calc(27px * var(--dense)); } .rail .tabs .group-name { height: 20px; } }
 .group-head { display: flex; align-items: center; justify-content: space-between; }
 .group-head h2 { padding-bottom: 0; }
 .tabs .group-head .icon { width: 26px; height: 26px; padding: 0; margin-right: 4px; justify-content: center; }
@@ -214,7 +233,7 @@ hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .play.small { width: 32px; height: 32px; }
 .play:hover:not(:disabled) { background: var(--lime); filter: brightness(1.1); }
 
-.wave { position: relative; height: 240px; border-radius: var(--radius); background: var(--well); overflow: hidden; flex: none; }
+.wave { position: relative; height: clamp(150px, 27vh, 240px); border-radius: var(--radius); background: var(--well); overflow: hidden; flex: none; }
 .wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: text; }
 .playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--lime); pointer-events: none; will-change: transform; }
 .wave-scroll { width: 100%; }
@@ -222,7 +241,8 @@ hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .tools { gap: 2px; }
 .tools button { padding: 0 9px; background: none; }
 .tools button:hover:not(:disabled) { background: var(--raised); }
-.tools > .dim { margin-right: 4px; }
+.opens { display: inline-flex; align-items: center; gap: 6px; }
+.opens svg { width: 14px; height: 14px; }
 .tools .gap { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
 .editor-lower { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
 .editor-side { min-height: 0; display: grid; grid-template-columns: 270px 260px; gap: 24px; }
@@ -263,7 +283,10 @@ progress { width: 100%; height: 6px; accent-color: var(--vivid); }
 .stage { min-width: 0; min-height: 0; padding: 20px; background: var(--rail); }
 .fit { height: 100%; display: grid; place-items: center; container-type: size; }
 .stage canvas { display: block; width: min(100cqw, 100cqh); aspect-ratio: 1; touch-action: none; cursor: move; box-shadow: 0 0 0 1px var(--line); }
-.cover aside { border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.cover aside { border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.cover aside > * { flex: none; }
+.cover aside > button { align-self: start; }
+.cover aside > .produce { margin-top: auto; }
 .layers { display: grid; gap: 2px; }
 .layers button { text-align: left; overflow: hidden; text-overflow: ellipsis; border-color: transparent; background: none; }
 .layers button[aria-pressed="true"] { background: var(--hover); }
@@ -275,7 +298,7 @@ progress { width: 100%; height: 6px; accent-color: var(--vivid); }
 .shorts { flex: 1; min-height: 0; display: grid; grid-template-columns: 310px minmax(0, 1fr); }
 .shorts > aside { overflow-y: auto; padding: 16px; border-right: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
 .shorts > aside h2 { margin-top: 8px; }
-.produce { position: sticky; bottom: -16px; display: grid; gap: 10px; margin: 6px -16px -16px; padding: 12px 16px 16px; background: var(--ink); border-top: 1px solid var(--line); }
+.produce { position: sticky; z-index: 1; bottom: -16px; display: grid; gap: 10px; margin: 6px -16px -16px; padding: 12px 16px 16px; background: var(--ink); border-top: 1px solid var(--line); }
 .wave-box { position: relative; }
 .wave-box canvas { display: block; width: 100%; height: 48px; cursor: grab; touch-action: none; }
 .part-range { display: flex; align-items: center; gap: 3px; flex: none; color: var(--dim); }
@@ -372,6 +395,11 @@ dialog::backdrop { background: #000b; }
 .list-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
 #toasts { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; z-index: 9; }
+/* Bildirim sayfanın ortasında durur: menüyü, seçim çubuğunu ve yan paneldeki düğmeleri örtmez */
+body[data-front="studio"] #toasts { left: calc(50% + 94px); }
+body[data-front="studio"]:has(.rail.folded) #toasts { left: calc(50% + 28px); }
+body:has(.selection:not([hidden])):has(#player:not([hidden])) #toasts { bottom: 150px; }
+body[data-front="studio"]:has(.shorts:not(.wide) > aside) #toasts { left: calc(50% + 249px); }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 420px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--hover); box-shadow: 0 8px 24px #0008; }
 .toast.error { border-color: var(--warn); }
 
@@ -601,6 +629,7 @@ textarea.code { width: 100%; }
 dialog.small { width: min(460px, 92vw); }
 .switch { display: inline-flex; flex: none; align-self: start; padding: 3px; border-radius: calc(var(--radius) + 3px); background: var(--raised); }
 .row > .switch, .head > .switch { align-self: center; }
+.settings > .switch { justify-self: start; }
 .switch button { height: 28px; padding: 0 14px; background: none; color: var(--dim); }
 .switch button:hover:not(:disabled) { background: none; color: var(--text); }
 .switch button[aria-pressed="true"] { background: var(--ink); color: var(--text); font-weight: 600; box-shadow: none; }
@@ -832,6 +861,7 @@ html { scrollbar-color: color-mix(in srgb, var(--dim) 45%, transparent) transpar
 /* İndirici */
 .grab-grid { margin-bottom: 28px; }
 .grab-grid form { display: grid; gap: 12px; }
+.grab-grid { padding: 2px; }
 .grab b, .look b { font-weight: 550; }
 .look { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
 .look[hidden] { display: none; }

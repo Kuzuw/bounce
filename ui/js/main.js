@@ -56,6 +56,11 @@ const WORK = {
 };
 
 const arranged = () => { const { order, hidden } = theme.arrange(Object.keys(PAGES)); return [order.filter((id) => !hidden.includes(id)), order.filter((id) => hidden.includes(id))]; };
+/** Menüde kapatılmış bölümler; dar menüde başlık olmadığı için hepsi açık durur. */
+const shut = new Set(JSON.parse(localStorage.getItem('kapali-bolumler') ?? '[]'));
+function groupName(id, name) {
+  return el('button.group-name', { ariaExpanded: String(!shut.has(id)), onclick() { if (!shut.delete(id)) shut.add(id); localStorage.setItem('kapali-bolumler', JSON.stringify([...shut])); drawTabs(); menuBox.querySelector(`[data-group="${id}"] .group-name`)?.focus({ focusVisible: false }); } }, el('span', {}, name), icon('down'));
+}
 
 const tab = (name, picture, current, onclick, props = {}) => el('button', { onclick, title: name, 'aria-current': current ? 'page' : null, ...props }, icon(picture), el('span', {}, name));
 /** Açık şarkı ya da karşılaştırma; çarpısı onu bırakır. */
@@ -70,8 +75,12 @@ function drawTabs() {
   const wide = localStorage.getItem('daha') === '1' || rest.includes(page);
   const works = Object.keys(WORK).filter((id) => kept[id]).map(workTab);
   const more = el('button.more-pages', { title: tx('Daha fazla'), ariaExpanded: String(wide), onclick() { localStorage.setItem('daha', wide ? '0' : '1'); if (wide && rest.includes(page)) navigate('library'); else drawTabs(); } }, icon(wide ? 'up' : 'down'), el('span', {}, wide ? tx('Daha az') : tx('Daha fazla')));
-  menuBox.replaceChildren(
-    el('div.tab-group', { role: 'group', ariaLabel: tx('Sayfalar') }, visible.flatMap((id) => (id === 'library' ? [pageTab(id), ...works] : [pageTab(id)])), !visible.includes('library') && works, rest.length > 0 && [wide && rest.map(pageTab), more].flat()));
+  const groups = theme.grouped(visible).map(([id, name, pages]) => el(`div.tab-group${shut.has(id) ? '.shut' : ''}`, { role: 'group', ariaLabel: name, 'data-group': id }, groupName(id, name), pages.flatMap((one) => (one === 'library' ? [pageTab(one), ...works] : [pageTab(one)]))));
+  const top = menuBox.scrollTop;
+  menuBox.replaceChildren(...[
+    !visible.includes('library') && works.length > 0 && el('div.tab-group', { role: 'group', ariaLabel: tx('Açık şarkılar') }, works), ...groups,
+    rest.length > 0 && el('div.tab-group', { role: 'group', ariaLabel: tx('Daha fazla') }, wide && rest.map(pageTab), more)].filter(Boolean));
+  menuBox.scrollTop = top;
   document.getElementById('rail-end').replaceChildren(tab(tx('Ayarlar'), 'settings', page === 'gorunum', () => navigate('gorunum'), { id: 'look' }), iconButton('flag', tx('Sorun bildir'), () => diary.openReport()));
 }
 

@@ -152,7 +152,7 @@ function row(track) {
   const line = el('tr', { onclick(event) { if (!event.target.closest('button, input')) { focus = track.path; drawSide(); } }, ondblclick: () => open('editor', track), oncontextmenu(event) { event.preventDefault(); menu(event, choices(track)); } },
     el('td.pick', {}, check),
     el('td.face', {}, tile),
-    el('td.name', { title: track.path }, el('div', {}, track.name, fresh.has(track.path) && el('span.new', {}, 'yeni')), el('div.dim', {}, track.folder)),
+    el('td.name', { title: track.path }, el('div', {}, track.name, fresh.has(track.path) && el('span.new', {}, tx('yeni'))), el('div.dim', {}, track.folder)),
     error ? el('td.warn', { colSpan: 3, title: error }, error)
       : [
           el('td.wide', {}, canvas),
