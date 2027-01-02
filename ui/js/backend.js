@@ -18,10 +18,10 @@ function broke(name, error) {
 export const onSlow = (handler) => { tell = handler; if (slow) handler(slow); };
 
 const HOME = /^(?:https?:\/\/ipc\.|ipc:\/\/)localhost\//;
-const send = window.fetch.bind(window);
+const send = globalThis.fetch.bind(globalThis);
 /** Uzantıların süzgeçleri komut adına takılmasın diye adın her harfi %XX yazılır; Tauri Rust'ta çözer. Mac'te uzantı yok, orada düz gider. */
 const hidden = (home, name) => (home.startsWith('ipc:') ? home + encodeURIComponent(name) : home + Array.from(new TextEncoder().encode(name), (byte) => `%${byte.toString(16).padStart(2, '0')}`).join(''));
-window.fetch = async (address, options) => {
+globalThis.fetch = async (address, options) => {
   const home = typeof address === 'string' && HOME.exec(address)?.[0];
   if (!home) return send(address, options);
   const name = decodeURIComponent(address.slice(home.length));

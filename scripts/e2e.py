@@ -710,6 +710,28 @@ FRAMES = """
 """
 
 
+SHOTS = """
+(async () => {
+  const [{ JOBS }, { lang }] = await Promise.all(['shorts/atolye', 'words'].map(name => import(`/js/${name}.js`)));
+  // Dosyasız film: her kareyi `paint(g, saniye)` çizer.
+  const film = (seconds, paint) => {
+    const fps = 30, width = 320, height = 180, sheet = new OffscreenCanvas(width, height), g = sheet.getContext('2d');
+    const show = (n, use) => { if (n >= seconds * fps) return null; paint(g, n / fps); return use({ timestamp: n / fps, draw: (to, ...place) => to.drawImage(sheet, ...(place.length === 4 ? [0, 0, width, height, ...place] : place)) }); };
+    return { fps, width, height, seconds, key: async time => Math.floor(time), strand: start => ({
+      frame: async (n, use) => show(Math.round(start * fps) + n, one => use(one, n)), at: async (time, use) => show(Math.floor(time * fps + 0.01), use), close() {} }) };
+  };
+  const room = (g, t) => { g.fillStyle = '#302a26'; g.fillRect(0, 0, 320, 180); g.fillStyle = '#a07a60'; g.fillRect(140 + 25 * Math.sin(t * 2.1), 50, 45, 110); };
+  const quick = every => (g, t) => { const n = Math.floor(t / every); g.fillStyle = `hsl(${n * 137 % 360} 80% 50%)`; g.fillRect(0, 0, 320, 180); g.fillStyle = `hsl(${n * 71 % 360} 70% 30%)`; g.fillRect((n * 53 + t * 90) % 220, 20, 100, 130); };
+  const count = async paint => (await JOBS.split(film(60, paint), { want: 10, trim: false, calm: false, seed: 1 }, () => {}, () => false)).shots.length;
+  const edited = paint => JOBS.edited(film(60, paint), {}, () => {}, () => false);
+  const worker = new Worker('/js/shorts/isci.js', { type: 'module', name: lang });
+  const ready = await new Promise(resolve => { worker.onmessage = () => resolve(true); worker.onerror = event => resolve(event.message); setTimeout(resolve, 10000, 'sessiz'); });
+  worker.terminate();
+  return { room: await count(room), quick: await count(quick(0.7)), take: await edited(room), clip: await edited(quick(2)), ready };
+})
+"""
+
+
 NEW_TOOLS = """
 (async folder => {
   const call = __TAURI_INTERNALS__.invoke;
@@ -806,6 +828,18 @@ def shorts():
     check("Önizleme sekiz ekranda da akıyor", min(frames["preview"]) >= 18, [frames["preview"], frames.get("draws"), frames.get("busy")])
     for path in target.glob("kare*.mp4"):
         path.unlink()
+
+    ui.eval("delete window.__done")
+    ui.eval(
+        f"""void ({SHOTS.strip()})().then(
+        value => window.__done = {{ value }}, error => window.__done = {{ error: String(error?.stack ?? error) }})"""
+    )
+    shots = wait(lambda: ui.eval("window.__done"), 180, 0.5) or {}
+    metrics["cekimler"] = shots
+    found = shots.get("value") or {}
+    check("Tek mekândan ve hızlı kurgudan da yeterince klip çıkıyor", found.get("room") == 10 and found.get("quick") == 10, shots)
+    check("Kurgulanmış video kesmesiz çekimden ayrılıyor", found.get("clip") is True and found.get("take") is False, shots)
+    check("Video işçisi açılıyor", found.get("ready") is True, shots)
 
     ui.eval("delete window.__done")
     ui.eval(

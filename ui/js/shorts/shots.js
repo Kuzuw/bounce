@@ -7,8 +7,10 @@ import { tx } from '../words.js';
 import * as reel from './reel.js';
 import { workshop } from './tezgah.js';
 
-/** Bundan uzun video tek klip değil, çekim kaynağı sayılır. */
-export const LONG = 25;
+export { LONG } from './atolye.js';
+
+/** Kurgulanmış video mu? Kesmesiz çekimde false. */
+export const edited = (path, stopped) => workshop('edited', path, {}, { stopped });
 
 /** Videodan `want` tane çekim. `trim`: alttaki altyazıyı kırp. `calm`: durgun görüntü de olur. */
 export async function split({ path, name }, { want = 40, trim = false, calm = false, seed = 1, progress, stopped } = {}) {

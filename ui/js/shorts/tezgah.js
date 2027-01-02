@@ -1,4 +1,5 @@
 /** Ağır video işlerini ayrı iş parçacıklarına dağıtır; işçi açılamazsa aynı iş sayfada yapılır. */
+import { lang } from '../words.js';
 import { mediaUrl } from '../backend.js';
 import { JOBS } from './atolye.js';
 import { withFilm } from './film.js';
@@ -10,7 +11,10 @@ const hands = [];
 let serial = 0;
 
 function hire() {
-  const hand = { worker: new Worker(new URL('./isci.js', import.meta.url), { type: 'module' }), jobs: new Map(), timer: 0 };
+  const hand = { worker: new Worker(new URL('./isci.js', import.meta.url), { type: 'module', name: lang }), jobs: new Map(), timer: 0 };
+  // İngilizcede sözlük beklenirken gelen iş kaybolur; işçi hazırım demeden iş verilmez.
+  let begin;
+  hand.ready = new Promise((resolve) => { begin = resolve; });
   const gone = (reason) => {
     hands.splice(hands.indexOf(hand) >>> 0, 1);
     hand.worker.terminate();
@@ -18,7 +22,8 @@ function hire() {
     hand.jobs.clear();
   };
   hand.worker.onerror = (event) => { event.preventDefault?.(); gone(event.message); };
-  hand.worker.onmessage = ({ data: { id, done, value, error, opened } }) => {
+  hand.worker.onmessage = ({ data: { hazir, id, done, value, error, opened } }) => {
+    if (hazir) { begin(); return; }
     const one = hand.jobs.get(id);
     if (!one) return;
     if (done) { one.progress(...done); return; }
@@ -40,7 +45,7 @@ export async function workshop(job, path, args, { progress = () => {}, stopped =
   try {
     return await new Promise((resolve, reject) => {
       hand.jobs.set(id, { path, progress, resolve, reject });
-      hand.worker.postMessage({ id, job, path, url: mediaUrl(path), args });
+      hand.ready.then(() => hand.worker.postMessage({ id, job, path, url: mediaUrl(path), args }));
     });
   } catch (error) {
     if (error.opened) throw error.reason;

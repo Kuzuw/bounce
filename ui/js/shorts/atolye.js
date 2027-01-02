@@ -7,37 +7,48 @@ import { difference, lightOf, look, luma, printOf } from './eye.js';
 import { random } from './plan.js';
 import * as reel from './reel.js';
 
+/** Bundan uzun video tek klip değil, çekim kaynağı sayılır. */
+export const LONG = 25;
 const LENGTH = 2.2;
 const SHORTEST = 1;
+/** İyi çekim yetmezse: bundan uzun parça, bu kadar az kıpırdayan görüntü de yedek olur. */
+const BRIEF = 0.4, STILL = 0.12;
+const LIVELY = 0.5;
+/** Aynı yerde çekilmiş iki parça en az bu kadar saniye arayla alınır. */
+const SAME = 4;
 const LANES = (navigator.hardwareConcurrency ?? 4) > 4 ? 3 : 2;
 /** Kararlar saniyede bu kadar kareye bakılarak verilir. */
 const RATE = 7;
 
+/** Hangi adımlarda kesme var? Kesmede kare bir anda bambaşka olur; hızlı kamera hareketi ise bütün adımlara yayılır. */
+function cutsIn(steps) {
+  const middle = [...steps].sort((a, b) => a - b)[steps.length >> 1];
+  return steps.map((step) => step > 24 && step > middle * 2.6);
+}
+
 /**
  * Küçük kareler dizisinden kullanılabilir en uzun parça: { from, to, motion, light, peak }.
  * `times`: karelerin videodaki gerçek saniyeleri; yavaş bilgisayarda araları açılabilir.
- * Kullanılacak yer yoksa null. Yalnızca sayılarla çalışır.
+ * `shortest`: en kısa parça, `least`: en az hareket. Kullanılacak yer yoksa null. Yalnızca sayılarla çalışır.
  */
-export function judge(frames, times, calm = false) {
+export function judge(frames, times, { shortest = SHORTEST, least = LIVELY } = {}) {
   if (frames.length < 3) return null;
   const steps = frames.slice(1).map((frame, i) => difference(frames[i], frame));
-  const middle = [...steps].sort((a, b) => a - b)[steps.length >> 1];
-  // Kesmede kare bir anda bambaşka olur; hızlı kamera hareketi ise bütün adımlara yayılır.
-  const cuts = steps.map((step) => step > 24 && step > middle * 2.6);
+  const cuts = cutsIn(steps);
   let [from, to] = [0, 0];
   for (let i = 0, begun = 0; i <= cuts.length; i++) {
     if (i < cuts.length && !cuts[i]) continue;
     if (times[i] - times[begun] > times[to] - times[from]) [from, to] = [begun, i];
     begun = i + 1;
   }
-  if (times[to] - times[from] < SHORTEST) return null;
+  if (times[to] - times[from] < shortest) return null;
   const inside = steps.slice(from, to);
   const motion = inside.reduce((sum, step) => sum + step, 0) / inside.length;
   const lights = frames.slice(from, to + 1).map(lightOf);
   const average = (key) => lights.reduce((sum, light) => sum + light[key], 0) / lights.length;
   const [light, spread, dark, white] = ['mean', 'spread', 'dark', 'white'].map(average);
   const card = dark + white > 0.9 && motion < 3;
-  if (light < 9 || light > 244 || dark > 0.86 || spread < 9 || card || motion < (calm ? 0.12 : 0.5)) return null;
+  if (light < 9 || light > 244 || dark > 0.86 || spread < 9 || card || motion < least) return null;
   const peak = from + inside.indexOf(Math.max(...inside));
   return { from, to, motion, light, peak: (times[peak] + times[peak + 1]) / 2 - times[from] };
 }
@@ -115,9 +126,13 @@ async function barsOf(film) {
   return [left, top, right - left, bottom - top];
 }
 
+const alike = (a, b) => difference(a.view, b.view) < 8;
+const apart = (a, b) => Math.abs(a.start - b.start);
+
 /**
  * Videodan `want` tane çekim. `trim`: alttaki altyazıyı kırp. `calm`: durgun görüntü de olur.
- * Her `seed` filmin başka anlarını getirir.
+ * Her `seed` filmin başka anlarını getirir. Uzun videoda birbirinden farklı yeterince çekim yoksa (tek mekân, çok hızlı
+ * kesme, durgun görüntü) kalanı yedeklerden, videoya yayılarak tamamlanır.
  */
 async function split(film, { want, trim, calm, seed }, progress, stopped) {
   const { seconds: duration, fps } = film;
@@ -130,7 +145,7 @@ async function split(film, { want, trim, calm, seed }, progress, stopped) {
   const count = Math.min(Math.ceil(want * 3), Math.max(1, Math.floor((last - first) / 1.6)));
   const spots = Array.from({ length: count }, (_, i) => first + ((i + rand() * 0.9) * (last - first)) / count);
   for (let i = spots.length - 1; i > 0; i--) { const k = Math.floor(rand() * (i + 1)); [spots[i], spots[k]] = [spots[k], spots[i]]; }
-  const taken = [], every = Math.max(1, Math.round(fps / RATE));
+  const taken = [], spares = [], every = Math.max(1, Math.round(fps / RATE));
   let failure;
   /** Kapkara, bembeyaz ya da yazı kartı olan yerin gerisi çözülmez. */
   const fine = (view) => { const { mean, dark, white, spread } = lightOf(view); return mean > 6 && mean < 248 && dark < 0.92 && dark + white < 0.97 && spread > 5; };
@@ -171,31 +186,74 @@ async function split(film, { want, trim, calm, seed }, progress, stopped) {
     const parts = [[0, marks.length]], good = [];
     while (parts.length && taken.length < want) {
       const [a, b] = parts.pop();
-      const found = judge(views.slice(a, b), marks.slice(a, b).map((i) => times[i]), calm);
+      const found = judge(views.slice(a, b), marks.slice(a, b).map((i) => times[i]), { shortest: BRIEF, least: STILL });
       if (!found) continue;
       const [first, last] = [a + found.from, a + found.to];
-      if (first - a > RATE) parts.push([a, first]);
-      if (b - last - 1 > RATE) parts.push([last + 1, b]);
+      if (first - a > 2) parts.push([a, first]);
+      if (b - last - 1 > 2) parts.push([last + 1, b]);
       const [from, to] = [marks[first], marks[last]], start = times[from];
-      if (taken.some((one) => difference(one.view, views[first]) < 8 || Math.abs(one.start - start) < 1)) continue;
       const { motion, light, peak } = found;
       const shot = { view: views[first], start, length: times[to] - start, fps, count: to - from + 1, print: printOf(views[first]), motion, light, peak };
+      if (shot.length < SHORTEST || motion < (calm ? STILL : LIVELY) || taken.some((one) => alike(one, shot) || apart(one, shot) < 1)) { spares.push(shot); continue; }
       taken.push(shot);
       good.push([shot, from, to]);
     }
     frames.forEach((frame, i) => { if (!good.some(([, from, to]) => i >= from && i <= to)) frame.close(); });
-    for (const [shot, from, to] of good) {
-      try {
-        const { first: poster, mini } = await develop(frames.slice(from, to + 1), fps);
-        Object.assign(shot, { frames: [poster], mini });
-      } catch (error) { failure = error; taken.splice(taken.indexOf(shot), 1); }
-      progress(taken.length, want);
-    }
+    for (const [shot, from, to] of good) await finish(shot, frames.slice(from, to + 1));
   }
+  async function finish(shot, frames) {
+    try {
+      const { first: poster, mini } = await develop(frames, fps);
+      Object.assign(shot, { frames: [poster], mini });
+    } catch (error) { failure = error; taken.splice(taken.indexOf(shot), 1); }
+    progress(taken.length, want);
+  }
+  /** Sıradaki yedek: alınanlara en uzak olan; uzun ve hareketli parça öne geçer. */
+  function spare() {
+    let best = null, most = -Infinity;
+    for (const shot of spares) {
+      const near = Math.min(...taken.map((one) => apart(one, shot) - (alike(one, shot) ? SAME : 1)));
+      if (near < 0) continue;
+      const value = Math.min(near, 12) + (shot.length >= SHORTEST ? 6 : 0) + (shot.motion >= LIVELY ? 4 : 0);
+      if (value > most) [best, most] = [shot, value];
+    }
+    if (best) { spares.splice(spares.indexOf(best), 1); taken.push(best); }
+    return best;
+  }
+  /** Yedeğin kareleri bellekte tutulmamıştı, yerinden yeniden okunur. */
+  const fill = async () => {
+    for (let shot; taken.length < want && !stopped() && (shot = spare());) {
+      const { frames } = await record(film, shot.start, shot.count, crop);
+      if (frames.length) await finish(shot, frames); else taken.splice(taken.indexOf(shot), 1);
+    }
+  };
   await Promise.all(Array.from({ length: Math.min(LANES, Math.ceil(want / 4)) }, work));
+  // Kısa stok klipten aynı görüntüyü iki kez almanın anlamı yok.
+  if (duration > LONG) await Promise.all(Array.from({ length: LANES }, fill));
   if (!taken.length && failure) throw failure;
   taken.sort((a, b) => a.start - b.start);
   return { crop, seconds: duration, shots: taken.map(({ view, ...shot }) => shot) };
+}
+
+/** Video kurgulanmış mı, yoksa kamera hiç kesmeden mi çekmiş? Birkaç yerine kısaca bakılır. */
+async function edited(film, _, progress, stopped) {
+  const WINDOWS = 10, g = paper(64, 36);
+  let seen = 0;
+  for (let i = 0; i < WINDOWS && seen < 2 && !stopped(); i++) {
+    const start = await film.key((film.seconds * (i + 0.5)) / WINDOWS), strand = film.strand(start), views = [];
+    try {
+      for (let n = 0; n < RATE * 3; n++) {
+        const at = start + n / RATE;
+        if (at >= film.seconds - 0.05) break;
+        await strand.at(at, (sample) => { sample.draw(g.g, 0, 0, 64, 36); views.push(look(g.canvas)); });
+      }
+    } finally { strand.close(); }
+    const cuts = cutsIn(views.slice(1).map((view, n) => difference(views[n], view)));
+    // Patlayan ışık bir an sonra eski hâline döner, kesme dönmez.
+    seen += cuts.some((cut, n) => cut && views[n + 3] && difference(views[n], views[n + 3]) > 24);
+    progress((i + 1) / WINDOWS);
+  }
+  return seen >= 2;
 }
 
 /** Kısa videonun birkaç yerinden parça. */
@@ -255,4 +313,4 @@ async function again(film, { start, length, crop }) {
   return { ...(await develop(frames, film.fps)), start: times[0], fps: film.fps };
 }
 
-export const JOBS = { split, parts, song, again };
+export const JOBS = { split, edited, parts, song, again };
