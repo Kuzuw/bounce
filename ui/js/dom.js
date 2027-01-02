@@ -66,7 +66,7 @@ const SHAPES = {
   grab: ['M4 3.5v7l6-3.5zM14 3v9M11 9.5l3 3 3-3M4 16.5h13'],
   montage: ['M3 4h14v12H3zM3 8h14M7 4v4M13 4v4M8.5 10.3v3.4l3-1.7z'],
   photocraft: ['M10 3 3 6.5 10 10l7-3.5zM3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5'],
-  lightcraft: ['M10 6.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.5 1.5M14.2 14.2l1.5 1.5M4.3 15.7l1.5-1.5M14.2 5.8l1.5-1.5'],
+  lightcraft: ['M10 2.7c3 3.400 5 6 5 8.600a5 5 0 0 1-10 0c0-2.600 2-5.200 5-8.600M10 13.700a2.400 2.400 0 0 0 2.400-2.400'],
   effectcraft: ['M8 3.5 9.6 8 14 9.5 9.6 11 8 15.5 6.4 11 2 9.5 6.4 8zM15 3v4M13 5h4M15.5 13.5v3M14 15h3'],
   lynx: ['M3 4h14v12H3zM3 8h14M3 12h14M5.5 6h4M8 10h5M11.5 14H15'],
   tools: ['M7.5 3h5l3 14h-11zM10 13l4.5-7.5M5.5 13h9'],
@@ -169,11 +169,20 @@ export function keyOf(name) {
   return { tonic: (tonic + 12) % 12, minor: Boolean(minor) };
 }
 
+const overviewColors = (done, key) => [keyColor(key), keyColor(key, done > 0 ? 0.32 : 0.7)];
+/** Tuvallerde en son ne çizili olduğu. */
+const painted = new WeakMap();
+/** Görüntüyü belirleyen her şey: boyut, renkler ve boyanan çubuk sayısı. */
+function overviewLook(canvas, overview, done, key) {
+  const { clientWidth: width, clientHeight: height } = canvas, bars = Math.floor(width / 3);
+  return [width, height, window.devicePixelRatio, overview?.length, Math.min(bars, Math.max(0, Math.ceil(done * bars))), ...overviewColors(done, key)].join();
+}
 /** Kütüphane ve çalardaki dalga formu. `done` 0-1: çalınmış kısım; `key`: rengini veren ton. */
 export function drawOverview(canvas, overview, done = 0, key) {
   const { g, width, height } = surface(canvas);
+  painted.set(canvas, { overview, look: overviewLook(canvas, overview, done, key) });
   if (!overview?.length) return;
-  const bars = Math.floor(width / 3), [on, off] = [keyColor(key), keyColor(key, done > 0 ? 0.32 : 0.7)];
+  const bars = Math.floor(width / 3), [on, off] = overviewColors(done, key);
   for (let i = 0; i < bars; i++) {
     const from = Math.floor((i * overview.length) / bars);
     const to = Math.max(from + 1, Math.floor(((i + 1) * overview.length) / bars));
@@ -183,6 +192,11 @@ export function drawOverview(canvas, overview, done = 0, key) {
     g.fillStyle = i / bars < done ? on : off;
     g.fillRect(i * 3, (height - size) / 2, 2, size);
   }
+}
+/** Çalarken ilerleyen dalga: yeni bir çubuk boyanmayacaksa tuvale dokunulmaz. */
+export function moveOverview(canvas, overview, done = 0, key) {
+  const last = painted.get(canvas);
+  if (last?.overview !== overview || last.look !== overviewLook(canvas, overview, done, key)) drawOverview(canvas, overview, done, key);
 }
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -201,10 +215,10 @@ export function ago(at) {
   return unit === 'second' ? tx('az önce') : say.format(Math.round(seconds / size), unit);
 }
 
-/** Bir düğmenin altında ya da farenin yanında açılan menü. `items`: [ad, iş] ya da null (çizgi). */
+/** Bir düğmenin altında ya da farenin yanında açılan menü. `items`: [ad, iş, simge?, ipucu?] ya da null (çizgi). */
 export function menu(place, items) {
   document.querySelector('.menu')?.remove();
-  const box = el('div.menu', { role: 'menu', popover: 'auto', ontoggle(event) { if (event.newState === 'closed') box.remove(); } }, items.filter((one) => one !== undefined && one !== false).map((one) => (one ? el('button.quiet', { role: 'menuitem', onclick() { box.hidePopover(); one[1](); } }, one[0]) : el('hr'))));
+  const box = el('div.menu', { role: 'menu', popover: 'auto', ontoggle(event) { if (event.newState === 'closed') box.remove(); } }, items.filter((one) => one !== undefined && one !== false).map((one) => (one ? el('button.quiet', { role: 'menuitem', title: one[3] ?? null, onclick() { box.hidePopover(); one[1](); } }, one[0]) : el('hr'))));
   document.body.append(box);
   box.showPopover();
   const spot = place instanceof Element ? place.getBoundingClientRect() : { left: place.clientX, right: place.clientX, top: place.clientY, bottom: place.clientY };

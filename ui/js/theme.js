@@ -12,10 +12,17 @@ import { FONTS, fontAdd, fontSelect, loadFonts, myFonts, removeFont } from './ty
 import * as update from './update.js';
 
 export { deep, inkOn, mix, pickFile, READY, shrink, surfaces } from './look.js';
-/** Menüde değil "Daha fazla"nın altında duran sayfalar. */
-const CRAFTS = ['photocraft', 'lightcraft', 'effectcraft'];
-const ASIDE = ['montage', ...CRAFTS, 'tools', 'stream'];
-let look = { ...EMPTY, order: [], hidden: ASIDE, menu: 2, mine: {} };
+/** Stüdyo menüsünün bölümleri. Burada adı geçmeyen sayfa son bölüme düşer. */
+const GROUPS = [
+  ['muzik', tx('Müzik'), ['library', 'ideas', 'beat', 'lynx', 'tools']],
+  ['video', 'Video', ['shorts', 'visual', 'montage', 'effectcraft']],
+  ['gorsel', tx('Görsel'), ['cover', 'photocraft', 'lightcraft']],
+  ['internet', tx('İnternet'), ['download', 'stream']],
+];
+const groupOf = (id) => (GROUPS.find(([, , pages]) => pages.includes(id)) ?? GROUPS.at(-1))[0];
+/** Bölümler gelmeden önce "Daha fazla"nın altında duranlar; artık kendi bölümlerinde görünürler. */
+const ASIDE = ['montage', 'photocraft', 'lightcraft', 'effectcraft', 'tools', 'stream'];
+let look = { ...EMPTY, order: [], hidden: [], menu: 3, mine: {} };
 
 /** Çalan şarkının ton rengi; "vurgu şarkıya uysun" açıkken kullanılır. */
 let song = null;
@@ -40,7 +47,7 @@ function zoom() {
 }
 const apply = () => dress(look, (look.follow && song) || look.accent);
 /** Eski kayıtta zemin renk değil addır; yazı tipi de seçilmediyse eski varsayılandır. */
-const modern = (saved) => { const ground = saved?.ground && GROUNDS[saved.ground]?.[1]; return { ...saved, ...(ground && { ground }), ...(saved?.font === 'Segoe UI' && !saved.form && { font: EMPTY.font }), ...(saved && { form: 2 }), ...(saved?.hidden && !saved.menu && { hidden: [...new Set([...saved.hidden, ...ASIDE])], menu: 2 }) }; };
+const modern = (saved) => { const ground = saved?.ground && GROUNDS[saved.ground]?.[1]; return { ...saved, ...(ground && { ground }), ...(saved?.font === 'Segoe UI' && !saved.form && { font: EMPTY.font }), ...(saved && { form: 2 }), ...(saved && saved.menu !== 3 && { hidden: (saved.hidden ?? []).filter((id) => !ASIDE.includes(id)), menu: 3 }) }; };
 export async function start() {
   // Açılışta renk zıplamasın diye son hali tarayıcı kaydından hemen okunur.
   try { look = { ...look, ...modern(JSON.parse(localStorage.getItem('look') ?? '{}')) }; } catch { /* bozuk kayıt */ }
@@ -78,9 +85,11 @@ export async function wearFile(file) {
   if (![1, 2].includes(found.bounceTema)) throw tx('Bu bir Bounce skini değil');
   wearSkin({ ...checked(found), web: found.web });
 }
+/** Sayfaları menüdeki bölümlere ayırır: [kimlik, ad, sayfalar]. Boş bölüm gelmez. */
+export const grouped = (pages) => GROUPS.map(([id, name]) => [id, name, pages.filter((page) => groupOf(page) === id)]).filter(([, , mine]) => mine.length);
 export function arrange(pages) {
-  const known = look.order.filter((id) => pages.includes(id));
-  return { order: [...known, ...pages.filter((id) => !known.includes(id))], hidden: look.hidden };
+  const known = look.order.filter((id) => pages.includes(id)), usual = [...new Set([...GROUPS.flatMap(([, , mine]) => mine), ...pages])].filter((id) => pages.includes(id) && !known.includes(id));
+  return { order: grouped([...known, ...usual]).flatMap(([, , mine]) => mine), hidden: look.hidden };
 }
 /** "Daha fazla"daki sayfayı menüye çıkarır. */
 export function reveal(id) {
@@ -187,7 +196,7 @@ function appearance(set) {
       el('input', { placeholder: tx('Windows’ta kurulu başka bir yazı'), ariaLabel: tx('Başka yazı tipi'), onchange() { if (this.value.trim()) set({ font: this.value.trim() }); } })),
     el('div.chips', {}, [[0.84, tx('Sık')], [1, 'Normal'], [1.18, tx('Ferah')]].map(([value, title]) => el('button', { ariaPressed: look.dense === value, onclick: () => set({ dense: value }) }, title))),
     el('div.narrow', {},
-      slider(tx('Köşeler'), look.radius, [0, 18, 1], (value) => (value ? `${value} px` : 'keskin'), (radius) => set({ radius }, false)),
+      slider(tx('Köşeler'), look.radius, [0, 18, 1], (value) => (value ? `${value} px` : tx('keskin')), (radius) => set({ radius }, false)),
       slider(tx('Harf arası'), look.gap, [-0.5, 2, 0.1], (value) => `${value} px`, (gap) => set({ gap }, false)),
       el('label.slider', {}, tx('Boyut'), el('input', { type: 'range', min: 0.8, max: 1.4, step: 0.05, value: look.zoom, oninput() { this.nextElementSibling.textContent = tx`%${Math.round(this.value * 100)}`; }, onchange() { set({ zoom: Number(this.value) }, false); } }), el('output', {}, tx`%${Math.round(look.zoom * 100)}`))),
     el('label.row', {}, el('input', { type: 'checkbox', checked: look.calm, onchange() { set({ calm: this.checked }, false); } }), tx('Animasyonları kapat')),
@@ -208,9 +217,9 @@ function tabsSection(pages, set) {
   const { order, hidden } = arrange(Object.keys(pages));
   const move = (index, step) => { const next = [...order]; [next[index], next[index + step]] = [next[index + step], next[index]]; set({ order: next }); };
   return el('div.settings', {}, el('p.dim', {}, tx('İşaretsizler kaybolmaz, menüde “Daha fazla”nın altına iner. Stüdyo en üsttekiyle açılır.')),
-    el('div', {}, order.map((id, i) => el('div.list-row', {},
+    ...grouped(order).map(([, name, mine]) => el('div', {}, el('h2', {}, name), mine.map((id, at) => [id, order.indexOf(id), at]).map(([id, i, at]) => el('div.list-row', {},
       el('label.row.grow', {}, el('input', { type: 'checkbox', checked: !hidden.includes(id), disabled: !hidden.includes(id) && order.length - hidden.length === 1, onchange() { set({ hidden: this.checked ? hidden.filter((one) => one !== id) : [...hidden, id] }); } }), pages[id][0]),
-      i > 0 && iconButton('up', tx`${pages[id][0]} sekmesini öne al`, () => move(i, -1)), i < order.length - 1 && iconButton('down', tx`${pages[id][0]} sekmesini geri al`, () => move(i, 1))))));
+      at > 0 && iconButton('up', tx`${pages[id][0]} sekmesini öne al`, () => move(i, -1)), at < mine.length - 1 && iconButton('down', tx`${pages[id][0]} sekmesini geri al`, () => move(i, 1)))))));
 }
 
 const about = () => el('div.settings', {},

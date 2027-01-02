@@ -355,8 +355,8 @@ def click(page, text):
 
 
 def more(page):
-    """Menüde "Daha fazla"nın altını açar."""
-    page.eval("(() => { const b = document.querySelector('.more-pages'); if (b.ariaExpanded !== 'true') b.click(); })()")
+    """Menüden kaldırılmış sayfa varsa "Daha fazla"nın altını açar."""
+    page.eval("(() => { const b = document.querySelector('.more-pages'); if (b && b.ariaExpanded !== 'true') b.click(); })()")
 
 
 def until(page, expression, timeout=10):
@@ -519,8 +519,9 @@ def library():
     grab("sarki-paneli.png")
     started = time.perf_counter()
     click(ui, "Kes ve sözlerini düzenle")
-    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText === 'Bölümlere ayır' && !b.disabled)", 15)
+    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText === 'Otomatik kes' && !b.disabled)", 15)
     metrics["editor_acilis_ms"] = round((time.perf_counter() - started) * 1000)
+    click(ui, "Otomatik kes")
     click(ui, "Baş ve son boşluğu at")
     time.sleep(1.2)
     clips = (invoke(ui, "project_load", path=path) or {}).get("clips", [])
@@ -1398,9 +1399,10 @@ def packages():
     if not until(ui, "Boolean(document.querySelector('.wall figure button'))", 90):
         raise RuntimeError("short üretilmedi")
     ui.eval("document.querySelector('.wall figure button').click()")
-    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText === 'Montaja gönder')", 60)
+    until(ui, "[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Diğer işlemler')", 60)
     ui.eval("window.__said = []; new MutationObserver(() => __said.push(document.getElementById('toasts').innerText)).observe(document.getElementById('toasts'), { childList: true })")
     began = time.time()
+    click(ui, "Diğer işlemler")
     click(ui, "Montaja gönder")
     said = wait(lambda: next((text for text in ui.eval("__said") if "masada" in text), None), 240, 0.5)
     metrics["montaja_gonderme_sn"] = round(time.time() - began, 1)
@@ -2585,8 +2587,9 @@ def everywhere():
         ui.eval("document.getElementById('studio').click()")
         time.sleep(0.5)
         more(ui)
-        for number in range(ui.eval("document.querySelectorAll('#tabs .tab-group:first-child button').length")):
-            name = ui.eval(f"(() => {{ const b = document.querySelectorAll('#tabs .tab-group:first-child button')[{number}]; if (!b || b.matches('.more-pages')) return null; b.click(); return b.title; }})()")
+        pages = "document.querySelectorAll('#tabs button[title]:not(.more-pages, .icon)')"
+        for name in ui.eval(f"[...{pages}].map(b => b.title)"):
+            ui.eval(f"[...{pages}].find(b => b.title === {json.dumps(name)}).click()")
             time.sleep(1.5)
             if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#guest')?.hidden"):
                 missing.append(name)

@@ -6,7 +6,7 @@ use std::{
     fs::File,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
-    time::SystemTime,
+    time::{Duration, Instant, SystemTime},
 };
 
 use bounce_core::Audio;
@@ -17,12 +17,18 @@ use symphonia::core::{
     io::MediaSourceStream,
     meta::MetadataOptions,
 };
+use tauri::Manager;
 
 pub const EXTENSIONS: [&str; 7] = ["wav", "aif", "aiff", "flac", "mp3", "m4a", "ogg"];
 const LONGEST: usize = 20 * 60;
 const KEEP: usize = 2;
 
-type Entry = (PathBuf, SystemTime, Arc<Audio>);
+struct Entry {
+    path: PathBuf,
+    modified: SystemTime,
+    audio: Arc<Audio>,
+    used: Instant,
+}
 
 #[derive(Default)]
 pub struct Cache(Mutex<VecDeque<Entry>>);
@@ -33,21 +39,41 @@ impl Cache {
             .metadata()
             .and_then(|meta| meta.modified())
             .map_err(|_| "Dosya bulunamadı".to_string())?;
-        let fresh = |entry: &Entry| entry.0 == path && entry.1 == modified;
-        if let Some(entry) = self.0.lock().unwrap().iter().find(|entry| fresh(entry)) {
-            return Ok(entry.2.clone());
+        let fresh = |entry: &&mut Entry| entry.path == path && entry.modified == modified;
+        if let Some(entry) = self.0.lock().unwrap().iter_mut().find(fresh) {
+            entry.used = Instant::now();
+            return Ok(entry.audio.clone());
         }
         let audio = Arc::new(decode(path)?);
         let mut entries = self.0.lock().unwrap();
-        entries.retain(|entry| entry.0 != path);
-        entries.push_front((path.to_path_buf(), modified, audio.clone()));
+        entries.retain(|entry| entry.path != path);
+        entries.push_front(Entry {
+            path: path.to_path_buf(),
+            modified,
+            audio: audio.clone(),
+            used: Instant::now(),
+        });
         entries.truncate(KEEP);
         Ok(audio)
+    }
+
+    /// Bu kadar zamandır kullanılmayan şarkıları bırakır; gerekirse dosyadan yeniden çözülür.
+    pub fn rest(&self, idle: Duration) {
+        let mut entries = self.0.lock().unwrap();
+        entries.retain(|entry| entry.used.elapsed() < idle);
     }
 
     pub fn clear(&self) {
         self.0.lock().unwrap().clear();
     }
+}
+
+/// Çözülmüş bir şarkı 100 MB'ı bulur. Üç dakikadır dokunulmayan bellekte durmaz.
+pub fn start_rest_timer(app: tauri::AppHandle) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(60));
+        app.state::<Cache>().rest(Duration::from_secs(3 * 60));
+    });
 }
 
 pub fn is_audio(path: &Path) -> bool {
@@ -132,4 +158,34 @@ pub fn decode(path: &Path) -> Result<Audio, String> {
         channels,
         samples,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Bir saniyelik sessiz WAV.
+    fn song(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!("bounce-{}-{name}.wav", std::process::id()));
+        let silent = Audio {
+            rate: 8_000,
+            channels: 1,
+            samples: vec![0.0; 8_000],
+        };
+        std::fs::write(&path, bounce_core::render::wav(&silent, 16)).unwrap();
+        path
+    }
+
+    #[test]
+    fn kullanilmayan_sarki_birakilir_gerekince_yeniden_acilir() {
+        let (path, cache) = (song("dinlenme"), Cache::default());
+        let first = cache.get(&path).unwrap();
+        cache.rest(Duration::from_secs(60));
+        assert!(Arc::ptr_eq(&first, &cache.get(&path).unwrap()));
+        cache.rest(Duration::ZERO);
+        let again = cache.get(&path).unwrap();
+        assert!(!Arc::ptr_eq(&first, &again));
+        assert_eq!(first.samples, again.samples);
+        let _ = std::fs::remove_file(path);
+    }
 }

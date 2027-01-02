@@ -77,7 +77,9 @@ export function draw() {
 
 let rows = [], at = 0, asked = 0, typed = '';
 /** Kütüphanedeki şarkılar da adıyla bulunur; seçilince stüdyoda açılır. */
-const songs = (text) => (text.length < 2 ? [] : match(text, library.all().map((track) => ({ url: track.path, title: track.name, visits: 0, at: track.modified * 1000, track })), 2));
+const asPlace = new WeakMap();
+const songPlace = (track) => { let one = asPlace.get(track); if (!one) asPlace.set(track, one = { url: track.path, title: track.name, visits: 0, at: track.modified * 1000, track }); return one; };
+const songs = (text) => (text.length < 2 ? [] : match(text, library.all().map(songPlace), 2));
 /** Yazılanın önerileri, sırayla: Enter'ın yapacağı iş, açık sekmeler, bilinen yerler, şarkılar, arama önerileri. */
 export function suggestions(text, more = []) {
   const first = resolve(text, setting('engine', 'google')), found = [];

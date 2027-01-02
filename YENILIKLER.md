@@ -8,6 +8,7 @@ derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 
 - Üç yeni sayfa: **Fotoğraf** (PhotoCraft), **Renk** (LightCraft) ve **Efekt** (EffectCraft). Her biri istediğinde bir kez iniyor; Windows programının kendisi, penceresi Bounce'un içinde duruyor. Kapak sayfasından Fotoğraf'a tek düğmeyle geçiliyor.
 - Yeni sayfa: **GR8 Studio** (LYNX SHARE). FL Studio (.flp), Ableton ve MIDI projelerini açan ücretsiz DAW. İstersen bir kez iner, kuruluysa seninkini kullanır, Bounce'un içinde kendi hızında çalışır. Hâlâ beta, projenin yedeğini tut.
+- Stüdyonun sol menüsü bölümlere ayrıldı: Müzik, Video, Görsel ve İnternet. Başlığına tıklayınca bölüm kapanıyor. Ayarlar > Menü'den kaldırdıkların yine "Daha fazla"nın altında.
 - Editörde **Şarkının sesi**: bas, orta, tiz, reverb, hız ve düzey. Slowed, Slowed + reverb ve Sped up tek tık; -14, -11 ve -9 LUFS düğmeleri var. Çalarken duyuyorsun, dışa aktarınca dosyaya da işliyor.
 - Editörde döngü (L), çoğaltma (Ctrl+D), yerinde susturma (M), köşeden çekilen yumuşak giriş ve çıkış.
 - **Dört parçaya ayır**: vokal, davul, bas ve melodi ayrı dosya oluyor.
@@ -16,6 +17,7 @@ derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 - Shorts'a ses ayarları geldi. Önizlemede duyduğun, kaydedilen videodakinin aynısı.
 - Shorts'tan montaja gönderince görüntüler de gidiyor.
 - Uzun videolardan daha çok klip çıkıyor.
+- Şarkı çalarken arayüz çok daha az işlemci kullanıyor, adres önerileri ve yeni şarkıların ölçümü hızlandı.
 - İndirici bağlantıda ne olduğunu önceden gösteriyor. Listeden seçtiklerini ya da yalnızca istediğin aralığı indiriyor, BPM ve tonu yazıyor.
 
 ## 2.4.0
