@@ -1213,6 +1213,104 @@ def crafts():
     stop(app)
 
 
+def native():
+    """LYNX SHARE iner; kendi penceresi sayfanın içine oturur, sayfayla gelir gider, Bounce çökse de yaşar."""
+    user = ctypes.WinDLL("user32")
+    user.GetWindowLongW.restype = ctypes.c_uint32
+
+    def windows(pid):
+        found = []
+        kind = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def each(window, _):
+            owner = ctypes.c_uint32()
+            user.GetWindowThreadProcessId(ctypes.c_void_p(window), ctypes.byref(owner))
+            if owner.value == pid:
+                found.append(window)
+            return True
+
+        user.EnumWindows(kind(each), None)
+        return found
+
+    def rect(window):
+        box = (ctypes.c_long * 4)()
+        user.GetWindowRect(ctypes.c_void_p(window), box)
+        return list(box)
+
+    def lynx():
+        return [one for one in psutil.process_iter(["name"]) if one.info["name"] == "LYNX.exe"]
+
+    seen = lambda window: bool(user.IsWindowVisible(ctypes.c_void_p(window)))
+    framed = lambda window: bool(user.GetWindowLongW(ctypes.c_void_p(window), -16) & 0x00040000)
+    state = lambda: invoke(ui, "guest_state", id="lynx")
+    app, _ = launch()
+    ui = studio()
+    until(ui, f"{ROWS}.length > 0", 20)
+    began = time.time()
+    invoke_long(ui, "lynx_download")
+    metrics["lynx_inme_sn"] = round(time.time() - began)
+    more(ui)
+    click(ui, "GR8 Studio")
+    until(ui, "[...document.querySelectorAll('#view button')].some(b => b.innerText === 'Aç')", 20)
+    grab("lynx-sayfa.png")
+    ui.eval("[...document.querySelectorAll('#view button')].find(b => b.innerText === 'Aç').click()")
+    inside = wait(lambda: state() == "icinde", 120, 0.5)
+    time.sleep(6)
+    grab("lynx-icinde.png")
+    # LYNX eklentileri ayrı, penceresiz bir LYNX.exe ile tarar; asıl program penceresi olandır.
+    area = lambda one: (rect(one)[2] - rect(one)[0]) * (rect(one)[3] - rect(one)[1])
+    shown = lambda: {one.pid: [window for window in windows(one.pid) if seen(window)] for one in lynx()}
+    wide = lambda: {pid: max(found, key=area) for pid, found in shown().items() if found}
+    pid, main = max(wide().items(), key=lambda one: area(one[1]))
+    process = psutil.Process(pid)
+    spot = ui.eval("(() => { const r = document.querySelector('.guest-spot').getBoundingClientRect(); return [r.width, r.height].map(Math.round); })()")
+    size = rect(main)
+    fits = abs(size[2] - size[0] - spot[0]) <= 2 and abs(size[3] - size[1] - spot[1]) <= 2
+    check("LYNX SHARE iniyor ve penceresi sayfaya oturuyor", inside and fits and not framed(main), [inside, spot, size])
+    home = Path(process.exe()).parent
+    refused = ui.eval("__TAURI_INTERNALS__.invoke('lynx_remove').then(() => 'silindi', String)")
+    check("Açıkken silinmiyor", "açık" in refused and (home / "LYNX.exe").is_file(), refused)
+    invoke(ui, "lynx_open", path=str(home / "Demo.lynx"))
+    time.sleep(8)
+    grab("lynx-proje.png")
+    check("Proje açık olan pencereye gidiyor", list(wide()) == [pid] and state() == "icinde", [pid, wide()])
+    click(ui, "Kütüphane")
+    gone = wait(lambda: not seen(main), 10)
+    grab("lynx-gizli.png")
+    click(ui, "GR8 Studio")
+    back = wait(lambda: seen(main), 10)
+    check("Sayfayla birlikte gelip gidiyor", gone and back and process.is_running(), [gone, back])
+    invoke(ui, "guest_inside", id="lynx", inside=False)
+    apart = wait(lambda: seen(main) and framed(main), 10)
+    time.sleep(1)
+    grab("lynx-ayri.png")
+    invoke(ui, "guest_inside", id="lynx", inside=True)
+    again = wait(lambda: seen(main) and not framed(main), 10)
+    time.sleep(1)
+    grab("lynx-geri.png")
+    check("Ayrı pencereye çıkıp geri geliyor", apart and again and rect(main) == size, [apart, again, rect(main)])
+    click(ui, "Kütüphane")
+    wait(lambda: not seen(main), 10)
+    app.kill()
+    app.wait()
+    time.sleep(3)
+    alive = process.is_running()
+    app, _ = launch()
+    ui = studio()
+    saved = wait(lambda: seen(main) and framed(main), 20)
+    grab("lynx-cokme-sonrasi.png")
+    check("Bounce çökünce LYNX yaşıyor ve geri görünüyor", alive and saved, [alive, saved])
+    for one in lynx():
+        one.kill()
+    time.sleep(2)
+    (home / "Backgrounds").mkdir(exist_ok=True)
+    (home / "Backgrounds/benim.png").write_bytes(b"x")
+    invoke_long(ui, "lynx_remove")
+    left = [str(one.relative_to(home)) for one in home.rglob("*") if one.is_file()]
+    check("Siliniyor, kullanıcının resimleri kalıyor", [Path(one).name for one in left] == ["benim.png"], left)
+    stop(app)
+
+
 def packages():
     """Başka diske taşıma, söz motoru denemesi ve montaj masası."""
     app, _ = launch()
@@ -2452,7 +2550,7 @@ def everywhere():
         for number in range(ui.eval("document.querySelectorAll('#tabs .tab-group:first-child button').length")):
             name = ui.eval(f"(() => {{ const b = document.querySelectorAll('#tabs .tab-group:first-child button')[{number}]; if (!b || b.matches('.more-pages')) return null; b.click(); return b.title; }})()")
             time.sleep(1.5)
-            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#craft')?.hidden"):
+            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#craft')?.hidden || !document.querySelector('#guest')?.hidden"):
                 missing.append(name)
             tabs = "document.querySelectorAll(':is(#view, #visual:not([hidden])) :is(.page-tabs button, [role=tab])')"
             for one in range(ui.eval(f"{tabs}.length")):
@@ -2564,6 +2662,7 @@ step("Paketler ve montaj", packages)
 if os.environ.get("SOZ") or "Şarkı sözü" in ONLY:
     step("Şarkı sözü", singing)
 step("PhotoCraft, LightCraft ve EffectCraft", crafts)
+step("LYNX SHARE", native)
 step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)

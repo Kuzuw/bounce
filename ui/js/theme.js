@@ -224,6 +224,7 @@ const about = () => el('div.settings', {},
   el('div', {}, [
     ['FilmCraft', tx('Montaj masası ve video çıkarma motoru. ArtCraft ekibi, MIT / Apache-2.0'), 'filmcraft'],
     ['PhotoCraft', tx('Fotoğraf ve kapak düzenleme. ArtCraft ekibi, MIT / Apache-2.0'), 'photocraft'], ['LightCraft', tx('Fotoğraf arşivi ve renk. ArtCraft ekibi, MIT / Apache-2.0'), 'lightcraft'], ['EffectCraft', tx('Hareketli grafik ve efekt. ArtCraft ekibi, MIT / Apache-2.0'), 'effectcraft'],
+    ['LYNX SHARE', tx('FL Studio projelerini açan DAW. Ka1-S, AGPL-3.0; istersen iner, ayrı bir program olarak çalışır'), 'lynx'],
     [tx('EasyList ve EasyPrivacy'), tx('Reklam ve izleyici listeleri. EasyList ekibi, GPL-3.0')],
     ['scam', tx('SoundCloud hesap değiştirici. Özgün hâli sad, bu sürüm Kuzuw, MIT'), 'scam'],
     [tx('whisper.cpp ve Whisper'), tx('Söz çıkarma. ggml ekibi ve OpenAI, MIT')], ['stems.cpp, Mel-Band RoFormer, HTDemucs', tx('Vokal ayırma. MIT')], ['LAME', tx('MP3 çıkarma. LAME ekibi, LGPL; ayrı bir program olarak gelir, kaynağı ve lisansı kurulum klasöründe')], [tx('Yazı tipleri'), tx('Bounce’la gelen 45 yazı tipi Google Fonts’tan, SIL Open Font License; lisansları uygulamanın içinde')], ['Tauri, Symphonia', tx('Uygulama kabuğu ve ses açma. MIT, Apache-2.0, MPL-2.0')], [tx('Tam liste'), tx('Herkesin adı, lisansı ve Bounce’taki yeri'), 'bounce-isler'],

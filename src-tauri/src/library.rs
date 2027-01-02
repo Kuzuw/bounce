@@ -527,6 +527,7 @@ pub fn link_open(app: AppHandle, name: String) -> Result<(), String> {
         "photocraft" => "https://github.com/storytold/photocraft",
         "lightcraft" => "https://github.com/storytold/lightcraft",
         "effectcraft" => "https://github.com/storytold/effectcraft",
+        "lynx" => "https://github.com/Ka1-S/LYNX-SHARE",
         "soundcloud-apps" => "https://soundcloud.com/you/apps",
         "bounce" => "https://github.com/Kuzuw/bounce",
         "bounce-isler" => "https://github.com/Kuzuw/bounce/blob/main/THIRD-PARTY.md",

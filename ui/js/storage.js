@@ -1,5 +1,5 @@
 /** İnen paketler: söz modelleri, montaj masası, klipler. Nereye ineceklerini kullanıcı seçer. */
-import { tx, heard, locale } from './words.js';
+import { tx, heard, locale, DAW } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, el, toast } from './dom.js';
 import { begin } from './jobs.js';
@@ -128,7 +128,7 @@ export function section() {
   }
 
   function draw() {
-    const { files, montage, crafts } = state;
+    const { files, montage, crafts, lynx } = state;
     // Kaliteler: hangi işe hangi dosyalar gerekiyor.
     const byName = (part) => files.find((file) => file.file.includes(part));
     const [splitter, parts, timer, large, turbo, small] = ['roformer', 'htdemucs', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
@@ -171,7 +171,11 @@ export function section() {
         crafts.map(({ id, ready, megabytes }) => el('div.list-row', {}, el('div.grow', {}, el('div', {}, CRAFTS[id][0]), el('div.dim', {}, CRAFTS[id][1])),
           el('span', { className: ready ? 'good' : 'dim' }, ready ? tx('Hazır') : sizeName(megabytes)),
           ready ? el('button', { onclick: () => remove(CRAFTS[id][0], () => call('craft_remove', { id })) }, tx('Sil'))
-            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${CRAFTS[id][0]} iniyor`, () => call('craft_download', { id })) }, tx('İndir'))))),
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${CRAFTS[id][0]} iniyor`, () => call('craft_download', { id })) }, tx('İndir')))),
+        lynx && el('div.list-row', {}, el('div.grow', {}, el('div', {}, DAW), el('div.dim', {}, tx('FL Studio projelerini açan DAW (LYNX SHARE).'))),
+          el('span', { className: lynx.ready ? 'good' : 'dim' }, lynx.own ? tx('Kendi kurduğun') : lynx.ready ? tx('Hazır') : sizeName(lynx.megabytes)),
+          !lynx.own && (lynx.ready ? el('button', { onclick: () => remove(DAW, () => call('lynx_remove')) }, tx('Sil'))
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${DAW} iniyor`, () => call('lynx_download')) }, tx('İndir'))))),
       el('h2', {}, tx('Söz motorunu dene')),
       el('p.dim', {}, tx('Altı saniyelik bir sesle gerçekten çalıştırır; ekran kartının kullanılıp kullanılmadığını ve bir sorun varsa nedenini söyler.')),
       tester(),

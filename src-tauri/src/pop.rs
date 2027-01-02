@@ -10,7 +10,7 @@ use tauri::{
     Webview, WebviewUrl,
 };
 
-use crate::tabs;
+use crate::{embed, tabs};
 
 #[derive(Default)]
 pub struct Pop {
@@ -77,6 +77,7 @@ pub async fn pop_show(
     data: Value,
 ) -> Result<(), String> {
     *pop.shown.lock().unwrap() = data.clone();
+    embed::cover(&app, true);
     let _one = pop.making.lock().await;
     // Beklerken kapatılmış olabilir.
     if pop.shown.lock().unwrap().is_null() {
@@ -107,6 +108,7 @@ pub async fn pop_show(
 
 pub fn hide(app: &AppHandle) {
     let was = std::mem::take(&mut *app.state::<Pop>().shown.lock().unwrap());
+    embed::cover(app, false);
     if let Some(webview) = app.get_webview("pop").filter(|_| !was.is_null()) {
         let _ = webview.hide();
         let _ = app.emit_to("ui", "pop-gone", ());

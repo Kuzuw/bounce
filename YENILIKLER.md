@@ -7,6 +7,7 @@ derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 ## 2.5.0
 
 - Üç yeni sayfa: **Fotoğraf** (PhotoCraft), **Renk** (LightCraft) ve **Efekt** (EffectCraft). Her biri istediğinde bir kez iniyor, Bounce'un içinde çalışıyor. Kapak sayfasından Fotoğraf'a tek düğmeyle geçiliyor.
+- Yeni sayfa: **GR8 Studio** (LYNX SHARE). FL Studio (.flp), Ableton ve MIDI projelerini açan ücretsiz DAW. İstersen bir kez iner, kuruluysa seninkini kullanır, Bounce'un içinde kendi hızında çalışır. Hâlâ beta, projenin yedeğini tut.
 - Editörde **Şarkının sesi**: bas, orta, tiz, reverb, hız ve düzey. Slowed, Slowed + reverb ve Sped up tek tık; -14, -11 ve -9 LUFS düğmeleri var. Çalarken duyuyorsun, dışa aktarınca dosyaya da işliyor.
 - Editörde döngü (L), çoğaltma (Ctrl+D), yerinde susturma (M), köşeden çekilen yumuşak giriş ve çıkış.
 - **Dört parçaya ayır**: vokal, davul, bas ve melodi ayrı dosya oluyor.

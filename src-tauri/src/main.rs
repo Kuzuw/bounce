@@ -9,6 +9,7 @@ mod craft;
 mod diary;
 mod disk;
 mod downloads;
+mod embed;
 mod extensions;
 mod face;
 mod fonts;
@@ -16,6 +17,7 @@ mod handover;
 mod home;
 mod ideas;
 mod library;
+mod lynx;
 mod lyrics;
 mod media;
 mod mini;
@@ -142,6 +144,7 @@ fn leave(app: &AppHandle) {
     app.state::<lyrics::Job>().stop();
     app.state::<media::Media>().quit();
     mini::restore(app);
+    embed::free_all(app);
     if let Some(window) = app.get_window("main") {
         remember_place(&window);
     }
@@ -451,6 +454,7 @@ fn main() {
         .register_asynchronous_uri_scheme_protocol("lightcraft", craft::lightcraft)
         .register_asynchronous_uri_scheme_protocol("effectcraft", craft::effectcraft)
         .manage(audio::Cache::default())
+        .manage(embed::Guests::default())
         .manage(library::Watch::default())
         .manage(accounts::Accounts::default())
         .manage(update::Updates::default())
@@ -551,6 +555,15 @@ fn main() {
             montage::montage_open,
             montage::montage_save,
             montage::montage_export,
+            embed::guest_place,
+            embed::guest_state,
+            embed::guest_inside,
+            embed::guest_close,
+            lynx::lynx_status,
+            lynx::lynx_download,
+            lynx::lynx_remove,
+            lynx::lynx_pick,
+            lynx::lynx_open,
             craft::craft_status,
             craft::craft_download,
             craft::craft_remove,
@@ -601,6 +614,7 @@ fn main() {
             home::home_move,
         ])
         .setup(|app| {
+            embed::rescue();
             home::settle(app.handle());
             diary::open(app.handle());
             app.manage(Store::open(app.path().app_data_dir()?));
@@ -635,6 +649,9 @@ fn main() {
             }
             WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
                 tabs::layout(window);
+            }
+            WindowEvent::Moved(_) | WindowEvent::Focused(true) => {
+                embed::arrange(window.app_handle());
             }
             _ => {}
         })

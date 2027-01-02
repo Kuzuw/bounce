@@ -1,4 +1,4 @@
-import { tx, lang, mac } from './words.js';
+import { tx, lang, mac, DAW } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen } from './backend.js';
 import * as diary from './diary.js';
@@ -40,12 +40,13 @@ const PAGES = {
   photocraft: [tx('Fotoğraf'), async () => { const craft = await crafts(); return () => craft.show(view, 'photocraft'); }],
   lightcraft: [tx('Renk'), async () => { const craft = await crafts(); return () => craft.show(view, 'lightcraft'); }],
   effectcraft: [tx('Efekt'), async () => { const craft = await crafts(); return () => craft.show(view, 'effectcraft'); }],
+  lynx: [DAW, async () => { const lynx = await import('./lynx.js'); return () => lynx.show(view); }],
   download: [tx('İndirici'), async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
   tools: [tx('Araçlar'), async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
 // Montaj masasının motoru yalnızca Windows'ta çalışıyor, öbür üçü de şimdilik orada iniyor.
-if (mac) for (const id of ['montage', 'photocraft', 'lightcraft', 'effectcraft']) delete PAGES[id];
+if (mac) for (const id of ['montage', 'photocraft', 'lightcraft', 'effectcraft', 'lynx']) delete PAGES[id];
 /** Kendi başına açılmayan sayfalar: bir şarkıyla gelir, iş bitene kadar menüde kütüphanenin altında durur. */
 const WORK = {
   editor: [(track) => baseName(track.name), async () => {
