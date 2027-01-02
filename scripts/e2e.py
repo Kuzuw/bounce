@@ -836,7 +836,7 @@ def shorts():
     write(1, "9,7")
     typed = ui.eval(edges)
     write(0, first)
-    ui.eval("(() => { const list = document.querySelector('[aria-label=\\"Video süresi\\"]'); list.value = '15'; list.onchange(); })()")
+    ui.eval("(() => { const list = document.querySelector('.part-range').nextElementSibling; list.value = '15'; list.onchange(); })()")
     check("Shorts bölümü istenen saniyeye ayarlanıyor", typed == ["0:02.3", "0:09.7"], typed)
     ui.eval("delete window.__done")
     ui.eval(
