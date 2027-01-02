@@ -100,6 +100,7 @@ Press the mark in the top left. Bounce began as a tool for someone who makes mus
 | **Video editor** | Footage, cuts and words on separate tracks. Motion on the beat, lyric styles, blurred backgrounds. |
 | **Editing desk** | [FilmCraft](https://github.com/storytold/filmcraft), built in. |
 | **Photos and effects** | [PhotoCraft](https://github.com/storytold/photocraft) for layers and PSD, [LightCraft](https://github.com/storytold/lightcraft) for colour and RAW, [EffectCraft](https://github.com/storytold/effectcraft) for motion graphics. Each downloads once when you want it and runs inside Bounce. |
+| **DAW** | [LYNX SHARE](https://github.com/Ka1-S/LYNX-SHARE) opens FL Studio, Ableton and MIDI projects. It downloads once when you want it, or Bounce uses the one you have. It is a native program of its own, shown inside Bounce. Still a beta. Windows only for now. |
 | **Downloader** | MP3, WAV or MP4 from public posts on YouTube, Instagram, Twitter, TikTok and SoundCloud. Takes a whole list or only the part you need, and shows the BPM and key. Converts sound, video and pictures. Everything runs on your computer. |
 | **Beat** | Type beat videos, title and description templates, a release calendar, sales notes, PDF contracts. |
 | **Ideas** | Voice notes. Hum a tune and it becomes MIDI. |

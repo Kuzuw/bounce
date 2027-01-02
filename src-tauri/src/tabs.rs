@@ -19,7 +19,7 @@ use tauri::{
 };
 
 use crate::{
-    bubble, extensions, fonts,
+    bubble, embed, extensions, fonts,
     policy::{self, Target},
     pop, privacy, saver,
     store::{Settings, Skin, Store},
@@ -69,6 +69,11 @@ fn active(app: &AppHandle) -> Option<Webview> {
     page(app, &id?)
 }
 
+/// Arayüzün üstünde açık bir site var mı?
+pub fn in_front(app: &AppHandle) -> bool {
+    active(app).is_some()
+}
+
 /// Öndeki sitenin adresi.
 pub fn address_now(app: &AppHandle) -> Option<String> {
     Some(active(app)?.url().ok()?.into())
@@ -107,6 +112,7 @@ pub fn layout(window: &Window) {
             (size.height - top).max(1.0),
         ));
     }
+    embed::arrange(app);
 }
 
 fn arrange(app: &AppHandle) {
@@ -276,6 +282,7 @@ pub fn passwords_set(app: AppHandle, store: State<'_, Store>, who: String) -> Re
 /// Pencere tepsiye inince ya da geri gelince görünen her şeyi uyarlar.
 pub fn set_background(app: &AppHandle, background: bool) {
     pop::hide(app);
+    embed::background(app, background);
     for webview in active(app).into_iter().chain(ui(app)) {
         saver::set_background(&webview, background);
     }

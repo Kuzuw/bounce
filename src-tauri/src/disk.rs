@@ -11,7 +11,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::{
-    craft,
+    craft, lynx,
     lyrics::{self, Job},
     montage,
     store::Store,
@@ -118,6 +118,7 @@ pub struct Storage {
     files: Vec<lyrics::ModelStatus>,
     montage: montage::Montage,
     crafts: Vec<craft::Craft>,
+    lynx: lynx::Lynx,
 }
 
 pub fn weight(folder: &Path) -> u64 {
@@ -162,6 +163,7 @@ pub fn storage_get(app: AppHandle, store: State<'_, Store>) -> Result<Storage, S
         clips: place(clips(&app)?, settings.clips_dir.is_some()),
         montage: montage::status(&app)?,
         crafts: craft::all(&app)?,
+        lynx: lynx::status(&app)?,
         drives,
     })
 }
@@ -207,6 +209,7 @@ pub fn storage_set(
         return Ok(());
     }
     let _busy = job.begin()?;
+    lynx::closed(&app)?;
     let from = models(&app)?;
     let to = match &target {
         Some(target) => target.clone(),

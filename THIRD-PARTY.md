@@ -18,6 +18,7 @@ Bounce is licensed under [GPL-3.0](LICENSE). The works below keep their own lice
 | [PhotoCraft](https://github.com/storytold/photocraft) | [@storytold](https://github.com/storytold) | Photo and cover editor | MIT / Apache-2.0 |
 | [LightCraft](https://github.com/storytold/lightcraft) | [@storytold](https://github.com/storytold) | Photo library and colour | MIT / Apache-2.0 |
 | [EffectCraft](https://github.com/storytold/effectcraft) | [@storytold](https://github.com/storytold) | Motion graphics and effects | MIT / Apache-2.0 |
+| [LYNX SHARE](https://github.com/Ka1-S/LYNX-SHARE) | [@Ka1-S](https://github.com/Ka1-S) | DAW, a separate program (source at the link) | AGPL-3.0 |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | [@yt-dlp](https://github.com/yt-dlp) | Downloader | Unlicense |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg) | [@FFmpeg](https://github.com/FFmpeg) | File converter | GPL-3.0 |
 | [Deno](https://github.com/denoland/deno) | [@denoland](https://github.com/denoland) | Script engine of the downloader | MIT |
@@ -54,6 +55,6 @@ stems.cpp was started by ath (tinycrops) and is maintained by betweentwomidnight
 
 ## Downloaded only when you ask
 
-uBlock Origin, Bitwarden, Dark Reader and the other extensions, the lyrics models, the editing desk, PhotoCraft, LightCraft and EffectCraft are not inside Bounce. They come from their own releases when you choose them, under their own licenses.
+uBlock Origin, Bitwarden, Dark Reader and the other extensions, the lyrics models, the editing desk, PhotoCraft, LightCraft, EffectCraft and LYNX SHARE are not inside Bounce. They come from their own releases when you choose them, under their own licenses.
 
 If something is missing or wrong, please open an issue and we will fix it.
