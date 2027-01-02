@@ -1260,7 +1260,8 @@ def crafts():
         user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(front))
         time.sleep(2)
         grab(f"{id}-tus.png")
-        check(f"{name} klavyeyi alıyor", front.value in [one.pid for one in running], front.value)
+        owner = psutil.Process(front.value).name() if front.value else ""
+        check(f"{name} klavyeyi alıyor", owner == f"{id}.exe", owner)
         invoke(ui, "guest_close", id=id)
         gone = wait(lambda: state() == "yok", 20, 0.5)
         grab(f"{id}-kapan.png")
