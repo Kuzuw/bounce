@@ -3,8 +3,9 @@ import { tx } from './words.js';
 import { release } from './audio.js';
 import { call } from './backend.js';
 import { coverOf, setCover } from './covers.js';
-import { attempt, baseName, choice, dialog, el, field, icon, segments, toast } from './dom.js';
+import { attempt, baseName, choice, dialog, el, field, icon, keyName, keyOf, segments, toast } from './dom.js';
 import { begin } from './jobs.js';
+import { keyAt, PLAIN } from './sound.js';
 import * as tags from './tags.js';
 import { pickFile } from './theme.js';
 import { placeOf } from './timeline.js';
@@ -39,14 +40,27 @@ export function coverPicker(track, changed = () => {}) {
   return box;
 }
 
-/** `clips`: editördeki kesimler; verilmezse şarkının tamamı. */
-export async function openExport(tracks, { clips, project } = {}) {
+/** Hızı değişen şarkının adı, temposu ve tonu da değişir. */
+function atSpeed(values, speed) {
+  const bpm = Number(String(values.bpm).replace(',', '.')), key = keyOf(values.key);
+  return {
+    ...values,
+    title: `${values.title} (${speed < 1 ? 'slowed' : 'sped up'})`,
+    bpm: bpm ? String(Math.round(bpm * speed)) : values.bpm,
+    key: key ? keyName(keyAt(key, speed)) : values.key,
+  };
+}
+
+/** `clips`: editördeki kesimler; verilmezse şarkının tamamı. `sound`: editördeki ses ayarı. */
+export async function openExport(tracks, { clips, project, sound } = {}) {
   await attempt(tags.ready);
   if (tracks.length > 1) return openMany(tracks);
   const [track] = tracks;
   const saved = project ?? await attempt(() => call('project_load', { path: track.path }));
-  const lines = lyricLines(saved, clips);
-  let values = tags.of(track), withLyrics = true;
+  const speed = sound?.speed ?? PLAIN.speed;
+  const lines = lyricLines(saved, clips).map(([at, text]) => [Math.round(at / speed), text]);
+  const known = tags.of(track);
+  let values = speed === 1 ? known : atSpeed(known, speed), withLyrics = true;
   const text = (name, key, props = {}) => field(name, el('input', { value: values[key] ?? '', maxLength: 200, oninput() { values = { ...values, [key]: this.value }; }, ...props }));
   const details = el('div.export-tags', {},
     coverPicker(track),
@@ -64,11 +78,12 @@ export async function openExport(tracks, { clips, project } = {}) {
     el('div.row', {}, el('span.grow'), el('button', { onclick: () => close() }, tx('Vazgeç')), el('button.main', { async onclick() {
       this.disabled = true;
       const mp3 = !kind.startsWith('wav');
-      if (mp3) attempt(() => tags.keep(track, values));
-      const name = mp3 ? [values.artist.trim(), values.title.trim()].filter(Boolean).join(' - ') : `${baseName(track.name)}${clips ? tx(' (düzenlenmiş)') : ''}`;
+      // Yavaş ya da hızlı sürümün adı, temposu ve tonu şarkının kendisine yazılmaz.
+      if (mp3) attempt(() => tags.keep(track, speed === 1 ? values : { ...values, title: known.title, bpm: known.bpm, key: known.key }));
+      const name = mp3 ? [values.artist.trim(), values.title.trim()].filter(Boolean).join(' - ') : `${baseName(track.name)}${speed !== 1 ? ` (${speed < 1 ? 'slowed' : 'sped up'})` : clips || sound ? tx(' (düzenlenmiş)') : ''}`;
       const job = begin(tx`${values.title} çıkarılıyor`);
       job.step(null);
-      const path = await attempt(async () => call('track_export', { path: track.path, clips: clips ?? null, format: kind, name, tags: mp3 ? forEngine(values, withLyrics ? lines : []) : null, cover: mp3 ? await coverOf(track) : null, folder: null }));
+      const path = await attempt(async () => call('track_export', { path: track.path, clips: clips ?? null, sound: sound ?? null, format: kind, name, tags: mp3 ? forEngine(values, withLyrics ? lines : []) : null, cover: mp3 ? await coverOf(track) : null, folder: null }));
       job.end();
       this.disabled = false;
       if (!path) return;

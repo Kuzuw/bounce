@@ -93,7 +93,7 @@ Press the mark in the top left. Bounce began as a tool for someone who makes mus
 
 | Place | What it does |
 |---|---|
-| **Editor** | Cut, split, move, crossfade. Finds silences and sections. Never touches your original file. |
+| **Editor** | Cut, split, move, fade, loop, mute a word. Bass, mids, treble, reverb, slowed or sped up, and a loudness target, all live. Finds silences and sections. Never touches your original file. |
 | **Lyrics** | Separates the vocal, listens, and lines up every word. LRC, SRT or plain text. A 4 GB graphics card is enough, and it falls back to the processor. |
 | **Vocal and instrumental** | Splits a song into two WAV files. |
 | **Export** | WAV and MP3 with cover, BPM, key and timed lyrics inside the file. |

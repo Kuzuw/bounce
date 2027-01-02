@@ -530,6 +530,22 @@ def library():
     clock = ui.eval("document.querySelector('.wave').parentElement.nextElementSibling.innerText")
     check("Editörde çalıyor", "0:01" in clock or "0:02" in clock, clock.split("\n")[0])
     grab("editor.png")
+    # Şarkının sesi: çalarken değişir, kaydolur, dışa aktarılana da işler
+    click(ui, "Slowed + reverb")
+    time.sleep(1.2)
+    sound = (invoke(ui, "project_load", path=path) or {}).get("sound") or {}
+    check("Slowed çalarken açılıyor ve kaydediliyor", sound.get("speed") == 0.85 and ui.eval("Boolean(document.querySelector('[aria-label=\"Duraklat\"]'))"), sound)
+    click(ui, "-9 LUFS")
+    reached = until(ui, "/Çıkacak ses: .*/.exec(document.querySelector('.sound').innerText)?.[0]", 30)
+    grab("editor-ses.png")
+    clips, sound = (invoke(ui, "project_load", path=path)[key] for key in ("clips", "sound"))
+    folder = OUT.resolve() / "sesli"
+    folder.mkdir(exist_ok=True)
+    made = invoke(ui, "track_export", path=path, clips=clips, sound=sound, format="wav24", name="slowed", tags=None, cover=None, folder=str(folder))
+    heard, rate = soundfile.read(made, always_2d=True)
+    length, wanted = len(heard) / rate, sum(clip["end"] - clip["start"] for clip in clips) / 0.85 + 3
+    check("Ses ayarı dosyaya işliyor, tepe tavanı aşmıyor", abs(length - wanted) < 0.05 and abs(heard).max() < 0.892, [reached, round(length, 2), round(wanted, 2), float(abs(heard).max())])
+    click(ui, "Sıfırla")
     click(ui, "Duraklat")
 
     # Sözler, düğmelerine basılarak: küçük model iner, gerçek bir konuşma çözülür

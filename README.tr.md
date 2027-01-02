@@ -91,7 +91,7 @@ Sol üstteki işarete bas. Bounce müzik yapan biri için doğdu, o kısım hâl
 
 | Yer | Ne yapar |
 |---|---|
-| **Editör** | Kes, böl, taşı, geçiş ver. Boşlukları ve bölümleri bulur. Orijinal dosyana dokunmaz. |
+| **Editör** | Kes, böl, taşı, geçiş ver, döngüde dinle, tek kelimeyi sustur. Bas, orta, tiz, reverb, slowed ya da sped up ve LUFS hedefi, hepsi çalarken duyulur. Boşlukları ve bölümleri bulur. Orijinal dosyana dokunmaz. |
 | **Sözler** | Vokali ayırır, dinler, her kelimeyi sese oturtur. LRC, SRT, düz metin. 4 GB ekran kartı yeter, yoksa işlemciyle sürer. |
 | **Vokal ve altyapı** | Şarkıyı iki WAV'a böler. |
 | **Dışa aktarma** | WAV ve MP3. Kapak, BPM, ton ve zamanlı sözler dosyanın içinde. |

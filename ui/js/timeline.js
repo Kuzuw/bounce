@@ -77,3 +77,30 @@ export function move(clips, index, step) {
   [result[index], result[to]] = [result[to], result[index]];
   return result;
 }
+
+/** Susturulan yerin düzeyi: boyu kalır, sesi çıkmaz. */
+export const MUTE = -120;
+export const muted = (clip) => clip.gain_db <= -100;
+
+/** [from, to) aralığına verilen değerleri yazar. */
+export function adjust(clips, from, to, values) {
+  let begin = 0;
+  return split(split(clips, from), to).map((clip) => {
+    const middle = begin + clipLength(clip) / 2;
+    begin += clipLength(clip);
+    return middle > from && middle < to ? { ...clip, ...values } : clip;
+  });
+}
+
+/** [from, to) aralığını hemen arkasına bir kez daha koyar. */
+export function repeat(clips, from, to) {
+  const cut = split(split(clips, from), to), copy = keep(cut, from, to);
+  let begin = 0;
+  const after = cut.findIndex((clip) => {
+    const middle = begin + clipLength(clip) / 2;
+    begin += clipLength(clip);
+    return middle > to;
+  });
+  const at = after < 0 ? cut.length : after;
+  return [...cut.slice(0, at), ...copy, ...cut.slice(at)];
+}
