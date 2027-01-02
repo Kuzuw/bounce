@@ -326,7 +326,7 @@ mod imp {
             .collect();
         // Başka programın penceresine dokunurken kilit tutulmaz.
         drop(desk);
-        let mut front = 0;
+        let (mut front, mut shown) = (0, 0);
         for (id, spot) in held {
             if !there(id) {
                 continue;
@@ -366,14 +366,37 @@ mod imp {
                 );
                 if hidden && !IsHungAppWindow(window).as_bool() {
                     let _ = ShowOwnedPopups(window, true);
-                    // Yazılan tuşlar artık onun olsun; Bounce önde değilse kimsenin odağı çalınmaz.
-                    if GetForegroundWindow() == own {
-                        let _ = SetForegroundWindow(window);
-                    }
+                    shown = id;
                 }
             }
         }
         FRONT.store(front, Ordering::Relaxed);
+        if shown != 0 {
+            let own = own.0 as isize;
+            std::thread::spawn(move || hand_keys(own, shown));
+        }
+    }
+
+    /// Yazılan tuşlar artık programın olsun. Pencere kendi sürecinde, biraz sonra görünür ve gizli
+    /// pencere öne alınamaz; o yüzden görünmesi beklenir. Önde başka bir program varsa odağı çalınmaz.
+    fn hand_keys(own: isize, guest: isize) {
+        for _ in 0..60 {
+            std::thread::sleep(Duration::from_millis(50));
+            let window = handle(guest);
+            if FRONT.load(Ordering::Relaxed) != guest || !there(guest) {
+                return;
+            }
+            unsafe {
+                let now = GetForegroundWindow();
+                if !now.is_invalid() && owner_of(now) == owner_of(window) {
+                    return;
+                }
+                let ours = now.is_invalid() || now == handle(own);
+                if ours && IsWindowVisible(window).as_bool() {
+                    let _ = SetForegroundWindow(window);
+                }
+            }
+        }
     }
 
     fn change(app: &AppHandle, work: impl FnOnce(&mut Desk)) {

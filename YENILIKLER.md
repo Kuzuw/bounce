@@ -4,6 +4,11 @@ Her sürümün notu Bounce'un içinde de görünür. Yeni sürüm çıkarmak iç
 `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki sürümü artır, buraya aynı numarayla başlık aç,
 derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 
+## 2.5.1
+
+- **Fotoğraf**, **Renk** ve **Efekt** artık tarayıcı sürümüyle değil, kendi Windows programlarıyla Bounce'un içinde çalışıyor. Bir kez daha inmeleri gerekiyor. İstersen "Ayrı pencere" ile dışarı alıyorsun.
+- Sayfanın içinde çalışan programlar açılınca klavyeyi her seferinde alıyor.
+
 ## 2.5.0
 
 - Üç yeni sayfa: **Fotoğraf** (PhotoCraft), **Renk** (LightCraft) ve **Efekt** (EffectCraft). Her biri istediğinde bir kez iniyor, Bounce'un içinde çalışıyor. Kapak sayfasından Fotoğraf'a tek düğmeyle geçiliyor.

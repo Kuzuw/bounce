@@ -31,6 +31,8 @@ struct Desk {
     /// Ekranda görünen adı: eski yazı, yenisi (`{}` sayfanın adı) ve onu tanıtan, hemen ardındaki yazı.
     texts: &'static [(&'static str, &'static str, &'static str)],
     options: &'static [&'static str],
+    /// İlk ayarları: %APPDATA% altındaki dosya ve içi. Kullanıcının ayarı varsa dokunulmaz.
+    settings: Option<(&'static str, &'static str)>,
     /// İkinci açılış dosyaları çalışan pencereye verip kapanıyor mu.
     joins: bool,
     kinds: &'static [&'static str],
@@ -51,6 +53,7 @@ const DESKS: [Desk; 3] = [
         unpacked_mb: 455,
         texts: &[("PhotoCraft", "{}", "infoOKWarning")],
         options: &[],
+        settings: None,
         joins: true,
         kinds: &[
             "psd", "psb", "pcraft", "png", "jpg", "jpeg", "webp", "gif", "bmp", "tif", "tiff",
@@ -71,6 +74,7 @@ const DESKS: [Desk; 3] = [
         unpacked_mb: 203,
         texts: &[("Welcome to LightCraft", "Welcome to {}", "A fast")],
         options: &["--no-demo"],
+        settings: None,
         joins: false,
         kinds: &[
             "jpg", "jpeg", "png", "webp", "tif", "tiff", "psd", "gif", "bmp", "dng", "cr2", "cr3",
@@ -89,8 +93,20 @@ const DESKS: [Desk; 3] = [
         },
         wrapped: true,
         unpacked_mb: 157,
-        texts: &[],
+        // Ardındaki yazılar, aynı metnin Gürcücesi.
+        texts: &[
+            ("Welcome to EffectCraft", "Welcome to {}", "მოგ"),
+            ("Join the ArtCraft Discord", "Join the Discord", "შემოგ"),
+            ("EffectCraft home page", "Home page", "EffectCraft-"),
+            ("EffectCraft on GitHub", "GitHub", "EffectCraft GitHub-"),
+            ("More ArtCraft apps", "More apps", "ArtCraft-"),
+        ],
         options: &[],
+        // Karşılama ekranıyla değil, doğrudan çalışma alanıyla açılsın.
+        settings: Some((
+            "EffectCraft/prefs.json",
+            r#"{"version":6,"startup":{"showHomeOnLaunch":false}}"#,
+        )),
         joins: false,
         kinds: &[
             "ecproj", "mp4", "mov", "m4v", "webm", "mkv", "png", "jpg", "jpeg", "webp", "gif",
@@ -201,6 +217,14 @@ pub fn craft_download(
     clear(&folder, desk)?;
     settle(&fresh, &folder.join(desk.home)).map_err(failed)?;
     let _ = fs::remove_file(archive);
+    if let (Some((file, text)), Some(home)) = (desk.settings, std::env::var_os("APPDATA")) {
+        let file = Path::new(&home).join(file);
+        if !file.exists() {
+            // Yazılamazsa yalnızca karşılama ekranı görünür.
+            let _ = file.parent().map(fs::create_dir_all);
+            let _ = fs::write(file, text);
+        }
+    }
     Ok(())
 }
 

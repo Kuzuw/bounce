@@ -1216,6 +1216,14 @@ def rect(window):
 def crafts():
     """Üç program iner; kendi pencereleri sayfaya oturur, dosya alır, tuşları dinler, kapanır."""
     user = ctypes.WinDLL("user32")
+    user.GetForegroundWindow.restype = ctypes.c_void_p
+
+    def holder():
+        """Klavyenin o an kimde olduğu."""
+        pid = ctypes.c_uint32()
+        user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(pid))
+        return psutil.Process(pid.value).name() if pid.value else ""
+
     app, _ = launch()
     ui = studio()
     until(ui, f"{ROWS}.length > 0", 20)
@@ -1256,19 +1264,29 @@ def crafts():
         for key, up in ((0x11, 0), (0x4E, 0), (0x4E, 2), (0x11, 2)):
             user.keybd_event(key, 0, up, 0)
             time.sleep(0.05)
-        front = ctypes.c_uint32()
-        user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(front))
+        owner = holder()
         time.sleep(2)
         grab(f"{id}-tus.png")
-        owner = psutil.Process(front.value).name() if front.value else ""
         check(f"{name} klavyeyi alıyor", owner == f"{id}.exe", owner)
         invoke(ui, "guest_close", id=id)
         gone = wait(lambda: state() == "yok", 20, 0.5)
         grab(f"{id}-kapan.png")
         check(f"{name} kapanıyor", gone, state(), required=False)
-        for one in alive():
-            one.kill()
-        wait(lambda: state() == "yok", 10, 0.5)
+        end = lambda: ([one.kill() for one in alive()], wait(lambda: state() == "yok", 10, 0.1))
+        end()
+        # Odak bir yarışa bağlı olmasın: birkaç kez daha açılır, her seferinde tuşlar programın olmalı.
+        owners = []
+        for _ in range(4):
+            until(ui, f"Boolean({button('Aç')})", 20)
+            ui.eval(f"{button('Aç')}.click()")
+            wait(lambda: state() == "icinde", 60, 0.1)
+            wait(lambda: holder() == f"{id}.exe", 4, 0.1)
+            time.sleep(1)
+            owners.append(holder())
+            invoke(ui, "guest_close", id=id)
+            wait(lambda: state() == "yok", 5, 0.1)
+            end()
+        check(f"{name} her açılışta klavyeyi alıyor", set(owners) == {f"{id}.exe"}, owners)
     stop(app)
 
 
