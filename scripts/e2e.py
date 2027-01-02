@@ -2042,7 +2042,7 @@ def english():
     for name in [*names, "Settings"]:
         ui.eval(f"[...document.querySelectorAll('#rail button')].find(b => b.title === {json.dumps(name)})?.click()")
         time.sleep(2)
-        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t))")
+        found = ui.eval("[...document.querySelectorAll('#rail button, :is(#view, #visual:not([hidden])) :is(button, h1, h2)')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t))")
         found = [text for text in found if not any(one in text for one in own)]
         if found:
             left[name] = found[:6]
@@ -2335,9 +2335,9 @@ def everywhere():
         for number in range(ui.eval("document.querySelectorAll('#tabs .tab-group:first-child button').length")):
             name = ui.eval(f"(() => {{ const b = document.querySelectorAll('#tabs .tab-group:first-child button')[{number}]; if (!b || b.matches('.more-pages')) return null; b.click(); return b.title; }})()")
             time.sleep(1.5)
-            if name and not ui.eval("document.querySelector('#view').childElementCount || !document.querySelector('#montage')?.hidden"):
+            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden"):
                 missing.append(name)
-            tabs = "document.querySelectorAll('#view .page-tabs button, #view [role=tab]')"
+            tabs = "document.querySelectorAll(':is(#view, #visual:not([hidden])) :is(.page-tabs button, [role=tab])')"
             for one in range(ui.eval(f"{tabs}.length")):
                 ui.eval(f"{tabs}[{one}]?.click()")
                 time.sleep(0.5)
