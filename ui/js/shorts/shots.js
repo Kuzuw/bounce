@@ -72,6 +72,9 @@ export async function keep(clip) {
 }
 export const forget = (clip) => shelf('readwrite', (store) => store.delete(clip.id));
 
+/** Önizlemesi açılmamış kayıttan çekimin yeri; montaja göndermeye yeter. */
+export const outline = (file, { crop, seconds, ...segment }) => clipOf(file, segment, crop, seconds);
+
 /** Saklanan çekim: görüntüsü raftan, yoksa videodan yeniden. */
 export async function restore(file, { crop, seconds, ...segment }) {
   const clip = clipOf(file, { ...segment, frames: [] }, crop, seconds);

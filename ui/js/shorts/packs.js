@@ -50,6 +50,26 @@ export const find = (id) => list.find((pack) => pack.id === id) ?? READY.find((p
 /** `opening`: o an açılmakta olan klipler; açılırken paket boş sayılmaz, kaydı da kaybolmaz. */
 export const sizeOf = (pack) => pack.clips.length + (pack.wanted?.length ?? 0) + (pack.opening?.length ?? 0);
 export const everyClip = () => [...new Map([...READY, ...list].flatMap((pack) => pack.clips).map((clip) => [clip.id, clip])).values()];
+/**
+ * Bu kliplerin hepsi, önizlemesi bellekte olmayanlar da: paket daha açılıyor ya da sırası gelmemiş olabilir.
+ * Dosyası kalkmış olan listeye girmez.
+ */
+export async function gather(ids) {
+  const found = new Map(everyClip().filter((clip) => ids.has(clip.id)).map((clip) => [clip.id, clip]));
+  const waiting = list.flatMap((pack) => [...(pack.opening ?? []), ...(pack.wanted ?? [])])
+    .map((file) => [file.shot ? shots.outline(file, file.shot).id : file.path, file]).filter(([id]) => ids.has(id) && !found.has(id));
+  if (!waiting.length) return [...found.values()];
+  const allowed = new Set(((await call('media_allow', { paths: [...new Set(waiting.map(([, { path }]) => path))] }).catch(() => [])) ?? []).map(({ path }) => path));
+  for (const [id, file] of waiting) {
+    if (!allowed.has(file.path) || found.has(id)) continue;
+    const clip = file.shot ? shots.outline(file, file.shot) : await importClip(file).catch(() => null);
+    if (!clip) continue;
+    found.set(id, clip);
+    // Yalnızca çekimlerin yeri gerekiyordu.
+    if (!file.shot) dropClip(clip);
+  }
+  return [...found.values()];
+}
 /** Videoların beslendiği paketler; hiçbiri yoksa boş. */
 export const pools = () => [...list, ...READY].filter((pack) => isOn(pack.id) && pack.clips.length);
 export const usable = () => [...list, ...READY].filter((pack) => pack.clips.length && (!pack.ready || isOn(pack.id)));

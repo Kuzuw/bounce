@@ -1203,7 +1203,7 @@ def packages():
     metrics["montaja_gonderme_sn"] = round(time.time() - began, 1)
     time.sleep(3)
     grab("montaj.png")
-    check("Short montaj masasına diziliyor", said and "söz satırı" in said, [said, ui.eval("__said"), metrics["montaja_gonderme_sn"]])
+    check("Short montaj masasına diziliyor", said and "söz satırı" in said and "yerleri boş" not in said, [said, ui.eval("__said"), metrics["montaja_gonderme_sn"]])
     click(ui, "Kaydet")
     folder = Path.home() / "Videos/Bounce Montajları"
     saved = wait(lambda: next(iter(folder.glob("*.fcproj")), None), 60, 0.5)
