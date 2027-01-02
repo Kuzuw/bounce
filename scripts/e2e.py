@@ -829,6 +829,19 @@ def shorts():
         spots.append(ui.eval("parseFloat(document.querySelector('.needle').style.left)"))
     click(ui, "Durdur")
     check("Seçilen bölüm dinleniyor", spots[1] > spots[0] + 1, spots)
+    ui.eval("delete window.__done")
+    ui.eval(
+        """void (async () => {
+        const [{ load }, mix] = await Promise.all(['audio', 'shorts/mix'].map(name => import(`/js/${name}.js`)));
+        const buffer = await load((await __TAURI_INTERNALS__.invoke('tracks_list', {})).find(t => t.name === 'gece_v1.wav'));
+        const sound = await mix.mixdown({ buffer, part: { start: 1, end: 7 }, loop: true, mix: { ...mix.PLAIN, speed: 0.8, echo: 0.4, bass: 6, even: true } });
+        const sides = [0, 1].map(side => sound.getChannelData(side));
+        return { seconds: sound.duration, lufs: mix.lufsOf(sides, sound.sampleRate), peak: sides.reduce((top, data) => data.reduce((a, b) => Math.max(a, Math.abs(b)), top), 0) };
+        })().then(value => window.__done = { value }, error => window.__done = { error: String(error?.stack ?? error) })"""
+    )
+    mixed = wait(lambda: ui.eval("window.__done"), 30, 0.2) or {}
+    sound = mixed.get("value") or {"seconds": 0, "lufs": 0, "peak": 9}
+    check("Short’un ses ayarları uygulanıyor", abs(sound["seconds"] - 7.5) < 0.01 and -16 < sound["lufs"] < -13 and sound["peak"] < 0.9, mixed)
     click(ui, "Videoları üret")
     check("Paket seçilmeden paketler açılıyor", bool(until(ui, "document.querySelectorAll('.tile').length > 50", 10)))
     until(ui, "[...document.querySelectorAll('.tile .tag')].some(t => t.innerText.includes('MB'))", 20)
