@@ -1,6 +1,6 @@
 import { tx } from './words.js';
 import { context, load, release, takeOver } from './audio.js';
-import { attempt, bpmName, drawOverview, el, icon, keyName, lufsName, time } from './dom.js';
+import { attempt, bpmName, moveOverview, el, icon, keyName, lufsName, time } from './dom.js';
 import * as player from './player.js';
 
 /** Aynı şarkının sürümleri: hep birlikte çalar, yalnızca biri duyulur. */
@@ -61,11 +61,12 @@ export function show(view, tracks) {
   }
   function paint() {
     const at = now();
-    clock.textContent = `${time(at, 1)} / ${time(length(), 1)}`;
+    const text = `${time(at, 1)} / ${time(length(), 1)}`;
+    if (clock.textContent !== text) clock.textContent = text;
     slider.value = at;
     rows.forEach((row, i) => {
       const { overview, seconds } = tracks[i].analysis ?? {};
-      drawOverview(row.querySelector('canvas'), overview, seconds ? (at + lead(i)) / seconds : 0, tracks[i].analysis?.key);
+      moveOverview(row.querySelector('canvas'), overview, seconds ? (at + lead(i)) / seconds : 0, tracks[i].analysis?.key);
     });
   }
   const toggle = () => (playing ? pause() : start());

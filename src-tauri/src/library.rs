@@ -123,6 +123,25 @@ fn collect(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
     }
 }
 
+/// Her şarkının kaydı ayrı bir dosyada; büyük kütüphane birkaç koldan okunur.
+fn tracks_of(store: &Store, paths: &[PathBuf]) -> Vec<Track> {
+    const ARMS: usize = 4;
+    let read = |part: &[PathBuf]| -> Vec<Track> {
+        let known = part.iter().filter_map(|path| track(store, path));
+        known.collect()
+    };
+    if paths.len() < 64 {
+        return read(paths);
+    }
+    std::thread::scope(|scope| {
+        let parts = paths.chunks(paths.len().div_ceil(ARMS));
+        let arms: Vec<_> = parts.map(|part| scope.spawn(|| read(part))).collect();
+        arms.into_iter()
+            .flat_map(|arm| arm.join().expect("kütüphane okunuyor"))
+            .collect()
+    })
+}
+
 #[tauri::command(async)]
 pub fn tracks_list(store: State<'_, Store>) -> Vec<Track> {
     let mut found = Vec::new();
@@ -131,10 +150,7 @@ pub fn tracks_list(store: State<'_, Store>) -> Vec<Track> {
     }
     found.sort_unstable();
     found.dedup();
-    let mut tracks: Vec<Track> = found
-        .iter()
-        .filter_map(|path| track(&store, path))
-        .collect();
+    let mut tracks = tracks_of(&store, &found);
     tracks.sort_by_key(|track| std::cmp::Reverse(track.modified));
     tracks
 }
@@ -511,6 +527,7 @@ pub fn link_open(app: AppHandle, name: String) -> Result<(), String> {
         "photocraft" => "https://github.com/storytold/photocraft",
         "lightcraft" => "https://github.com/storytold/lightcraft",
         "effectcraft" => "https://github.com/storytold/effectcraft",
+        "lynx" => "https://github.com/Ka1-S/LYNX-SHARE",
         "soundcloud-apps" => "https://soundcloud.com/you/apps",
         "bounce" => "https://github.com/Kuzuw/bounce",
         "bounce-isler" => "https://github.com/Kuzuw/bounce/blob/main/THIRD-PARTY.md",

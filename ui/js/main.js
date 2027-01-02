@@ -1,4 +1,4 @@
-import { tx, lang, mac } from './words.js';
+import { tx, lang, mac, DAW } from './words.js';
 import { stopAll } from './audio.js';
 import { call, listen } from './backend.js';
 import * as diary from './diary.js';
@@ -40,12 +40,13 @@ const PAGES = {
   photocraft: [tx('Fotoğraf'), async () => { const craft = await crafts(); return () => craft.show(view, 'photocraft'); }],
   lightcraft: [tx('Renk'), async () => { const craft = await crafts(); return () => craft.show(view, 'lightcraft'); }],
   effectcraft: [tx('Efekt'), async () => { const craft = await crafts(); return () => craft.show(view, 'effectcraft'); }],
+  lynx: [DAW, async () => { const lynx = await import('./lynx.js'); return () => lynx.show(view); }],
   download: [tx('İndirici'), async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
   tools: [tx('Araçlar'), async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
 // Montaj masasının motoru yalnızca Windows'ta çalışıyor, öbür üçü de şimdilik orada iniyor.
-if (mac) for (const id of ['montage', 'photocraft', 'lightcraft', 'effectcraft']) delete PAGES[id];
+if (mac) for (const id of ['montage', 'photocraft', 'lightcraft', 'effectcraft', 'lynx']) delete PAGES[id];
 /** Kendi başına açılmayan sayfalar: bir şarkıyla gelir, iş bitene kadar menüde kütüphanenin altında durur. */
 const WORK = {
   editor: [(track) => baseName(track.name), async () => {
@@ -56,6 +57,11 @@ const WORK = {
 };
 
 const arranged = () => { const { order, hidden } = theme.arrange(Object.keys(PAGES)); return [order.filter((id) => !hidden.includes(id)), order.filter((id) => hidden.includes(id))]; };
+/** Menüde kapatılmış bölümler; dar menüde başlık olmadığı için hepsi açık durur. */
+const shut = new Set(JSON.parse(localStorage.getItem('kapali-bolumler') ?? '[]'));
+function groupName(id, name) {
+  return el('button.group-name', { ariaExpanded: String(!shut.has(id)), onclick() { if (!shut.delete(id)) shut.add(id); localStorage.setItem('kapali-bolumler', JSON.stringify([...shut])); drawTabs(); menuBox.querySelector(`[data-group="${id}"] .group-name`)?.focus({ focusVisible: false }); } }, el('span', {}, name), icon('down'));
+}
 
 const tab = (name, picture, current, onclick, props = {}) => el('button', { onclick, title: name, 'aria-current': current ? 'page' : null, ...props }, icon(picture), el('span', {}, name));
 /** Açık şarkı ya da karşılaştırma; çarpısı onu bırakır. */
@@ -70,8 +76,12 @@ function drawTabs() {
   const wide = localStorage.getItem('daha') === '1' || rest.includes(page);
   const works = Object.keys(WORK).filter((id) => kept[id]).map(workTab);
   const more = el('button.more-pages', { title: tx('Daha fazla'), ariaExpanded: String(wide), onclick() { localStorage.setItem('daha', wide ? '0' : '1'); if (wide && rest.includes(page)) navigate('library'); else drawTabs(); } }, icon(wide ? 'up' : 'down'), el('span', {}, wide ? tx('Daha az') : tx('Daha fazla')));
-  menuBox.replaceChildren(
-    el('div.tab-group', { role: 'group', ariaLabel: tx('Sayfalar') }, visible.flatMap((id) => (id === 'library' ? [pageTab(id), ...works] : [pageTab(id)])), !visible.includes('library') && works, rest.length > 0 && [wide && rest.map(pageTab), more].flat()));
+  const groups = theme.grouped(visible).map(([id, name, pages]) => el(`div.tab-group${shut.has(id) ? '.shut' : ''}`, { role: 'group', ariaLabel: name, 'data-group': id }, groupName(id, name), pages.flatMap((one) => (one === 'library' ? [pageTab(one), ...works] : [pageTab(one)]))));
+  const top = menuBox.scrollTop;
+  menuBox.replaceChildren(...[
+    !visible.includes('library') && works.length > 0 && el('div.tab-group', { role: 'group', ariaLabel: tx('Açık şarkılar') }, works), ...groups,
+    rest.length > 0 && el('div.tab-group', { role: 'group', ariaLabel: tx('Daha fazla') }, wide && rest.map(pageTab), more)].filter(Boolean));
+  menuBox.scrollTop = top;
   document.getElementById('rail-end').replaceChildren(tab(tx('Ayarlar'), 'settings', page === 'gorunum', () => navigate('gorunum'), { id: 'look' }), iconButton('flag', tx('Sorun bildir'), () => diary.openReport()));
 }
 

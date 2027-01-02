@@ -301,7 +301,7 @@ dependencies = [
 
 [[package]]
 name = "bounce"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "bounce-core",
  "notify",
@@ -317,6 +317,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "webview2-com",
+ "windows",
  "windows-core",
 ]
 
