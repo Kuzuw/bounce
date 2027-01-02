@@ -19,7 +19,7 @@ use bounce_core::{
     render::wav,
     repeat::{twins, unite},
     resample::resample,
-    stems::separate,
+    stems::{four, separate},
     words::{
         agree, audible, hold, invented, join, lay, pieces, place, rows, scrub, settle, sung, vote,
         Token, Word,
@@ -46,8 +46,8 @@ const SPLITTER: Model = Model {
     sha256: "096e097b66367654c9b909979a55cf873a7a4d784f4599d4754ff420492ee139",
     megabytes: 457,
 };
-/// Ekran kartı olmayan bilgisayar için: işlemcide yirmi kat hızlı, vokali biraz daha
-/// kirli ayırır (HTDemucs, Meta, MIT).
+/// Davulu, bası ve melodiyi ayırır. Ekran kartı olmayan bilgisayarda vokali de o ayırır:
+/// işlemcide yirmi kat hızlı, vokali biraz daha kirli (HTDemucs, Meta, MIT).
 const LIGHT_SPLITTER: Model = Model {
     file: "htdemucs-42M-v1.0-F16.gguf",
     source: "https://huggingface.co/thepatch/htdemucs-GGUF/resolve/main/",
@@ -287,7 +287,7 @@ pub fn model_files(folder: &Path) -> Vec<ModelStatus> {
     let list: [(&Model, &str); 6] = [
         (&HARF, "Kelime zamanlayıcı"),
         (&SPLITTER, "Vokal ayırıcı (ekran kartı)"),
-        (&LIGHT_SPLITTER, "Vokal ayırıcı (işlemci)"),
+        (&LIGHT_SPLITTER, "Parça ayırıcı"),
         (&LARGE, "En doğru söz modeli"),
         (&TURBO, "Dengeli söz modeli"),
         (&SMALL, "Hızlı söz modeli"),
@@ -362,7 +362,7 @@ pub fn engine_check(app: AppHandle, job: State<'_, Job>) -> Result<EngineCheck, 
         fs::write(tools.desk.path("sarki.wav"), wav(&song, 24))
             .map_err(|error| error.to_string())?;
         let began = Instant::now();
-        match tools.separate(&SPLITTER, true) {
+        match tools.separate(&SPLITTER, true, "vocals", "split") {
             Ok(device) => {
                 check.device = Some(device);
                 check.split_seconds = began.elapsed().as_secs_f32();
@@ -434,7 +434,7 @@ pub fn lyrics_status(app: AppHandle) -> Result<Vec<QualityStatus>, String> {
         })
     };
     let ids = QUALITIES.iter().map(|quality| quality.id);
-    ids.chain([STEMS, TIMING]).map(status).collect()
+    ids.chain([STEMS, PARTS, TIMING]).map(status).collect()
 }
 
 #[derive(Serialize)]
@@ -461,21 +461,58 @@ pub fn stems_export(
     let (vocal, device) = tools.split(&song)?;
     progress(&app, "write", 99);
     let (vocal, rest) = separate(&song, &vocal);
-    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
-    let save = |kind: &str, audio: &Audio| -> Result<PathBuf, String> {
-        let target = (1..1000)
-            .map(|n| match n {
-                1 => folder.join(format!("{stem} ({kind}).wav")),
-                _ => folder.join(format!("{stem} ({kind} {n}).wav")),
-            })
-            .find(|path| !path.exists())
-            .ok_or("Bu adda çok fazla dosya var")?;
-        fs::write(&target, wav(audio, 24)).map_err(|error| format!("Kaydedilemedi: {error}"))?;
-        Ok(target)
-    };
     Ok(Stems {
-        vocal: save("vokal", &vocal)?,
-        rest: save("altyapı", &rest)?,
+        vocal: save_part(&path, &folder, "vokal", &vocal)?,
+        rest: save_part(&path, &folder, "altyapı", &rest)?,
+        device,
+    })
+}
+
+/// "Şarkı (davul).wav"; o adda dosya varsa üstüne yazmaz, numara verir.
+fn save_part(song: &Path, folder: &Path, kind: &str, audio: &Audio) -> Result<PathBuf, String> {
+    let stem = song.file_stem().unwrap_or_default().to_string_lossy();
+    let target = (1..1000)
+        .map(|n| match n {
+            1 => folder.join(format!("{stem} ({kind}).wav")),
+            _ => folder.join(format!("{stem} ({kind} {n}).wav")),
+        })
+        .find(|path| !path.exists())
+        .ok_or("Bu adda çok fazla dosya var")?;
+    fs::write(&target, wav(audio, 24)).map_err(|error| format!("Kaydedilemedi: {error}"))?;
+    Ok(target)
+}
+
+#[derive(Serialize)]
+pub struct Parts {
+    vocal: PathBuf,
+    drums: PathBuf,
+    bass: PathBuf,
+    melody: PathBuf,
+    device: String,
+}
+
+/// Vokali, davulu, bası ve melodiyi dört ayrı WAV olarak seçilen klasöre yazar.
+#[tauri::command(async)]
+pub fn parts_export(
+    app: AppHandle,
+    job: State<'_, Job>,
+    path: PathBuf,
+    folder: PathBuf,
+) -> Result<Parts, String> {
+    let _busy = job.begin()?;
+    let tools = Tools::open(&app, &job, &QUALITIES[0])?;
+    let ready = |model: &&Model| tools.desk.models.join(model.file).is_file();
+    if !wanted(PARTS)?.iter().all(ready) {
+        return Err("Önce ayırma modelini indir".into());
+    }
+    let song = app.state::<Cache>().get(&path)?;
+    let ([vocal, drums, bass, melody], device) = tools.parts(&song)?;
+    progress(&app, "write", 99);
+    Ok(Parts {
+        vocal: save_part(&path, &folder, "vokal", &vocal)?,
+        drums: save_part(&path, &folder, "davul", &drums)?,
+        bass: save_part(&path, &folder, "bas", &bass)?,
+        melody: save_part(&path, &folder, "melodi", &melody)?,
         device,
     })
 }
@@ -486,12 +523,15 @@ fn progress(app: &AppHandle, step: &str, percent: u32) {
 
 /// Yalnızca vokal ayırma; söz modeli gerekmez.
 const STEMS: &str = "ayirma";
+/// Dört parçaya ayırma; söz modeli gerekmez.
+const PARTS: &str = "parcalar";
 /// Eldeki sözün zamanlarını düzeltme; söz modeli gerekmez.
 const TIMING: &str = "zaman";
 
 fn wanted(id: &str) -> Result<Vec<&'static Model>, String> {
     Ok(match id {
         STEMS => vec![&SPLITTER],
+        PARTS => vec![&SPLITTER, &LIGHT_SPLITTER],
         TIMING => vec![&SPLITTER, &HARF],
         _ => Quality::find(id)?.models(),
     })
@@ -1081,7 +1121,7 @@ impl<'a> Tools<'a> {
         progress(self.app, "split", 0);
         let input = self.desk.path("sarki.wav");
         fs::write(&input, wav(song, 24)).map_err(|error| error.to_string())?;
-        let device = match self.separate(&SPLITTER, true) {
+        let device = match self.separate(&SPLITTER, true, "vocals", "split") {
             Err(error) if error != STOPPED => {
                 if !self.desk.models.join(LIGHT_SPLITTER.file).is_file() {
                     let total = u64::from(LIGHT_SPLITTER.megabytes);
@@ -1094,7 +1134,7 @@ impl<'a> Tools<'a> {
                         total,
                     )?;
                 }
-                self.separate(&LIGHT_SPLITTER, false)
+                self.separate(&LIGHT_SPLITTER, false, "vocals", "split-cpu")
             }
             done => done,
         }
@@ -1105,9 +1145,50 @@ impl<'a> Tools<'a> {
         Ok((decode(&self.desk.path("vocals.wav"))?, device))
     }
 
-    /// Kullanılan donanımın adını döndürür.
-    fn separate(&self, model: &Model, card: bool) -> Result<String, String> {
-        let step = if card { "split" } else { "split-cpu" };
+    /// Vokal, davul, bas ve melodi. Ekran kartı varsa vokali büyük model alır, kalanı hafif
+    /// model böler; böylece davula ve melodiye vokal sızmaz. Yoksa hepsini hafif model ayırır.
+    fn parts(&self, song: &Audio) -> Result<([Audio; 4], String), String> {
+        let fail = |error: String| match error.as_str() {
+            STOPPED => error,
+            _ => "Şarkı parçalara ayrılamadı. Başka programları kapatıp tekrar dene.".into(),
+        };
+        let input = self.desk.path("sarki.wav");
+        let hand = |audio: &Audio| fs::write(&input, wav(audio, 24)).map_err(|e| e.to_string());
+        let part = |name: &str| decode(&self.desk.path(&format!("{name}.wav")));
+        hand(song)?;
+        match self.separate(&SPLITTER, true, "vocals", "split") {
+            Ok(device) => {
+                let (vocal, rest) = separate(song, &part("vocals")?);
+                hand(&rest)?;
+                match self.separate(&LIGHT_SPLITTER, true, "drums,bass", "split-parts") {
+                    Err(error) if error != STOPPED => {
+                        self.separate(&LIGHT_SPLITTER, false, "drums,bass", "split-cpu")
+                    }
+                    done => done,
+                }
+                .map_err(fail)?;
+                let parts = four(song, &vocal, &part("drums")?, &part("bass")?);
+                Ok((parts, device))
+            }
+            Err(error) if error == STOPPED => Err(error),
+            Err(_) => {
+                let device = self
+                    .separate(&LIGHT_SPLITTER, false, "vocals,drums,bass", "split-cpu")
+                    .map_err(fail)?;
+                let parts = four(song, &part("vocals")?, &part("drums")?, &part("bass")?);
+                Ok((parts, device))
+            }
+        }
+    }
+
+    /// `stems`: istenen sesler, virgülle. Kullanılan donanımın adını döndürür.
+    fn separate(
+        &self,
+        model: &Model,
+        card: bool,
+        stems: &str,
+        step: &str,
+    ) -> Result<String, String> {
         progress(self.app, step, 0);
         let mut arguments: Vec<OsString> = vec![
             "--model".into(),
@@ -1117,7 +1198,9 @@ impl<'a> Tools<'a> {
             "--out".into(),
             OsString::from(&self.desk.name),
             "--stems".into(),
-            "vocals".into(),
+            stems.into(),
+            // 16 bit yazarken yüksek sesi kısar; o zaman şarkıdan çıkarınca iz kalır.
+            "--float32".into(),
         ];
         if !card {
             arguments.extend(["--device".into(), "cpu".into()]);

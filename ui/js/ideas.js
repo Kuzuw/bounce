@@ -185,7 +185,7 @@ export function show(view, navigate, wanted) {
   }
   /** Konuşulan ya da söylenen söz, bilgisayardaki söz modeliyle yazıya dökülür. */
   async function hear(idea, button) {
-    const ready = (await attempt(() => call('lyrics_status')))?.find((one) => !['ayirma', 'zaman'].includes(one.id) && one.works);
+    const ready = (await attempt(() => call('lyrics_status')))?.find((one) => !['ayirma', 'parcalar', 'zaman'].includes(one.id) && one.works);
     if (!ready) return toast(tx('Önce bir söz modeli inmeli'), { action: tx('Modelleri aç'), run: () => navigate('gorunum', 'depolama') });
     const before = button.textContent;
     Object.assign(button, { disabled: true, textContent: tx('Dinleniyor…') });

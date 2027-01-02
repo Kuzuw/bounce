@@ -95,7 +95,7 @@ Press the mark in the top left. Bounce began as a tool for someone who makes mus
 |---|---|
 | **Editor** | Cut, split, move, crossfade. Finds silences and sections. Never touches your original file. |
 | **Lyrics** | Separates the vocal, listens, and lines up every word. LRC, SRT or plain text. A 4 GB graphics card is enough, and it falls back to the processor. |
-| **Vocal and instrumental** | Splits a song into two WAV files. |
+| **Separate** | Splits a song into vocal and instrumental, or into vocal, drums, bass and melody. |
 | **Export** | WAV and MP3 with cover, BPM, key and timed lyrics inside the file. |
 | **Video editor** | Footage, cuts and words on separate tracks. Motion on the beat, lyric styles, blurred backgrounds. |
 | **Editing desk** | [FilmCraft](https://github.com/storytold/filmcraft), built in. |

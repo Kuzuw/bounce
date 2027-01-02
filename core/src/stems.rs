@@ -1,4 +1,4 @@
-//! Ayrılmış vokalden altyapıyı çıkarma: şarkı eksi vokal.
+//! Ayrılmış seslerden kalanı çıkarma: şarkı eksi vokal, şarkı eksi vokal, davul ve bas.
 
 use crate::{resample::resample, Audio};
 
@@ -14,25 +14,46 @@ fn channel(audio: &Audio, index: usize, rate: u32) -> Vec<f32> {
     resample(&samples, audio.rate, rate, 32)
 }
 
-/// Vokal ve altyapı, şarkının kendi hızında ve uzunluğunda. İkisi toplanınca şarkının aynısı çıkar.
-pub fn separate(song: &Audio, vocal: &Audio) -> (Audio, Audio) {
+/// Ayrılmış ses, şarkının kendi hızında, kanal sayısında ve uzunluğunda.
+fn fit(song: &Audio, part: &Audio) -> Audio {
     let frames = song.frames();
     let channels = song.channels;
-    let mut sung = vec![0f32; frames * channels];
+    let mut samples = vec![0f32; frames * channels];
     for index in 0..channels {
-        for (frame, sample) in channel(vocal, index, song.rate)
+        for (frame, sample) in channel(part, index, song.rate)
             .into_iter()
             .take(frames)
             .enumerate()
         {
-            sung[frame * channels + index] = sample;
+            samples[frame * channels + index] = sample;
         }
     }
-    let rest = song.samples.iter().zip(&sung).map(|(a, b)| a - b).collect();
-    let make = |samples| Audio {
+    Audio {
         rate: song.rate,
         channels,
         samples,
-    };
-    (make(sung), make(rest))
+    }
+}
+
+/// Vokal ve altyapı, şarkının kendi hızında ve uzunluğunda. İkisi toplanınca şarkının aynısı çıkar.
+pub fn separate(song: &Audio, vocal: &Audio) -> (Audio, Audio) {
+    let vocal = fit(song, vocal);
+    let rest = without(song, &vocal);
+    (vocal, rest)
+}
+
+fn without(song: &Audio, part: &Audio) -> Audio {
+    let pairs = song.samples.iter().zip(&part.samples);
+    Audio {
+        rate: song.rate,
+        channels: song.channels,
+        samples: pairs.map(|(a, b)| a - b).collect(),
+    }
+}
+
+/// Vokal, davul, bas ve melodi. Melodi geriye kalan her şeydir; dördü toplanınca şarkının aynısı çıkar.
+pub fn four(song: &Audio, vocal: &Audio, drums: &Audio, bass: &Audio) -> [Audio; 4] {
+    let [vocal, drums, bass] = [vocal, drums, bass].map(|part| fit(song, part));
+    let melody = without(&without(&without(song, &vocal), &drums), &bass);
+    [vocal, drums, bass, melody]
 }

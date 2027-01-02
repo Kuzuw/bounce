@@ -456,7 +456,8 @@ function createEditor(view, track) {
     el('div.tools', {}, el('span.dim', {}, tx('Otomatik:')), buttons, el('span.gap'),
       el('button', { onclick: () => change(timeline.split(project.clips, snapped(playhead))), title: 'S' }, tx('Buradan böl')),
       el('button', { onclick: () => { picked = null; change(timeline.whole(buffer?.duration ?? total())); } }, tx('Baştan başla')),
-      el('span.gap'), el('button', { onclick: () => exportStems(track, splitting), title: tx('Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının tamamı ayrılır.') }, tx('Vokali ayır')), splitting),
+      el('span.gap'), el('button', { onclick: () => exportStems(track, splitting), title: tx('Vokal ve altyapı iki ayrı dosya olur. Kesimlerden bağımsız, şarkının tamamı ayrılır.') }, tx('Vokali ayır')),
+      el('button', { onclick: () => exportStems(track, splitting, 'four'), title: tx('Vokal, davul, bas ve melodi dört ayrı dosya olur; üst üste koyunca şarkının kendisi çıkar.') }, tx('Dört parçaya ayır')), splitting),
     el('div', {}, el('div.wave', {}, canvas, head), scroller),
     el('div.row', {}, playButton, clock, el('span.grow'), el('label.row', {}, snap, tx('Vuruşa yapış'))),
     el('div.editor-lower', {}, words.element, inspector)));

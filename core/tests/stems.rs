@@ -1,4 +1,7 @@
-use bounce_core::{stems::separate, Audio};
+use bounce_core::{
+    stems::{four, separate},
+    Audio,
+};
 
 fn tone(rate: u32, channels: usize, seconds: usize, hz: f32, level: f32) -> Audio {
     let samples = (0..rate as usize * seconds)
@@ -57,4 +60,31 @@ fn a_shorter_mono_vocal_is_fine() {
     let (_, rest) = separate(&song, &voice);
     assert_eq!(rest.samples.len(), song.samples.len());
     assert!(rest.samples[20_000..150_000].iter().all(|s| s.abs() < 1e-4));
+}
+
+/// Dört parça da yerini bulur; melodi kalan her şeydir ve toplam şarkının kendisidir.
+#[test]
+fn four_parts_add_up_to_the_song() {
+    let tones = [(700.0, 0.2), (150.0, 0.2), (55.0, 0.2), (330.0, 0.2)];
+    let make = |rate, (hz, level)| tone(rate, 2, 3, hz, level);
+    let mut song = make(48_000, tones[0]);
+    for part in &tones[1..] {
+        for (all, one) in song.samples.iter_mut().zip(make(48_000, *part).samples) {
+            *all += one;
+        }
+    }
+    let [vocal, drums, bass] = [0, 1, 2].map(|i| make(44_100, tones[i]));
+    let parts = four(&song, &vocal, &drums, &bass);
+    for (part, wanted) in parts.iter().zip(tones) {
+        let wanted = make(48_000, wanted);
+        assert_eq!(part.samples.len(), song.samples.len());
+        let worst = (48_000..240_000)
+            .map(|i| (part.samples[i] - wanted.samples[i]).abs())
+            .fold(0f32, f32::max);
+        assert!(worst < 0.003, "{worst}");
+    }
+    for (i, sample) in song.samples.iter().enumerate() {
+        let sum: f32 = parts.iter().map(|part| part.samples[i]).sum();
+        assert!((sample - sum).abs() < 1e-5);
+    }
 }

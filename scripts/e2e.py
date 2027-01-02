@@ -1056,6 +1056,18 @@ def singing():
     stems = invoke_long(ui, "stems_export", path=str(song), folder=str(folder))
     sizes = [Path(stems[key]).stat().st_size for key in ("vocal", "rest")]
     check("Vokal ve altyapı ayrı dosya oluyor", min(sizes) > 5_000_000 and len(list(folder.iterdir())) == 2, [stems, sizes])
+    folder = OUT.resolve() / "dortlu"
+    folder.mkdir(exist_ok=True)
+    began = time.perf_counter()
+    invoke_long(ui, "lyrics_download", id="parcalar")
+    parts = invoke_long(ui, "parts_export", path=str(song), folder=str(folder))
+    sounds = {key: soundfile.read(parts[key], always_2d=True)[0] for key in ("vocal", "drums", "bass", "melody")}
+    whole = soundfile.read(song, always_2d=True)[0]
+    same = all(sound.shape == whole.shape for sound in sounds.values())
+    off = float(abs(sum(sounds.values()) - whole).max()) if same else None
+    power = {key: round(float((sound**2).mean() ** 0.5), 4) for key, sound in sounds.items()}
+    metrics["dort_parca"] = {"sapma": off, "guc": power, "donanim": parts["device"], "sn": round(time.perf_counter() - began)}
+    check("Şarkı dört parçaya ayrılıyor, toplamı şarkının kendisi", same and off < 0.001 and power["vocal"] > 0.01, metrics["dort_parca"])
     metrics["buyuk_ayirici"] = big_splitter(song, Path(invoke(ui, "storage_get")["models"]["path"]))
     check("Büyük ayırıcı çalışıyor", metrics["buyuk_ayirici"].get("benzerlik", 0) > 0.7, metrics["buyuk_ayirici"])
     lines = result["usta"]["metin"].splitlines()

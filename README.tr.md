@@ -93,7 +93,7 @@ Sol üstteki işarete bas. Bounce müzik yapan biri için doğdu, o kısım hâl
 |---|---|
 | **Editör** | Kes, böl, taşı, geçiş ver. Boşlukları ve bölümleri bulur. Orijinal dosyana dokunmaz. |
 | **Sözler** | Vokali ayırır, dinler, her kelimeyi sese oturtur. LRC, SRT, düz metin. 4 GB ekran kartı yeter, yoksa işlemciyle sürer. |
-| **Vokal ve altyapı** | Şarkıyı iki WAV'a böler. |
+| **Ayırma** | Şarkıyı vokal ve altyapı diye ya da vokal, davul, bas ve melodi diye böler. |
 | **Dışa aktarma** | WAV ve MP3. Kapak, BPM, ton ve zamanlı sözler dosyanın içinde. |
 | **Video editörü** | Görüntü, kesim ve kelime şeritleri. Vuruşla hareket, söz stilleri, bulanık zemin. |
 | **Montaj masası** | [FilmCraft](https://github.com/storytold/filmcraft), Türkçe olarak içinde. |

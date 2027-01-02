@@ -127,13 +127,14 @@ export function section() {
     const { files, montage } = state;
     // Kaliteler: hangi işe hangi dosyalar gerekiyor.
     const byName = (part) => files.find((file) => file.file.includes(part));
-    const [splitter, timer, large, turbo, small] = ['roformer', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
+    const [splitter, parts, timer, large, turbo, small] = ['roformer', 'htdemucs', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
     const packs = [
       { name: tx('En doğru sözler'), about: tx('Vokali ayırır, büyük modelle üç ayrı biçimde dinler, kelimeleri sese oturtur. Müzik için önerilen bu.'), id: 'usta', parts: [splitter, large, timer] },
       { name: tx('Dengeli sözler'), about: tx('Aynısı, daha küçük modelle. İki kat hızlı.'), id: 'denge', parts: [splitter, turbo, timer] },
       { name: tx('Hızlı sözler'), about: tx('Ayırma yapmaz, en küçük model. Konuşma ve sakin vokalde iyi.'), id: 'hizli', parts: [small] },
       { name: tx('Kelime zamanlayıcı'), about: tx('Her kelimeyi vokalde harf harf arar, tam söylendiği ana oturtur.'), id: 'zaman', parts: [splitter, timer] },
       { name: tx('Vokal ayırıcı'), about: tx('Şarkıyı vokal ve altyapı diye ikiye böler.'), id: 'ayirma', parts: [splitter] },
+      { name: tx('Dört parçaya ayırıcı'), about: tx('Şarkıyı vokal, davul, bas ve melodi diye böler.'), id: 'parcalar', parts: [splitter, parts] },
     ];
     const row = (pack) => {
       const missing = pack.parts.filter((part) => !part.ready);
