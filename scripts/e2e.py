@@ -1279,14 +1279,20 @@ def crafts():
         for _ in range(4):
             until(ui, f"Boolean({button('Aç')})", 20)
             ui.eval(f"{button('Aç')}.click()")
-            wait(lambda: state() == "icinde", 60, 0.1)
-            wait(lambda: holder() == f"{id}.exe", 4, 0.1)
-            time.sleep(1)
-            owners.append(holder())
+            # Klavye sırayla kimlere geçti; kalırsa nedeni buradan okunur.
+            path, began, docked = [], time.time(), None
+            while time.time() - (docked or began) < (4 if docked else 60):
+                if not docked and state() == "icinde":
+                    docked = time.time()
+                    path.append("icinde")
+                if (now := holder()) not in path[-1:]:
+                    path.append(now)
+                time.sleep(0.03)
+            owners.append(path)
             invoke(ui, "guest_close", id=id)
             wait(lambda: state() == "yok", 5, 0.1)
             end()
-        check(f"{name} her açılışta klavyeyi alıyor", set(owners) == {f"{id}.exe"}, owners)
+        check(f"{name} her açılışta klavyeyi alıyor", all(path[-1] == f"{id}.exe" for path in owners), owners)
     stop(app)
 
 

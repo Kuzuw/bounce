@@ -326,7 +326,7 @@ mod imp {
             .collect();
         // Başka programın penceresine dokunurken kilit tutulmaz.
         drop(desk);
-        let (mut front, mut shown) = (0, 0);
+        let mut front = 0;
         for (id, spot) in held {
             if !there(id) {
                 continue;
@@ -366,32 +366,33 @@ mod imp {
                 );
                 if hidden && !IsHungAppWindow(window).as_bool() {
                     let _ = ShowOwnedPopups(window, true);
-                    shown = id;
                 }
             }
         }
-        FRONT.store(front, Ordering::Relaxed);
-        if shown != 0 {
-            let own = own.0 as isize;
-            std::thread::spawn(move || hand_keys(own, shown));
+        // Öne yeni gelen programa. Gizli olup olmadığına bakılmaz: açılırken kendini de gösterebiliyor.
+        if FRONT.swap(front, Ordering::Relaxed) != front && front != 0 {
+            std::thread::spawn(move || hand_keys(front));
         }
     }
 
-    /// Yazılan tuşlar artık programın olsun. Pencere kendi sürecinde, biraz sonra görünür ve gizli
-    /// pencere öne alınamaz; o yüzden görünmesi beklenir. Önde başka bir program varsa odağı çalınmaz.
-    fn hand_keys(own: isize, guest: isize) {
+    /// Yazılan tuşlar artık programın olsun. Gizli pencere öne alınamaz, o yüzden görünmesi beklenir;
+    /// Windows gizlenen pencerenin yerine Bounce'u sonradan da seçebilir, o yüzden yerleşene kadar
+    /// bakılır. Önde başka bir program varsa odağı çalınmaz.
+    fn hand_keys(guest: isize) {
+        let (window, mut steady) = (handle(guest), 0);
         for _ in 0..60 {
             std::thread::sleep(Duration::from_millis(50));
-            let window = handle(guest);
-            if FRONT.load(Ordering::Relaxed) != guest || !there(guest) {
+            if FRONT.load(Ordering::Relaxed) != guest || !there(guest) || steady == 10 {
                 return;
             }
             unsafe {
                 let now = GetForegroundWindow();
                 if !now.is_invalid() && owner_of(now) == owner_of(window) {
-                    return;
+                    steady += 1;
+                    continue;
                 }
-                let ours = now.is_invalid() || now == handle(own);
+                steady = 0;
+                let ours = now.is_invalid() || owner_of(now) == std::process::id();
                 if ours && IsWindowVisible(window).as_bool() {
                     let _ = SetForegroundWindow(window);
                 }
