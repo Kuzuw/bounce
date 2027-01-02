@@ -1257,8 +1257,12 @@ def native():
     inside = wait(lambda: state() == "icinde", 120, 0.5)
     time.sleep(6)
     grab("lynx-icinde.png")
-    process = lynx()[0]
-    main = max((one for one in windows(process.pid) if seen(one)), key=lambda one: (rect(one)[2] - rect(one)[0]) * (rect(one)[3] - rect(one)[1]))
+    # LYNX eklentileri ayrı, penceresiz bir LYNX.exe ile tarar; asıl program penceresi olandır.
+    area = lambda one: (rect(one)[2] - rect(one)[0]) * (rect(one)[3] - rect(one)[1])
+    shown = lambda: {one.pid: [window for window in windows(one.pid) if seen(window)] for one in lynx()}
+    wide = lambda: {pid: max(found, key=area) for pid, found in shown().items() if found}
+    pid, main = max(wide().items(), key=lambda one: area(one[1]))
+    process = psutil.Process(pid)
     spot = ui.eval("(() => { const r = document.querySelector('.guest-spot').getBoundingClientRect(); return [r.width, r.height].map(Math.round); })()")
     size = rect(main)
     fits = abs(size[2] - size[0] - spot[0]) <= 2 and abs(size[3] - size[1] - spot[1]) <= 2
@@ -1269,7 +1273,7 @@ def native():
     invoke(ui, "lynx_open", path=str(home / "Demo.lynx"))
     time.sleep(8)
     grab("lynx-proje.png")
-    check("Proje açık olan pencereye gidiyor", len([one for one in lynx() if one.pid == process.pid]) == 1 and state() == "icinde", [one.pid for one in lynx()])
+    check("Proje açık olan pencereye gidiyor", list(wide()) == [pid] and state() == "icinde", [pid, wide()])
     click(ui, "Kütüphane")
     gone = wait(lambda: not seen(main), 10)
     grab("lynx-gizli.png")
