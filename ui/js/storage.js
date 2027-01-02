@@ -2,9 +2,11 @@
 import { tx, heard, locale } from './words.js';
 import { call, listen } from './backend.js';
 import { attempt, el, toast } from './dom.js';
+import { begin } from './jobs.js';
 
 export const sizeName = (mb) => (mb >= 1000 ? `${(mb / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} GB` : `${Math.round(mb)} MB`);
 
+const CRAFTS = { photocraft: [tx('Fotoğraf'), tx('Fotoğraf ve kapak düzenleme, PSD.')], lightcraft: [tx('Renk'), tx('Fotoğraf arşivi, renk ve RAW.')], effectcraft: [tx('Efekt'), tx('Hareketli grafik ve efekt.')] };
 let onMove = () => {}, onStep = () => {};
 listen('storage-progress', (percent) => onMove(percent));
 listen('lyrics-progress', ([step, percent]) => onStep(step, percent));
@@ -76,9 +78,11 @@ export function section() {
     working.hidden = false;
     meter.value = 0;
     say.textContent = name;
-    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`${name}, %${percent}`; };
+    const job = begin(name, () => call('lyrics_cancel'));
+    onStep = (step, percent) => { meter.value = percent; say.textContent = step === 'check' ? tx('İnen dosya doğrulanıyor…') : tx`${name}, %${percent}`; job.step(percent, step === 'check' ? say.textContent : undefined); };
     const done = await attempt(async () => { await work(); return true; });
     onStep = () => {};
+    job.end();
     busy = null;
     working.hidden = true;
     await load();
@@ -124,16 +128,17 @@ export function section() {
   }
 
   function draw() {
-    const { files, montage } = state;
+    const { files, montage, crafts } = state;
     // Kaliteler: hangi işe hangi dosyalar gerekiyor.
     const byName = (part) => files.find((file) => file.file.includes(part));
-    const [splitter, timer, large, turbo, small] = ['roformer', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
+    const [splitter, parts, timer, large, turbo, small] = ['roformer', 'htdemucs', 'harf-', 'large-v3-q5', 'turbo', 'small'].map(byName);
     const packs = [
       { name: tx('En doğru sözler'), about: tx('Vokali ayırır, büyük modelle üç ayrı biçimde dinler, kelimeleri sese oturtur. Müzik için önerilen bu.'), id: 'usta', parts: [splitter, large, timer] },
       { name: tx('Dengeli sözler'), about: tx('Aynısı, daha küçük modelle. İki kat hızlı.'), id: 'denge', parts: [splitter, turbo, timer] },
       { name: tx('Hızlı sözler'), about: tx('Ayırma yapmaz, en küçük model. Konuşma ve sakin vokalde iyi.'), id: 'hizli', parts: [small] },
       { name: tx('Kelime zamanlayıcı'), about: tx('Her kelimeyi vokalde harf harf arar, tam söylendiği ana oturtur.'), id: 'zaman', parts: [splitter, timer] },
       { name: tx('Vokal ayırıcı'), about: tx('Şarkıyı vokal ve altyapı diye ikiye böler.'), id: 'ayirma', parts: [splitter] },
+      { name: tx('Dört parçaya ayırıcı'), about: tx('Şarkıyı vokal, davul, bas ve melodi diye böler.'), id: 'parcalar', parts: [splitter, parts] },
     ];
     const row = (pack) => {
       const missing = pack.parts.filter((part) => !part.ready);
@@ -162,7 +167,11 @@ export function section() {
         el('div.list-row', {}, el('div.grow', {}, el('div', {}, tx('Montaj masası')), el('div.dim', {}, tx('Editör > Video. Çok kanallı kurgu, geçiş, efekt, yazı, renk.'))),
           el('span', { className: montage.ready ? 'good' : 'dim' }, montage.ready ? tx('Hazır') : sizeName(montage.megabytes)),
           montage.ready ? el('button', { onclick: () => remove(tx('Montaj masası'), () => call('montage_remove')) }, tx('Sil'))
-            : el('button', { disabled: Boolean(busy), onclick: () => run(tx('Montaj masası iniyor'), () => call('montage_download')) }, tx('İndir')))),
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx('Montaj masası iniyor'), () => call('montage_download')) }, tx('İndir'))),
+        crafts.map(({ id, ready, megabytes }) => el('div.list-row', {}, el('div.grow', {}, el('div', {}, CRAFTS[id][0]), el('div.dim', {}, CRAFTS[id][1])),
+          el('span', { className: ready ? 'good' : 'dim' }, ready ? tx('Hazır') : sizeName(megabytes)),
+          ready ? el('button', { onclick: () => remove(CRAFTS[id][0], () => call('craft_remove', { id })) }, tx('Sil'))
+            : el('button', { disabled: Boolean(busy), onclick: () => run(tx`${CRAFTS[id][0]} iniyor`, () => call('craft_download', { id })) }, tx('İndir'))))),
       el('h2', {}, tx('Söz motorunu dene')),
       el('p.dim', {}, tx('Altı saniyelik bir sesle gerçekten çalıştırır; ekran kartının kullanılıp kullanılmadığını ve bir sorun varsa nedenini söyler.')),
       tester(),

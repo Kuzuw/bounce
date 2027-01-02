@@ -5,6 +5,7 @@
 import { tx } from '../words.js';
 import { call, listen } from '../backend.js';
 import { attempt, toast } from '../dom.js';
+import { begin } from '../jobs.js';
 import { byTitle } from './archive.js';
 import { closeVideo, dropClip, importClip, openVideo } from './footage.js';
 import * as stock from './stock.js';
@@ -49,6 +50,26 @@ export const find = (id) => list.find((pack) => pack.id === id) ?? READY.find((p
 /** `opening`: o an açılmakta olan klipler; açılırken paket boş sayılmaz, kaydı da kaybolmaz. */
 export const sizeOf = (pack) => pack.clips.length + (pack.wanted?.length ?? 0) + (pack.opening?.length ?? 0);
 export const everyClip = () => [...new Map([...READY, ...list].flatMap((pack) => pack.clips).map((clip) => [clip.id, clip])).values()];
+/**
+ * Bu kliplerin hepsi, önizlemesi bellekte olmayanlar da: paket daha açılıyor ya da sırası gelmemiş olabilir.
+ * Dosyası kalkmış olan listeye girmez.
+ */
+export async function gather(ids) {
+  const found = new Map(everyClip().filter((clip) => ids.has(clip.id)).map((clip) => [clip.id, clip]));
+  const waiting = list.flatMap((pack) => [...(pack.opening ?? []), ...(pack.wanted ?? [])])
+    .map((file) => [file.shot ? shots.outline(file, file.shot).id : file.path, file]).filter(([id]) => ids.has(id) && !found.has(id));
+  if (!waiting.length) return [...found.values()];
+  const allowed = new Set(((await call('media_allow', { paths: [...new Set(waiting.map(([, { path }]) => path))] }).catch(() => [])) ?? []).map(({ path }) => path));
+  for (const [id, file] of waiting) {
+    if (!allowed.has(file.path) || found.has(id)) continue;
+    const clip = file.shot ? shots.outline(file, file.shot) : await importClip(file).catch(() => null);
+    if (!clip) continue;
+    found.set(id, clip);
+    // Yalnızca çekimlerin yeri gerekiyordu.
+    if (!file.shot) dropClip(clip);
+  }
+  return [...found.values()];
+}
 /** Videoların beslendiği paketler; hiçbiri yoksa boş. */
 export const pools = () => [...list, ...READY].filter((pack) => isOn(pack.id) && pack.clips.length);
 export const usable = () => [...list, ...READY].filter((pack) => pack.clips.length && (!pack.ready || isOn(pack.id)));
@@ -83,16 +104,17 @@ function makeRoom(count, mine) {
   return Math.max(0, MOST_CLIPS - open);
 }
 
-/** İşi yürütür, ilerlemesini yazar, hatasını söyler. Aynı paket için ikinci iş başlamaz. */
-async function job(id, run) {
+/** İşi yürütür, ilerlemesini yazar, hatasını söyler. Aynı paket için ikinci iş başlamaz. `name` verilirse sol menüde de görünür. */
+async function job(id, run, name) {
   if (jobs.has(id)) return;
-  const state = { text: tx('Hazırlanıyor'), percent: 0, stopped: false };
+  const state = { text: tx('Hazırlanıyor'), percent: 0, stopped: false }, bar = name && begin(name, () => cancel(id));
   jobs.set(id, state);
   tell('is');
-  const say = (text, percent = state.percent) => { Object.assign(state, { text, percent }); tell('is'); };
+  const say = (text, percent = state.percent) => { Object.assign(state, { text, percent }); bar?.step(percent, text); tell('is'); };
   try {
     await attempt(() => run(say, () => state.stopped));
   } finally {
+    bar?.end();
     jobs.delete(id);
     remember();
     tell('klip');
@@ -119,7 +141,7 @@ const isImage = (name) => /\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(name);
 let songPath = () => null;
 export const follow = (song) => { songPath = song; };
 
-/** Uzun video ama bu şarkıyla çekilmişse bölünmez; dudaklar sözle tutacak. */
+/** Uzun video bu şarkıyla mı çekilmiş? Öyleyse bütün hâli de gerekir; dudaklar sözle tutacak. */
 async function isTake(path, seconds) {
   const song = songPath();
   if (!song || seconds > 420) return false;
@@ -130,17 +152,26 @@ async function isTake(path, seconds) {
   return Boolean(store.syncOf(song, path));
 }
 
-/** Dosyadan klip(ler): kısa video tek klip, uzun video sahnelerine bölünür. */
+/**
+ * Dosyadan klip(ler): kısa video tek klip, uzun video sahnelerine bölünür. Şarkıyla çekilmiş video bütün kalır;
+ * kurgulanmışsa (hazır müzik videosu) sahneleri de yanına eklenir.
+ */
 async function clipsFrom(file, many, { trim, seed, say, stopped }) {
   if (isImage(file.name)) return [await importClip(file)];
   const seconds = await measure(file.path);
-  if (!(seconds > shots.LONG) || await isTake(file.path, seconds)) {
-    return [await importClip(file, (done) => say(tx`${file.name} hazırlanıyor`, done * 100), many > 12 ? 1 : many > 6 ? 2 : 3)];
+  const long = seconds > shots.LONG, take = long && await isTake(file.path, seconds), whole = [];
+  if (!long || take) {
+    whole.push(await importClip(file, (done) => say(tx`${file.name} hazırlanıyor`, done * 100), many > 12 ? 1 : many > 6 ? 2 : 3));
+    if (!long) return whole;
+    if (!await shots.edited(file.path, stopped).catch(() => false)) {
+      if (!stopped()) toast(tx`${file.name} bu şarkıyla kesmeden çekilmiş. Dudaklar sözle tutsun diye tek klip kaldı.`);
+      return whole;
+    }
   }
   const want = Math.round(Math.min(SHOTS, Math.max(6, seconds / 6)) / Math.max(1, Math.min(4, many / 2)));
   const found = await shots.split(file, { want, trim, seed, stopped, progress: (count) => say(tx`${file.name}: ${count} sahne bulundu`, (count / want) * 100) });
-  if (!found.length) toast(tx`${file.name} içinde kullanılabilir sahne bulamadım`);
-  return found;
+  if (!found.length && !take) toast(tx`${file.name} içinde kullanılabilir sahne bulamadım`);
+  return [...whole, ...found];
 }
 
 /** Kullanıcının dosyaları pakete girer. */
@@ -162,16 +193,17 @@ export function fill(id, name, files, { trim = false, seed = Date.now() % 2 ** 3
       if (!room) break;
     }
     if (!sizeOf(pack)) drop(pack);
-  });
+  }, name);
 }
 
-/** Paketi boşaltıp yeni çekimlerle doldurur. */
+/** Paketin çekimlerini yenileriyle değiştirir; bütün duran klipler ve görseller kalır. */
 function refill(pack, clips) {
-  const old = pack.clips;
-  pack.wanted = undefined;
+  const old = pack.clips.filter((clip) => clip.shot), whole = pack.clips.filter((clip) => !clip.shot);
+  const waiting = (pack.wanted ?? []).filter((file) => !file.shot);
+  pack.wanted = waiting.length ? waiting : undefined;
   const room = makeRoom(clips.length, pack) + old.length;
   clips.splice(room).forEach(dropClip);
-  pack.clips = clips;
+  pack.clips = [...whole, ...clips];
   clips.forEach(shots.keep);
   old.filter((clip) => !clips.some((one) => one.id === clip.id)).forEach((clip) => { if (clip.shot) shots.forget(clip); dropClip(clip); });
 }
@@ -215,7 +247,7 @@ export function addFilm(film) {
     const options = { want: Math.ceil(SHOTS / files.length), calm: film.calm, seed: Math.floor(Math.random() * 2 ** 31) };
     const clips = await bring(files, film.name, say, stopped, options);
     settle(`film:${film.id}`, film.name, clips, options, stopped());
-  });
+  }, film.name);
 }
 
 /** Stok video teması; her basışta başka klipler. */
@@ -228,7 +260,7 @@ export function addTheme(theme) {
     const options = { want: 2, calm: theme.calm, seed: Math.floor(rand() * 2 ** 31) };
     const clips = await bring(files, theme.name, say, stopped, options);
     settle(`tema:${theme.id}`, theme.name, clips, options, stopped());
-  });
+  }, theme.name);
 }
 
 function settle(id, name, clips, { failed }, stopped) {
@@ -253,7 +285,7 @@ export function again(pack) {
       clips.push(...await shots.split(file, { want, trim: pack.trim, seed: Math.floor(Math.random() * 2 ** 31), stopped, progress: (count) => say(tx`${count} / ${want} sahne seçildi`, (count / want) * 100) }));
     }
     if (clips.length) refill(pack, clips);
-  });
+  }, pack.name);
 }
 
 function drop(pack) {

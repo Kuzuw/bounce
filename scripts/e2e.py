@@ -530,6 +530,22 @@ def library():
     clock = ui.eval("document.querySelector('.wave').parentElement.nextElementSibling.innerText")
     check("Editörde çalıyor", "0:01" in clock or "0:02" in clock, clock.split("\n")[0])
     grab("editor.png")
+    # Şarkının sesi: çalarken değişir, kaydolur, dışa aktarılana da işler
+    click(ui, "Slowed + reverb")
+    time.sleep(1.2)
+    sound = (invoke(ui, "project_load", path=path) or {}).get("sound") or {}
+    check("Slowed çalarken açılıyor ve kaydediliyor", sound.get("speed") == 0.85 and ui.eval("Boolean(document.querySelector('[aria-label=\"Duraklat\"]'))"), sound)
+    click(ui, "-9 LUFS")
+    reached = until(ui, "/Çıkacak ses: .*/.exec(document.querySelector('.sound').innerText)?.[0]", 30)
+    grab("editor-ses.png")
+    clips, sound = (invoke(ui, "project_load", path=path)[key] for key in ("clips", "sound"))
+    folder = OUT.resolve() / "sesli"
+    folder.mkdir(exist_ok=True)
+    made = invoke(ui, "track_export", path=path, clips=clips, sound=sound, format="wav24", name="slowed", tags=None, cover=None, folder=str(folder))
+    heard, rate = soundfile.read(made, always_2d=True)
+    length, wanted = len(heard) / rate, sum(clip["end"] - clip["start"] for clip in clips) / 0.85 + 3
+    check("Ses ayarı dosyaya işliyor, tepe tavanı aşmıyor", abs(length - wanted) < 0.05 and abs(heard).max() < 0.892, [reached, round(length, 2), round(wanted, 2), float(abs(heard).max())])
+    click(ui, "Sıfırla")
     click(ui, "Duraklat")
 
     # Sözler, düğmelerine basılarak: küçük model iner, gerçek bir konuşma çözülür
@@ -694,6 +710,28 @@ FRAMES = """
 """
 
 
+SHOTS = """
+(async () => {
+  const [{ JOBS }, { lang }] = await Promise.all(['shorts/atolye', 'words'].map(name => import(`/js/${name}.js`)));
+  // Dosyasız film: her kareyi `paint(g, saniye)` çizer.
+  const film = (seconds, paint) => {
+    const fps = 30, width = 320, height = 180, sheet = new OffscreenCanvas(width, height), g = sheet.getContext('2d');
+    const show = (n, use) => { if (n >= seconds * fps) return null; paint(g, n / fps); return use({ timestamp: n / fps, draw: (to, ...place) => to.drawImage(sheet, ...(place.length === 4 ? [0, 0, width, height, ...place] : place)) }); };
+    return { fps, width, height, seconds, key: async time => Math.floor(time), strand: start => ({
+      frame: async (n, use) => show(Math.round(start * fps) + n, one => use(one, n)), at: async (time, use) => show(Math.floor(time * fps + 0.01), use), close() {} }) };
+  };
+  const room = (g, t) => { g.fillStyle = '#302a26'; g.fillRect(0, 0, 320, 180); g.fillStyle = '#a07a60'; g.fillRect(140 + 25 * Math.sin(t * 2.1), 50, 45, 110); };
+  const quick = every => (g, t) => { const n = Math.floor(t / every); g.fillStyle = `hsl(${n * 137 % 360} 80% 50%)`; g.fillRect(0, 0, 320, 180); g.fillStyle = `hsl(${n * 71 % 360} 70% 30%)`; g.fillRect((n * 53 + t * 90) % 220, 20, 100, 130); };
+  const count = async paint => (await JOBS.split(film(60, paint), { want: 10, trim: false, calm: false, seed: 1 }, () => {}, () => false)).shots.length;
+  const edited = paint => JOBS.edited(film(60, paint), {}, () => {}, () => false);
+  const worker = new Worker('/js/shorts/isci.js', { type: 'module', name: lang });
+  const ready = await new Promise(resolve => { worker.onmessage = () => resolve(true); worker.onerror = event => resolve(event.message); setTimeout(resolve, 10000, 'sessiz'); });
+  worker.terminate();
+  return { room: await count(room), quick: await count(quick(0.7)), take: await edited(room), clip: await edited(quick(2)), ready };
+})
+"""
+
+
 NEW_TOOLS = """
 (async folder => {
   const call = __TAURI_INTERNALS__.invoke;
@@ -793,6 +831,18 @@ def shorts():
 
     ui.eval("delete window.__done")
     ui.eval(
+        f"""void ({SHOTS.strip()})().then(
+        value => window.__done = {{ value }}, error => window.__done = {{ error: String(error?.stack ?? error) }})"""
+    )
+    shots = wait(lambda: ui.eval("window.__done"), 180, 0.5) or {}
+    metrics["cekimler"] = shots
+    found = shots.get("value") or {}
+    check("Tek mekândan ve hızlı kurgudan da yeterince klip çıkıyor", found.get("room") == 10 and found.get("quick") == 10, shots)
+    check("Kurgulanmış video kesmesiz çekimden ayrılıyor", found.get("clip") is True and found.get("take") is False, shots)
+    check("Video işçisi açılıyor", found.get("ready") is True, shots)
+
+    ui.eval("delete window.__done")
+    ui.eval(
         f"""void ({NEW_TOOLS.strip()})({json.dumps(str(target))}).then(
         value => window.__done = {{ value }}, error => window.__done = {{ error: String(error?.stack ?? error) }})"""
     )
@@ -829,6 +879,28 @@ def shorts():
         spots.append(ui.eval("parseFloat(document.querySelector('.needle').style.left)"))
     click(ui, "Durdur")
     check("Seçilen bölüm dinleniyor", spots[1] > spots[0] + 1, spots)
+    edges = "[...document.querySelectorAll('.part-range input')].map(i => i.value)"
+    write = lambda index, value: ui.eval(f"(() => {{ const box = document.querySelectorAll('.part-range input')[{index}]; box.value = '{value}'; box.onchange(); }})()")
+    first = ui.eval(edges)[0]
+    write(0, "0:02.3")
+    write(1, "9,7")
+    typed = ui.eval(edges)
+    write(0, first)
+    ui.eval("(() => { const list = document.querySelector('.part-range').nextElementSibling; list.value = '15'; list.onchange(); })()")
+    check("Shorts bölümü istenen saniyeye ayarlanıyor", typed == ["0:02.3", "0:09.7"], typed)
+    ui.eval("delete window.__done")
+    ui.eval(
+        """void (async () => {
+        const [{ load }, mix] = await Promise.all(['audio', 'shorts/mix'].map(name => import(`/js/${name}.js`)));
+        const buffer = await load((await __TAURI_INTERNALS__.invoke('tracks_list', {})).find(t => t.name === 'gece_v1.wav'));
+        const sound = await mix.mixdown({ buffer, part: { start: 1, end: 7 }, loop: true, mix: { ...mix.PLAIN, speed: 0.8, echo: 0.4, bass: 6, even: true } });
+        const sides = [0, 1].map(side => sound.getChannelData(side));
+        return { seconds: sound.duration, lufs: mix.lufsOf(sides, sound.sampleRate), peak: sides.reduce((top, data) => data.reduce((a, b) => Math.max(a, Math.abs(b)), top), 0) };
+        })().then(value => window.__done = { value }, error => window.__done = { error: String(error?.stack ?? error) })"""
+    )
+    mixed = wait(lambda: ui.eval("window.__done"), 30, 0.2) or {}
+    sound = mixed.get("value") or {"seconds": 0, "lufs": 0, "peak": 9}
+    check("Short’un ses ayarları uygulanıyor", abs(sound["seconds"] - 7.5) < 0.01 and -16 < sound["lufs"] < -13 and sound["peak"] < 0.9, mixed)
     click(ui, "Videoları üret")
     check("Paket seçilmeden paketler açılıyor", bool(until(ui, "document.querySelectorAll('.tile').length > 50", 10)))
     until(ui, "[...document.querySelectorAll('.tile .tag')].some(t => t.innerText.includes('MB'))", 20)
@@ -913,6 +985,12 @@ def visualizer():
     until(ui, "window.__hazir", 5)
     began = time.time()
     click(ui, "Videoyu kaydet")
+    until(ui, "document.querySelector('#jobs .job')", 10)
+    click(ui, "Kütüphane")
+    time.sleep(3)
+    behind = ui.eval("document.querySelector('#jobs .job progress')?.value")
+    check("Video sayfadan çıkınca da sürüyor", bool(behind), behind)
+    click(ui, "Visualizer")
     made = wait(lambda: list(folder.glob("*.mp4")) and ui.eval("!document.querySelector('.visual .exporting')"), 420, 0.5)
     seconds = round(time.time() - began, 1)
     files = [(path.name, path.stat().st_size) for path in folder.glob("*.mp4")]
@@ -1056,6 +1134,18 @@ def singing():
     stems = invoke_long(ui, "stems_export", path=str(song), folder=str(folder))
     sizes = [Path(stems[key]).stat().st_size for key in ("vocal", "rest")]
     check("Vokal ve altyapı ayrı dosya oluyor", min(sizes) > 5_000_000 and len(list(folder.iterdir())) == 2, [stems, sizes])
+    folder = OUT.resolve() / "dortlu"
+    folder.mkdir(exist_ok=True)
+    began = time.perf_counter()
+    invoke_long(ui, "lyrics_download", id="parcalar")
+    parts = invoke_long(ui, "parts_export", path=str(song), folder=str(folder))
+    sounds = {key: soundfile.read(parts[key], always_2d=True)[0] for key in ("vocal", "drums", "bass", "melody")}
+    whole = soundfile.read(song, always_2d=True)[0]
+    same = all(sound.shape == whole.shape for sound in sounds.values())
+    off = float(abs(sum(sounds.values()) - whole).max()) if same else None
+    power = {key: round(float((sound**2).mean() ** 0.5), 4) for key, sound in sounds.items()}
+    metrics["dort_parca"] = {"sapma": off, "guc": power, "donanim": parts["device"], "sn": round(time.perf_counter() - began)}
+    check("Şarkı dört parçaya ayrılıyor, toplamı şarkının kendisi", same and off < 0.001 and power["vocal"] > 0.01, metrics["dort_parca"])
     metrics["buyuk_ayirici"] = big_splitter(song, Path(invoke(ui, "storage_get")["models"]["path"]))
     check("Büyük ayırıcı çalışıyor", metrics["buyuk_ayirici"].get("benzerlik", 0) > 0.7, metrics["buyuk_ayirici"])
     lines = result["usta"]["metin"].splitlines()
@@ -1097,6 +1187,30 @@ def invoke_long(page, command, **arguments):
     if not result or "error" in result:
         raise RuntimeError(f"{command}: {result}")
     return result.get("value")
+
+
+def crafts():
+    """Üç program iner, açılır, dosya alır; PhotoCraft'tan çıkan dosya Bounce'a gelir."""
+    app, _ = launch()
+    ui = studio()
+    until(ui, f"{ROWS}.length > 0", 20)
+    picture = MUSIC / "deneme kapağı.png"
+    ui.eval("window.__heard = []; addEventListener('message', ({ data }) => data?.craft && __heard.push([data.craft, data.name, data.blob?.size ?? 0]))")
+    made = ui.eval("(async () => { const c = new OffscreenCanvas(600, 600); const g = c.getContext('2d'); g.fillStyle = '#d4f53c'; g.fillRect(0, 0, 600, 600); return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())]; })()")
+    picture.write_bytes(bytes(made))
+    for id, name in (("photocraft", "Fotoğraf"), ("lightcraft", "Renk"), ("effectcraft", "Efekt")):
+        began = time.time()
+        invoke_long(ui, "craft_download", id=id)
+        metrics[f"{id}_inme_sn"] = round(time.time() - began)
+        ui.eval("__heard.length = 0")
+        more(ui)
+        click(ui, name)
+        ready = until(ui, "__heard.some(([what]) => what === 'ready')", 90)
+        pieces = invoke(ui, "craft_media", id=id, paths=[str(picture)])
+        time.sleep(4)
+        grab(f"{id}.png")
+        check(f"{name} iniyor ve Bounce'un içinde açılıyor", ready and len(pieces) == 1, [ready, pieces])
+    stop(app)
 
 
 def packages():
@@ -1156,7 +1270,7 @@ def packages():
     metrics["montaja_gonderme_sn"] = round(time.time() - began, 1)
     time.sleep(3)
     grab("montaj.png")
-    check("Short montaj masasına diziliyor", said and "söz satırı" in said, [said, ui.eval("__said"), metrics["montaja_gonderme_sn"]])
+    check("Short montaj masasına diziliyor", said and "söz satırı" in said and "yerleri boş" not in said, [said, ui.eval("__said"), metrics["montaja_gonderme_sn"]])
     click(ui, "Kaydet")
     folder = Path.home() / "Videos/Bounce Montajları"
     saved = wait(lambda: next(iter(folder.glob("*.fcproj")), None), 60, 0.5)
@@ -2036,7 +2150,7 @@ def english():
     for name in [*names, "Settings"]:
         ui.eval(f"[...document.querySelectorAll('#rail button')].find(b => b.title === {json.dumps(name)})?.click()")
         time.sleep(2)
-        found = ui.eval("[...document.querySelectorAll('#rail button, #view button, #view h1, #view h2')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t))")
+        found = ui.eval("[...document.querySelectorAll('#rail button, :is(#view, #visual:not([hidden])) :is(button, h1, h2)')].map(b => b.innerText.trim() || b.title).filter(t => /[çğışöüÇĞİÖŞÜ]/.test(t))")
         found = [text for text in found if not any(one in text for one in own)]
         if found:
             left[name] = found[:6]
@@ -2052,9 +2166,9 @@ def media():
     from functools import partial
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-    def make(source, kind):
+    def make(source, kind, **more):
         try:
-            return invoke_long(ui, "media_make", id=kind, **{"from": source}, kind=kind, height=None)
+            return invoke_long(ui, "media_make", id=kind, **{"from": source}, kind=kind, height=None, **more)
         except RuntimeError as error:
             return str(error)
 
@@ -2077,6 +2191,15 @@ def media():
     link = f"http://127.0.0.1:{server.server_port}/gece_v1.wav"
     one = make(link, "mp3")
     check("Bağlantıdan MP3 iniyor", isinstance(one, dict) and one["place"].endswith(".mp3") and one["size"] > 50_000 and Path(one["place"]).is_file(), one)
+    again = make(link, "mp3")
+    check("Aynı adlı dosya eskisinin yerine geçmiyor", isinstance(again, dict) and isinstance(one, dict) and again["place"] != one["place"] and Path(again["place"]).is_file(), again)
+    part = make(link, "wav", cut=[1, 2.5])
+    length = soundfile.info(part["place"]).duration if isinstance(part, dict) else 0
+    check("Yalnızca seçilen aralık iniyor", abs(length - 1.5) < 0.05, [length, part])
+    look = invoke_long(ui, "media_look", url=link)
+    check("İndirmeden önce bağlantıya bakılıyor", look["title"].startswith("gece_v1") and look["items"] == [], look)
+    left = [str(path) for path in Path(one["place"]).parent.glob(".inen")] if isinstance(one, dict) else ["?"]
+    check("Yarım dosya kalmıyor", not left, left)
     server.shutdown()
     bad = make("C:\\Windows\\win.ini", "mp3")
     check("Ses ya da video olmayan dosya açılmıyor", not isinstance(bad, dict) or "place" not in bad, bad)
@@ -2329,9 +2452,9 @@ def everywhere():
         for number in range(ui.eval("document.querySelectorAll('#tabs .tab-group:first-child button').length")):
             name = ui.eval(f"(() => {{ const b = document.querySelectorAll('#tabs .tab-group:first-child button')[{number}]; if (!b || b.matches('.more-pages')) return null; b.click(); return b.title; }})()")
             time.sleep(1.5)
-            if name and not ui.eval("document.querySelector('#view').childElementCount || !document.querySelector('#montage')?.hidden"):
+            if name and not ui.eval("document.querySelector('#view').childElementCount || document.querySelector('#visual:not([hidden])')?.childElementCount || !document.querySelector('#montage')?.hidden || !document.querySelector('#craft')?.hidden"):
                 missing.append(name)
-            tabs = "document.querySelectorAll('#view .page-tabs button, #view [role=tab]')"
+            tabs = "document.querySelectorAll(':is(#view, #visual:not([hidden])) :is(.page-tabs button, [role=tab])')"
             for one in range(ui.eval(f"{tabs}.length")):
                 ui.eval(f"{tabs}[{one}]?.click()")
                 time.sleep(0.5)
@@ -2440,6 +2563,7 @@ step("Paketler ve montaj", packages)
 # Ekran kartı olmayan makinede yirmi dakika sürer; yalnızca söz motoru değişince.
 if os.environ.get("SOZ") or "Şarkı sözü" in ONLY:
     step("Şarkı sözü", singing)
+step("PhotoCraft, LightCraft ve EffectCraft", crafts)
 step("Skin ve uzantılar", skins)
 step("Tarayıcı", browser)
 step("Özelleştirme", tailored)

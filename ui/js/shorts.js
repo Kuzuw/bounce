@@ -2,6 +2,7 @@ import { tx, locale } from './words.js';
 import { context, heard, load, release, takeOver } from './audio.js';
 import { call, listen, writeFile } from './backend.js';
 import { accent, attempt, baseName, clearToast, drawOverview, el, icon, iconButton, time, toast } from './dom.js';
+import { begin } from './jobs.js';
 import * as library from './library.js';
 import * as lyrics from './lyrics.js';
 import * as montage from './montage.js';
@@ -16,9 +17,12 @@ import { filmOf, makeTheatre } from './shorts/footage.js';
 import { hitsIn, pulsesOf } from './shorts/hits.js';
 import * as reel from './shorts/reel.js';
 import { EDITS, FRAMINGS, LOOKS, stageFor } from './shorts/look.js';
+import { PLAIN, isPlain, mixdown } from './shorts/mix.js';
 import * as packs from './shorts/packs.js';
 import { PACES, beatsOf, makeBatch, placeText, planCuts, random, startOn, variety } from './shorts/plan.js';
 import { drawFrame, exportVersion } from './shorts/render.js';
+import * as ranges from './shorts/range.js';
+import { soundChips, soundSliders } from './shorts/sound.js';
 import * as store from './shorts/store.js';
 import { RECIPES, dropOf, hookText } from './shorts/viral.js';
 import { openWall } from './shorts/wall.js';
@@ -44,7 +48,13 @@ if (!saved.akici) options = { ...options, edits: [...new Set([...options.edits.f
 let versions = [], track, part, project, label = '', editing = null, seed = 1;
 /** Açık çalışma: { id, name }. Videolar üretildiği andan beri kendiliğinden saklanır. */
 let work = null;
+/** Ses ayarı çalışmanındır: bütün videolar aynı sesi kullanır. */
+let mix = PLAIN;
+/** Bölümün süresi elle ayarlandı; ölçüye yuvarlanmaz. */
+let byHand = false;
 const chosen = new Set();
+/** Kaydedilen videoların işi; sayfadan çıkınca da sürer. */
+let saving = null;
 let addDropped = () => {};
 listen('tauri://drag-drop', ({ paths }) => addDropped(paths));
 
@@ -55,7 +65,7 @@ packs.follow(() => track?.path ?? null);
 
 export function show(view, picked, navigate = () => {}) {
   player.dismiss();
-  let buffer, closed = false, busy = null, playing = null, position = 0, frame, drawnAt = 0, cost = 0;
+  let buffer, closed = false, playing = null, position = 0, frame, drawnAt = 0, cost = 0;
   let scene = { beats: [], lines: [], label: '', part: null, buffer: null };
   const side = el('aside'), stage = el('div.shorts-main'), wave = el('canvas');
   const cards = new Map();
@@ -68,10 +78,13 @@ export function show(view, picked, navigate = () => {}) {
   const songs = () => library.all().filter((one) => one.analysis?.audible);
   async function choose(next) {
     stop();
+    leaveLyrics();
     [track, project, buffer] = [next, null, undefined];
     label = '';
     versions = [];
     work = null;
+    mix = PLAIN;
+    byHand = false;
     chosen.clear();
     editing = null;
     setPart(next.analysis.highlight_15?.start ?? 0);
@@ -105,13 +118,29 @@ export function show(view, picked, navigate = () => {}) {
     const { seconds } = track.analysis;
     const { beat } = beatsOf(track.analysis, { start: 0, end: 4 }), bar = beat * 4;
     // Döngü: bölüm tam ölçü sayısı kadar sürer, video başa dönünce şarkı kesilmeden akar.
-    const whole = options.loop && track.analysis.tempo?.confidence > 0.25 ? Math.max(1, Math.round(options.seconds / bar)) * bar : options.seconds;
-    const length = Math.min(whole <= seconds ? whole : options.seconds, seconds);
-    const near = buffer ? startOn(start, hitsIn(buffer, { start: 0, end: seconds })) : start;
+    // Seçilen süre videonundur; yavaşlatılan videoya şarkının daha azı sığar.
+    const wanted = options.seconds * mix.speed;
+    const whole = options.loop && !byHand && track.analysis.tempo?.confidence > 0.25 ? Math.max(1, Math.round(wanted / bar)) * bar : wanted;
+    const length = Math.min(whole <= seconds ? whole : wanted, seconds);
+    const near = buffer && !byHand ? startOn(start, hitsIn(buffer, { start: 0, end: seconds })) : start;
     part = { start: Math.min(Math.max(0, near), seconds - length), end: 0 };
     part.end = part.start + length;
     refreshScene();
   }
+  /** Kenarları elle verilen bölüm; süresi sonraki değişikliklerde de korunur. */
+  function setEdges(next) {
+    part = { start: next.start, end: next.end };
+    byHand = true;
+    options = { ...options, seconds: (part.end - part.start) / mix.speed };
+    refreshScene();
+  }
+  /** Bölüm tam ölçü sayısı kadar mı? Değilse video başa dönünce şarkı atlar. */
+  function onBar() {
+    if (!(track?.analysis.tempo?.confidence > 0.25)) return true;
+    const bars = (part.end - part.start) / (beatsOf(track.analysis, { start: 0, end: 4 }).beat * 4);
+    return Math.round(bars) > 0 && Math.abs(bars - Math.round(bars)) < 0.01;
+  }
+  const looping = () => options.loop && (!byHand || onBar());
   /** Seçilen bölüm değişince kesimler de yeni vuruşlara göre yapılır. */
   /** `which`: hangi videolar yeniden kesilsin; elle düzenlenene yalnızca klibi eksildiyse dokunulur. */
   function recut(which = () => true) {
@@ -128,15 +157,15 @@ export function show(view, picked, navigate = () => {}) {
   const signed = (pool) => { pool.clips.forEach((clip) => { if (!clip.scene) clip.segments.forEach(sign); }); return pool.clips; };
   function keep() {
     if (!work || !versions.length) return;
-    store.keepWork({ ...work, path: track.path, song: track.name, part, label, text: options.text, seconds: options.seconds, versions });
+    store.keepWork({ ...work, path: track.path, song: track.name, part, label, text: options.text, seconds: options.seconds, mix, versions });
   }
   function refreshScene() {
     const rhythm = track ? beatsOf(track.analysis, part) : { beat: 0.5, beats: [] };
     const sung = track ? linesIn(part.start, part.end) : [];
     const hits = part ? hitsIn(buffer, part) : [];
     scene = {
-      part, buffer, label, sung: sung.length > 0, beats: rhythm.beats, hits, ...(hits.length && { pulses: pulsesOf(hits) }), drop: track && part ? dropOf(track.analysis, part, hits) : null,
-      ...(options.loop && { fade: { in: 0, out: 0.006 } }), ...(buffer && { sound: { data: buffer.getChannelData(0), rate: buffer.sampleRate } }),
+      part, buffer, label, mix, loop: looping(), sung: sung.length > 0, beats: rhythm.beats, hits, ...(hits.length && { pulses: pulsesOf(hits) }), drop: track && part ? dropOf(track.analysis, part, hits) : null,
+      ...(looping() && { fade: { in: 0, out: 0.006 } }), ...(buffer && { sound: { data: buffer.getChannelData(0), rate: buffer.sampleRate } }),
       song: { title: track ? baseName(track.name) : '', artist: options.artist ?? '', cover: art, seconds: track?.analysis?.seconds ?? 0 },
       language: sung.length ? project.lyrics.language : 'tr',
       lines: sung.length || !part || emptied ? sung : placeText(options.text, rhythm, part.end - part.start),
@@ -166,19 +195,35 @@ export function show(view, picked, navigate = () => {}) {
   }
 
   // --- Çalma: bütün videolar aynı anı gösterir ---
-  function start() {
+  /** Çalınacak ses, dosyaya girecek olanın kendisidir; ayar ya da bölüm değişince yeniden hazırlanır. */
+  let mixed = {}, wish = 0;
+  const mixKey = () => JSON.stringify([track.path, part, mix, options.loop]);
+  function mixing() {
+    const key = mixKey();
+    if (mixed.key !== key) {
+      const mine = mixed = { key };
+      mine.ready = mixdown(scene).then((sound) => { mine.sound = sound; return true; }, (error) => { if (mixed === mine) mixed = {}; throw error; });
+    }
+    return mixed.ready;
+  }
+  async function start() {
     if (!buffer || playing) return;
-    const ctx = context();
-    const source = new AudioBufferSourceNode(ctx, { buffer });
+    const mine = ++wish;
+    if (mixed.key !== mixKey() || !mixed.sound) {
+      if (await attempt(mixing) && mine === wish && !closed) start();
+      return;
+    }
+    const ctx = context(), { speed } = mix;
+    const source = new AudioBufferSourceNode(ctx, { buffer: mixed.sound });
     const volume = new GainNode(ctx);
     source.connect(volume).connect(ctx.destination);
     const length = part.end - part.start;
     if (position >= length - 0.05) position = 0;
-    const begun = ctx.currentTime + 0.04 - position;
-    source.start(ctx.currentTime + 0.04, part.start + position, length - position);
+    const begun = ctx.currentTime + 0.04 - position / speed;
+    source.start(ctx.currentTime + 0.04, position / speed);
     const handle = {
       // Görüntü ekrana bir kare sonra düşer.
-      get now() { return Math.min(length, Math.max(0, heard(ctx) - begun + 0.008)); },
+      get now() { return Math.min(length, Math.max(0, (heard(ctx) - begun + 0.008) * speed)); },
       stop() {
         if (playing !== handle) return;
         position = handle.now;
@@ -218,7 +263,25 @@ export function show(view, picked, navigate = () => {}) {
       return handle;
     },
   };
-  const stop = () => playing?.stop();
+  const stop = () => { wish++; playing?.stop(); };
+  const sounding = {
+    mix: () => mix, length: () => part.end - part.start,
+    setMix(values) {
+      const next = { ...mix, ...values };
+      if (Object.keys(next).every((key) => next[key] === mix[key])) return;
+      const paced = next.speed !== mix.speed;
+      mix = next;
+      // Video üretildiyse bölüm yerinde kalır, kesimler ve sözler bozulmaz.
+      if (paced && !versions.length) { setPart(part.start); drawWave(); showRange(); } else scene = { ...scene, mix };
+      keep();
+      clearTimeout(sounding.later);
+      // Çalarken değişen ayar, yeni ses hazır olunca kaldığı yerden duyulur.
+      sounding.later = setTimeout(async () => {
+        if (!playing || playing.once || closed || !await attempt(mixing)) return;
+        if (playing && !playing.once && !closed) { stop(); start(); }
+      }, 120);
+    },
+  };
   const toggle = () => (playing ? stop() : start());
   function tick(at) {
     if (!playing || closed) return;
@@ -483,23 +546,25 @@ export function show(view, picked, navigate = () => {}) {
   }
 
   async function saveAll(list) {
+    if (saving) return toast(tx('Önce süren iş bitsin'));
     const folder = await attempt(() => call('folder_pick'));
-    if (!folder || busy) return;
+    if (!folder || saving) return;
     stop();
-    busy = new AbortController();
-    const { signal } = busy;
-    const meter = el('progress', { max: list.length, value: 0 });
-    const note = el('span');
-    const bar = el('div.exporting', {}, note, meter, el('button', { onclick: () => busy?.abort() }, tx('Durdur')));
-    stage.prepend(bar);
+    const control = new AbortController(), { signal } = control;
+    const bar = saving = begin(tx`${list.length} short kaydediliyor`, () => control.abort());
+    stage.prepend(bar.view());
+    // Kaydederken başka şarkıya geçilebilir; iş başladığı andaki şarkıyla sürer.
+    const [shown, clips, every, song] = [scene, everyClip(), versions, baseName(track.name)];
+    const { fps } = options;
     let done = 0;
     const files = [];
     const began = performance.now();
     for (const version of list) {
-      note.textContent = tx`${done + 1}/${list.length} video hazırlanıyor`;
-      const blob = await attempt(() => exportVersion(version, scene, everyClip(), { signal, fps: options.fps, progress: (value) => { meter.value = done + value; } }));
+      const step = (value) => bar.step(((done + value) / list.length) * 100, tx`${done + 1}/${list.length} video hazırlanıyor`);
+      step(0);
+      const blob = await attempt(() => exportVersion(version, shown, clips, { signal, fps, progress: step }));
       if (!blob) break;
-      const name = version.name?.trim() || `${baseName(track.name)} - short ${versions.indexOf(version) + 1 || done + 1}`;
+      const name = version.name?.trim() || `${song} - short ${every.indexOf(version) + 1 || done + 1}`;
       const path = await attempt(() => writeFile(folder, `${name}.mp4`, blob));
       if (!path) break;
       files.push({ name, path });
@@ -507,15 +572,16 @@ export function show(view, picked, navigate = () => {}) {
     }
     // İsim yazılması gereken klipler kullanıldıysa açıklamaya yapıştırılacak yazı da hazır olsun.
     const used = new Set(list.slice(0, done).flatMap((version) => version.cuts.map((cut) => cut.clip)));
-    const credits = everyClip().filter((clip) => clip.credit && used.has(clip.id)).map((clip) => clip.credit);
+    const credits = clips.filter((clip) => clip.credit && used.has(clip.id)).map((clip) => clip.credit);
     if (credits.length) {
-      await attempt(() => writeFile(folder, tx`${baseName(track.name)} - görüntü kaynakları.txt`, tx`Görüntüler: ${credits.join('; ')}\r\n`));
+      await attempt(() => writeFile(folder, tx`${song} - görüntü kaynakları.txt`, tx`Görüntüler: ${credits.join('; ')}\r\n`));
     }
-    bar.remove();
-    const stopped = signal.aborted;
-    busy = null;
-    if (done && !closed) offerPlan(files, Math.round((performance.now() - began) / 1000));
-    else if (stopped) toast(tx('Kaydetme durduruldu'));
+    bar.end();
+    saving = null;
+    const seconds = Math.round((performance.now() - began) / 1000);
+    if (done && !closed) offerPlan(files, seconds);
+    else if (done) toast(tx`${done} video kaydedildi, ${seconds} saniye sürdü`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path: files.at(-1).path })) });
+    else if (signal.aborted) toast(tx('Kaydetme durduruldu'));
   }
   /** Kaydedilenleri günlere dağıtma satırı; görmezden gelinirse yalnızca bilgi olarak durur. */
   function offerPlan(files, seconds) {
@@ -561,42 +627,102 @@ export function show(view, picked, navigate = () => {}) {
     g.strokeStyle = accent();
     g.lineWidth = 2;
     g.strokeRect(a + 1, 1, Math.max(2, b - a - 2), H - 2);
+    // Kenarlardaki tutamaklar.
+    const grip = Math.min(5, (b - a) / 3);
+    g.fillStyle = accent();
+    g.fillRect(a, 0, grip, H);
+    g.fillRect(b - grip, 0, grip, H);
+  }
+  const edgesOnWave = () => [part.start, part.end].map((at) => (at / track.analysis.seconds) * wave.clientWidth);
+  const point = (grip) => { wave.style.cursor = grip === 'start' || grip === 'end' ? 'ew-resize' : ''; };
+  wave.onpointermove = ({ offsetX }) => { if (part) point(ranges.gripAt(offsetX, ...edgesOnWave())); };
+  /** Bölüm değişti: kesimler, sözler ve önizleme yenilenir. */
+  function settled() {
+    position = 0;
+    recut();
+    remember();
+    drawSide();
+    studio?.drawAll();
+    drawAll();
+    matchClips();
   }
   wave.onpointerdown = (event) => {
+    if (!part || event.button) return;
     wave.setPointerCapture(event.pointerId);
-    const listening = Boolean(playing);
+    const listening = Boolean(playing), hover = wave.onpointermove, total = track.analysis.seconds;
+    const { beats, beat } = beatsOf(track.analysis, { start: 0, end: total });
+    const sure = track.analysis.tempo?.confidence > 0.25;
+    const perPixel = total / wave.clientWidth, from = { ...part }, began = event.offsetX;
+    const grip = ranges.gripAt(began, ...edgesOnWave());
+    let changed = false;
     stop();
     position = 0;
     const move = ({ offsetX }) => {
-      const wanted = (offsetX / wave.clientWidth) * track.analysis.seconds - options.seconds / 2;
-      const { beats, beat } = beatsOf(track.analysis, { start: 0, end: track.analysis.seconds });
-      // Bölüm bir ölçünün başından başlasın.
-      const near = beats.filter((one) => one.bar).reduce((best, one) => (Math.abs(one.at - wanted) < Math.abs(best - wanted) ? one.at : best), 0);
-      setPart(Math.abs(near - wanted) < beat * 2 ? near : wanted);
+      if (!changed && grip && Math.abs(offsetX - began) < 2) return;
+      changed = true;
+      const moved = (offsetX - began) * perPixel;
+      if (grip === 'start' || grip === 'end') {
+        // Bir pikselden ince ayar zaten seçilemez; o aralıkta vuruş varsa bölüm ona oturur.
+        setEdges(ranges.stretch(from, grip, from[grip] + moved, total, { beat: sure ? beat : 0, slack: perPixel * 0.75 }));
+      } else {
+        const wanted = grip ? from.start + moved : offsetX * perPixel - (from.end - from.start) / 2;
+        // Bölüm bir ölçünün başından başlasın.
+        const near = beats.filter((one) => one.bar).reduce((best, one) => (Math.abs(one.at - wanted) < Math.abs(best - wanted) ? one.at : best), 0);
+        const start = Math.abs(near - wanted) < beat * 2 ? near : wanted;
+        if (byHand) setEdges(ranges.slide(from, start, total)); else setPart(start);
+      }
       drawWave();
       drawNeedle();
-      range.textContent = `${time(part.start, 1)} – ${time(part.end, 1)}`;
+      showRange();
     };
-    move(event);
+    point(grip);
+    if (!grip) move(event);
     wave.onpointermove = move;
-    wave.onpointerup = () => { wave.onpointermove = wave.onpointerup = null; position = 0; recut(); drawSide(); studio?.drawAll(); drawAll(); matchClips(); if (listening) start(); };
+    wave.onpointerup = wave.onpointercancel = () => {
+      wave.onpointermove = hover;
+      wave.onpointerup = wave.onpointercancel = null;
+      if (changed) settled(); else drawNeedle();
+      if (listening) start();
+    };
   };
-  const range = el('span.dim');
 
-  let styling = false;
+  // Başlangıç, bitiş ve süre yazarak da ayarlanır; dalgada bir piksel yarım saniyeyi geçebilir.
+  const edgeInput = (edge, name) => el('input', {
+    ariaLabel: name, title: tx('İstediğin saniyeyi yaz, mesela 0:56.3'), spellcheck: false,
+    onfocus() { this.select(); },
+    onkeydown({ key }) { if (key === 'Enter') this.blur(); },
+    onchange() {
+      const at = ranges.seconds(this.value), total = track?.analysis.seconds;
+      if (!part || at === null) return showRange();
+      stop();
+      // Bitişten sonrası yazılırsa bölüm süresiyle birlikte oraya gider.
+      setEdges(edge === 'start' && at > part.end - ranges.SHORTEST ? ranges.slide(part, at, total) : ranges.stretch(part, edge, at, total));
+      settled();
+    },
+  });
+  const edges = { start: edgeInput('start', tx('Bölümün başlangıcı')), end: edgeInput('end', tx('Bölümün bitişi')) };
+  const range = el('span.part-range', {}, edges.start, '–', edges.end);
+  const LENGTHS = [8, 10, 15, 20, 30, 45, 60];
+  const lengthSelect = el('select', { ariaLabel: tx('Video süresi'), onchange() { stop(); byHand = false; options = { ...options, seconds: Number(this.value) }; setPart(part.start); settled(); } });
+  function showRange() {
+    for (const edge of ['start', 'end']) edges[edge].value = part ? time(part[edge], 1) : '';
+    const { seconds } = options, listed = LENGTHS.includes(seconds);
+    lengthSelect.replaceChildren(...[...(listed ? [] : [seconds]), ...LENGTHS].map((value) => el('option', { value, selected: value === seconds },
+      value === 8 ? tx('8 sn (Spotify Canvas)') : tx`${value.toLocaleString(locale, { maximumFractionDigits: 1 })} sn`)));
+  }
+
+  let styling = false, tuning = false;
   function drawSide() {
     if (closed) return;
     const list = songs();
     const words = scene.lines.flat().length;
-    range.textContent = part ? `${time(part.start, 1)} – ${time(part.end, 1)}` : '';
-    const top = side.scrollTop;
+    showRange();
+    const top = side.scrollTop, sounds = soundChips(sounding, drawSide);
     side.replaceChildren(...[
       el('h2', {}, tx('1. Şarkı')),
       el('select', { ariaLabel: tx('Şarkı'), onchange() { choose(library.find(this.value)); } }, list.map((one) => el('option', { value: one.path, selected: one.path === track?.path }, one.name))),
       el('div.wave-box', {}, wave, needle),
-      el('div.row', {}, listenButton, range,
-        el('select', { ariaLabel: tx('Video süresi'), onchange() { options = { ...options, seconds: Number(this.value) }; setPart(part.start); position = 0; recut(); remember(); drawSide(); drawAll(); matchClips(); } },
-          [8, 10, 15, 20, 30, 45, 60].map((value) => el('option', { value, selected: value === options.seconds }, value === 8 ? tx('8 sn (Spotify Canvas)') : tx`${value} sn`)))),
+      el('div.row', {}, listenButton, range, lengthSelect),
       el('h2', {}, tx('2. Görüntüler')),
       ...[...packs.list, ...packs.READY.filter((pack) => packs.isOn(pack.id))].map(packRow),
       el('div.row.wrap', {}, el('button', { className: packs.list.length ? '' : 'main', onclick: () => { stop(); drawWall(); } }, tx('Paket seç')), el('button', { onclick: pickClips }, tx('Video ekle')), el('button', { disabled: !buffer, onclick: drawCamera }, tx('Kamerayla çek'))),
@@ -609,12 +735,15 @@ export function show(view, picked, navigate = () => {}) {
       chips('recipes', RECIPES),
       el('details', { open: styling, ontoggle() { styling = this.open; } }, el('summary', {}, tx('Tarz, üst yazı ve ince ayar')), el('div.styles', {},
       el('label.row', { title: tx('Her videoya başka bir dikkat çekici cümle; editörde değiştirirsin') }, el('input', { type: 'checkbox', checked: options.hooks, onchange() { options = { ...options, hooks: this.checked }; remember(); } }), tx('Her videoya kanca cümlesi yaz')),
-      el('label.row', { title: tx('Bölüm tam ölçüde biter; video başa dönünce şarkı kesilmeden sürer') }, el('input', { type: 'checkbox', checked: options.loop, onchange() { options = { ...options, loop: this.checked }; remember(); setPart(part.start); recut(); drawSide(); drawAll(); } }), tx('Kusursuz döngü')),
+      el('label.row', { title: tx('Bölüm tam ölçüde biter; video başa dönünce şarkı kesilmeden sürer') }, el('input', { type: 'checkbox', checked: looping(), onchange() { byHand = false; options = { ...options, loop: this.checked }; remember(); setPart(part.start); recut(); drawSide(); drawAll(); } }), tx('Kusursuz döngü')),
       el('label.row', { title: tx('Hareketler ve yazı daha akıcı olur, kaydetmesi iki kat sürer') }, el('input', { type: 'checkbox', checked: options.fps === 60, onchange() { options = { ...options, fps: this.checked ? 60 : 30 }; remember(); } }), tx('Saniyede 60 kare kaydet')),
       el('label.slider', { title: tx('Kesimler birbirine bundan yakın olmaz') }, tx('En kısa kesim'), el('input', { type: 'range', min: 0.15, max: 1.5, step: 0.05, value: options.gap, oninput() { this.nextSibling.textContent = tx`${Number(this.value).toFixed(2)} sn`; }, onchange() { options = { ...options, gap: Number(this.value) }; remember(); if (versions.length) { recut((version) => !version.edited); drawAll(); } } }), el('output', {}, tx`${options.gap.toFixed(2)} sn`)),
       el('input', { value: options.artist ?? '', placeholder: tx('Sanatçı adın (müzik kartında görünür)'), ariaLabel: tx('Sanatçı adı'), maxLength: 40, oninput() { options = { ...options, artist: this.value }; scene.song.artist = this.value; remember(); if (!playing) drawAll(); } }),
       el('input', { value: label, placeholder: tx('Görüntünün üstünde sabit cümle'), ariaLabel: tx('Üstte sabit yazı'), maxLength: 90, oninput() { label = this.value; scene.label = label; keep(); if (!playing) drawAll(); } }),
       ...GROUPS.flatMap(([key, name, all]) => [el('h2', {}, name), chips(key, all)]))),
+      el('h2', {}, tx('5. Ses')),
+      sounds,
+      el('details', { open: tuning, ontoggle() { tuning = this.open; } }, el('summary', {}, tx('Ses ayarları')), el('div.styles', {}, soundSliders(sounding, drawSide, sounds))),
       el('div.produce', {}, el('label.slider', {}, tx('Kaç video'), el('input', { type: 'range', min: 1, max: 24, value: options.count, oninput() { options = { ...options, count: Number(this.value) }; this.nextSibling.textContent = this.value; } }), el('output', {}, options.count)),
         el(versions.length ? 'button' : 'button.main', { onclick: produce, disabled: !buffer }, versions.length ? tx('Baştan üret') : tx('Videoları üret'))),
     ].filter(Boolean));
@@ -646,6 +775,10 @@ export function show(view, picked, navigate = () => {}) {
 
   function drawStage() {
     if (closed) return;
+    paintStage();
+    if (saving) stage.prepend(saving.view());
+  }
+  function paintStage() {
     watch.disconnect();
     visible.clear();
     cards.clear();
@@ -665,7 +798,7 @@ export function show(view, picked, navigate = () => {}) {
       return;
     }
     const save = el('button.main');
-    const count = () => { save.textContent = tx`${chosen.size} videoyu kaydet`; save.disabled = !chosen.size || Boolean(busy); };
+    const count = () => { save.textContent = tx`${chosen.size} videoyu kaydet`; save.disabled = !chosen.size; };
     save.onclick = () => saveAll(versions.filter((version) => chosen.has(version.id)));
     count();
     stage.replaceChildren(
@@ -690,8 +823,10 @@ export function show(view, picked, navigate = () => {}) {
     options = { ...options, seconds: one.seconds ?? options.seconds, text: one.text ?? options.text };
     await choose(song);
     if (closed || track !== song) return;
+    mix = { ...PLAIN, ...one.mix };
     setPart(one.part.start);
-    part.end = one.part.end;
+    part = { ...one.part };
+    byHand = !LENGTHS.includes(options.seconds);
     label = one.label ?? '';
     versions = structuredClone(one.versions);
     work = { id: one.id, name: one.name, restored: true };
@@ -713,7 +848,7 @@ export function show(view, picked, navigate = () => {}) {
       if (!playing) drawAll();
     };
     studio = openEditor({
-      stage, part, analysis: track.analysis, gap: () => options.gap, playButton, seek,
+      ...sounding, stage, part, analysis: track.analysis, gap: () => options.gap, playButton, seek,
       get: current, update: replace, scene: () => scene, clips: everyClip, poolOf,
       lines: () => (fromSong ? scene.lines : current().lines ?? scene.lines),
       setLines(lines) { if (fromSong) setSongLines(lines); else replace({ ...current(), lines }); if (!playing) drawAll(); },
@@ -724,14 +859,16 @@ export function show(view, picked, navigate = () => {}) {
       save: () => saveAll([current()]),
       montage() {
         const { cuts, name } = current();
-        const drawn = new Set(everyClip().filter((clip) => clip.scene).map((clip) => clip.id));
-        if (cuts.every((cut) => drawn.has(cut.clip))) return toast(tx('Bu videonun görüntülerini Bounce çiziyor, dosyası yok. Kendi videonu ya da bir film paketini seçip tekrar dene.'));
         stop();
+        // Önizlemesi açılmamış klibin şarkıdaki yeri de bilinsin, dudaklar masada da sözle tutar.
+        const placed = (clip) => { const sync = !clip.span && !clip.shot && !clip.still && !clip.scene && store.syncOf(track.path, clip.path), from = sync && sync.at + sync.nudge - part.start; return sync ? { ...clip, span: [from, from + clip.seconds] } : clip; };
+        const clips = packs.gather(new Set(cuts.map((cut) => cut.clip))).then((found) => found.map(placed));
         montage.send({
-          name: name || `${baseName(track.name)} short`, song: track.path, part, cuts, clips: everyClip(), size: [1080, 1920],
+          name: name || `${baseName(track.name)} short`, song: track.path, part, cuts, clips, size: [1080, 1920],
           lines: current().caption === 'yok' ? [] : fromSong ? scene.lines : current().lines ?? scene.lines, beats: scene.beats.filter((beat) => beat.bar).map((beat) => beat.at),
         });
         navigate('montage');
+        if (!isPlain(mix)) toast(tx('Ses ayarları montaja geçmez, şarkı olduğu gibi gider'));
       },
       duplicate() {
         const copy = { ...structuredClone(current()), id: Math.floor(Math.random() * 2 ** 31), name: tx`${current().name || `short ${versions.indexOf(current()) + 1}`} kopya` };
@@ -776,6 +913,17 @@ export function show(view, picked, navigate = () => {}) {
     requestAnimationFrame(drawAll);
   }
 
+  function setLyrics(value) {
+    project = { ...project, lyrics: { ...value, lines: [...value.lines].sort((a, b) => a[0].start - b[0].start) } };
+    emptied = false;
+    saveProject();
+    const { sung } = scene;
+    refreshScene();
+    if (!sung && scene.sung) dress();
+  }
+  /** Arkada çıkan sözler açık şarkınınsa hemen görünür. */
+  const letGo = lyrics.hold({ get path() { return project && track?.path; }, take(value) { setLyrics(value); drawSide(); drawAll(); } });
+
   function drawLyrics() {
     editing = null;
     closeStudio();
@@ -785,14 +933,7 @@ export function show(view, picked, navigate = () => {}) {
     const words = lyrics.panel({
       track, clips: [clip], onlyPlaced: true,
       get value() { return project.lyrics; },
-      set(value) {
-        project = { ...project, lyrics: { ...value, lines: [...value.lines].sort((a, b) => a[0].start - b[0].start) } };
-        emptied = false;
-        saveProject();
-        const { sung } = scene;
-        refreshScene();
-        if (!sung && scene.sung) dress();
-      },
+      set: setLyrics,
       seek() {},
     });
     leaveLyrics = () => { words.close(); leaveLyrics = () => {}; };
@@ -826,7 +967,7 @@ export function show(view, picked, navigate = () => {}) {
 
   return () => {
     closed = true;
-    busy?.abort();
+    letGo();
     stop();
     closeStudio();
     store.flush();

@@ -93,13 +93,14 @@ Press the mark in the top left. Bounce began as a tool for someone who makes mus
 
 | Place | What it does |
 |---|---|
-| **Editor** | Cut, split, move, crossfade. Finds silences and sections. Never touches your original file. |
+| **Editor** | Cut, split, move, fade, loop, mute a word. Bass, mids, treble, reverb, slowed or sped up, and a loudness target, all live. Finds silences and sections. Never touches your original file. |
 | **Lyrics** | Separates the vocal, listens, and lines up every word. LRC, SRT or plain text. A 4 GB graphics card is enough, and it falls back to the processor. |
-| **Vocal and instrumental** | Splits a song into two WAV files. |
+| **Separate** | Splits a song into vocal and instrumental, or into vocal, drums, bass and melody. |
 | **Export** | WAV and MP3 with cover, BPM, key and timed lyrics inside the file. |
 | **Video editor** | Footage, cuts and words on separate tracks. Motion on the beat, lyric styles, blurred backgrounds. |
 | **Editing desk** | [FilmCraft](https://github.com/storytold/filmcraft), built in. |
-| **Downloader** | MP3, WAV or MP4 from public posts on YouTube, Instagram, Twitter, TikTok and SoundCloud. Converts sound, video and pictures. Everything runs on your computer. |
+| **Photos and effects** | [PhotoCraft](https://github.com/storytold/photocraft) for layers and PSD, [LightCraft](https://github.com/storytold/lightcraft) for colour and RAW, [EffectCraft](https://github.com/storytold/effectcraft) for motion graphics. Each downloads once when you want it and runs inside Bounce. |
+| **Downloader** | MP3, WAV or MP4 from public posts on YouTube, Instagram, Twitter, TikTok and SoundCloud. Takes a whole list or only the part you need, and shows the BPM and key. Converts sound, video and pictures. Everything runs on your computer. |
 | **Beat** | Type beat videos, title and description templates, a release calendar, sales notes, PDF contracts. |
 | **Ideas** | Voice notes. Hum a tune and it becomes MIDI. |
 | **Compare** | Two to four versions of a song at matched loudness. |

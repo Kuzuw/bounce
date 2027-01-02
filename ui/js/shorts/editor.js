@@ -8,6 +8,7 @@ import { CAPTIONS, CASES, INKS, REVEALS, onlySingle, revealOf, styleFont } from 
 import { makeLanes } from './lanes.js';
 import { BACKS, EDITS, FRAMINGS, FX, LOOKS, TUNE, stageFor } from './look.js';
 import { PACES, covers, cutTimes, random, recast } from './plan.js';
+import { soundChips, soundSliders } from './sound.js';
 import { LAYOUTS, hookText } from './viral.js';
 import { WAVE, WAVES } from './visual.js';
 
@@ -31,7 +32,7 @@ const KEYS = [[tx('Boşluk'), tx('Çal, durdur')], ['S', tx('İmlecin olduğu ye
 /**
  * host: { stage, get(), update(version), lines(), setLines(lines), scene(), analysis, part, pools(), poolOf(version), clips(),
  *         shot(), preview(version, width), playButton, now(), playing(), seek(t), nudge(clip, saniye), save(), duplicate(), close(), reopen(), all(values), drawFont(ad), lyrics(),
- *         slow (yavaş çalan kaynak), live(lines | null), adopt(lines), typed() }
+ *         mix(), setMix(values), slow (yavaş çalan kaynak), live(lines | null), adopt(lines), typed() }
  */
 export function openEditor(host) {
   const length = host.part.end - host.part.start;
@@ -40,7 +41,7 @@ export function openEditor(host) {
   // --- Geri alma ---
   const past = [], future = [];
   let lastTag, lastAt = 0;
-  const snapshot = () => ({ version: version(), lines: host.lines() });
+  const snapshot = () => ({ version: version(), lines: host.lines(), mix: host.mix() });
   function note(tag) {
     const at = performance.now();
     const same = tag !== undefined && tag === lastTag && (typeof tag === 'symbol' || at - lastAt < 900);
@@ -60,6 +61,7 @@ export function openEditor(host) {
     lastTag = undefined;
     host.setLines(last.lines);
     host.update(last.version);
+    host.setMix(last.mix);
     lanes.unpick();
     title.value = last.version.name ?? '';
     drawAll();
@@ -250,6 +252,13 @@ export function openEditor(host) {
         wave.kind && swatches(wave.color, colors, (color, tag) => { change({ wave: { ...wave, color } }, tag); if (tag === undefined) drawVideo(); })),
     ];
   }];
+  /** Ses bütün videoların ortağıdır, ama burada da değişir ve geri alınır. */
+  const sound = { ...host, length: () => length, setMix(values, tag) { note(tag); host.setMix(values); drawTools(); } };
+  const shared = () => el('p.dim.small', {}, tx('Ses ayarı bu çalışmadaki bütün videolarda aynıdır.'));
+  VIDEO.ses = [tx('Ses'), () => {
+    const chips = soundChips(sound, drawVideo);
+    return [...section(tx('Hazır ses'), chips), ...section(tx('Kendi ayarın'), ...soundSliders(sound, drawVideo, chips)), shared()];
+  }];
   function slideShot(index, most) {
     const out = el('output', {}, (version().cuts[index].shift ?? 0).toFixed(1));
     return el('label.slider', {}, tx('Klibin neresi'), el('input', { type: 'range', min: 0, max: most, step: 0.1, value: version().cuts[index].shift ?? 0, oninput() {
@@ -349,7 +358,7 @@ export function openEditor(host) {
   };
   /** Basit kip: yalnızca videonun havasını değiştiren seçimler. */
   const SIMPLE = {
-    video: () => [...section(tx('Görünüm'), looks()), ...section(tx('Kadraj'), framings()), ...section(tx('Ekranı böl'), pressed(LAYOUTS, version().layout ?? '', set('layout'))), ...section(tx('Kurgu tarzı'), pressed(EDITS, version().edit, set('edit'))), ...section(tx('Görüntüler'), packs()), ...section(tx('Kesim hızı'), pace())],
+    video: () => [...section(tx('Görünüm'), looks()), ...section(tx('Kadraj'), framings()), ...section(tx('Ekranı böl'), pressed(LAYOUTS, version().layout ?? '', set('layout'))), ...section(tx('Kurgu tarzı'), pressed(EDITS, version().edit, set('edit'))), ...section(tx('Görüntüler'), packs()), ...section(tx('Kesim hızı'), pace()), ...section(tx('Ses'), soundChips(sound, drawVideo), shared())],
     text: () => [wordCard(), ...section(tx('Söz stili'), captions()), ...section(tx('Renk'), swatches(version().color, [['', tx('Stilin rengi')], ['ters', tx('Görüntüyü ters çevirir')], ...colors], set('color', drawText))),
       ...section(tx('Üst yazı'), el('textarea', { rows: 2, value: version().hook?.text ?? host.scene().label ?? '', ariaLabel: tx('Üst yazı'), oninput() { change({ hook: { ...version().hook, text: this.value } }, tx('üst yazı')); } })), ...section(tx('Kelimeler'), words())],
   };

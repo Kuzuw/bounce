@@ -27,6 +27,7 @@ const inStudio = () => web.tabs.active === web.STUDIO;
 /** Sekmeye geri dönünce son açılan şarkı ya da sürümler yerinde dursun. */
 const kept = {};
 
+const crafts = async () => { const craft = await import('./craft.js'); craft.wire(navigate, visit); return craft; };
 /** Sayfalar ilk açıldıklarında yüklenir; Bounce açılırken yalnızca kütüphane okunur. */
 const PAGES = {
   library: [tx('Kütüphane'), () => library.show(view)],
@@ -34,14 +35,17 @@ const PAGES = {
   shorts: ['Shorts', async () => { const shorts = await import('./shorts.js'); return () => shorts.show(view, kept.shorts, navigate); }],
   beat: ['Beat', async () => { const { beat: wanted } = kept; delete kept.beat; const beat = await import('./beat.js'); return () => beat.show(view, visit, wanted, navigate); }],
   visual: ['Visualizer', async () => { const visual = await import('./visual.js'); return () => visual.show(view, navigate); }],
-  cover: [tx('Kapak'), async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked); }],
+  cover: [tx('Kapak'), async () => { const { cover: picked } = kept; delete kept.cover; const cover = await import('./cover.js'); return () => cover.show(view, picked, mac ? null : async (file) => (await crafts()).send('photocraft', [file])); }],
   montage: [tx('Montaj'), async () => { const montage = await import('./montage.js'); return () => montage.show(view); }],
+  photocraft: [tx('Fotoğraf'), async () => { const craft = await crafts(); return () => craft.show(view, 'photocraft'); }],
+  lightcraft: [tx('Renk'), async () => { const craft = await crafts(); return () => craft.show(view, 'lightcraft'); }],
+  effectcraft: [tx('Efekt'), async () => { const craft = await crafts(); return () => craft.show(view, 'effectcraft'); }],
   download: [tx('İndirici'), async () => { const { download: wanted } = kept; delete kept.download; const download = await import('./download.js'); return () => download.show(view, wanted); }],
   tools: [tx('Araçlar'), async () => { const tools = await import('./tools.js'); return () => tools.show(view); }],
   stream: ['SoundCloud Pro', async () => { const stream = await import('./stream.js'); return () => stream.show(view, navigate, visit, () => { theme.reveal('stream'); drawTabs(); }); }],
 };
-// Montaj masasının motoru yalnızca Windows'ta çalışıyor.
-if (mac) delete PAGES.montage;
+// Montaj masasının motoru yalnızca Windows'ta çalışıyor, öbür üçü de şimdilik orada iniyor.
+if (mac) for (const id of ['montage', 'photocraft', 'lightcraft', 'effectcraft']) delete PAGES[id];
 /** Kendi başına açılmayan sayfalar: bir şarkıyla gelir, iş bitene kadar menüde kütüphanenin altında durur. */
 const WORK = {
   editor: [(track) => baseName(track.name), async () => {

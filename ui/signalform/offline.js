@@ -47,9 +47,13 @@ export async function pickCodec(W, H, fps, bitrate) {
   return null;
 }
 
-const tick = () => new Promise((r) => setTimeout(r, 0));
+// Timers crawl while the window is hidden, messages do not.
+const { port1, port2 } = new MessageChannel(), ticks = [];
+port1.onmessage = () => ticks.shift()?.();
+const tick = () => new Promise((r) => { if (!document.hidden) return void setTimeout(r, 0); ticks.push(r); port2.postMessage(0); });
 
-export async function renderExact(app, opts, onProgress) {
+export async function renderExact(app, opts, onChange) {
+  const onProgress = (state) => { onChange(state); window.sf.render.progress?.(state); };
   const plan = audioPlan(app);
   if (!plan) throw new Error('There is no music to render: load a track or add songs to the timeline.');
   const st = app.stage, tl = app.timeline, a = app.audio;
@@ -151,7 +155,7 @@ export async function renderExact(app, opts, onProgress) {
               tl.renderT = t; tl.apply(t);
               st.render(F, dt, t);
               st.compose(ctx, W, H, opts.source);
-              while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 1));
+              while (enc.encodeQueueSize > 4) await new Promise((r) => { enc.addEventListener('dequeue', r, { once: true }); setTimeout(r, 250); });
               const vf = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
               enc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
               vf.close();
@@ -205,5 +209,7 @@ export async function renderExact(app, opts, onProgress) {
       throw e;
     } finally { job.done = true; }
   })();
+  // Bounce shows the job outside this page, and keeps the page alive until it ends.
+  window.sf.render.started?.(job);
   return job;
 }

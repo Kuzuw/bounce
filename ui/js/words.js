@@ -2,13 +2,17 @@
  * Arayüzün dili. Yazılar kodda Türkçe durur; İngilizcede en.js'teki karşılığı görünür, yoksa Türkçesi kalır.
  * Dili Rust söyler (BOUNCE_LANG). Söylemezse: eskiden beri kullanan Türkçede kalır, yeni kuranınki Windows'unki gibi olur.
  */
-const told = globalThis.BOUNCE_LANG || localStorage.getItem('dil') || (localStorage.length ? 'tr' : navigator.language);
+const page = globalThis.document;
+// İş parçacığında sayfa da kayıt da yok; dili, onu açan sayfa adına yazar.
+const told = globalThis.BOUNCE_LANG || (page ? localStorage.getItem('dil') || (localStorage.length ? 'tr' : navigator.language) : globalThis.name);
 export const lang = /^tr\b/i.test(told) ? 'tr' : 'en';
-localStorage.setItem('dil', lang);
-document.documentElement.lang = lang;
+if (page) {
+  localStorage.setItem('dil', lang);
+  page.documentElement.lang = lang;
+}
 /** Mac'te pencere düğmeleri solda ve sistemindir; kısayollar ⌘ ile çalışır. */
 export const mac = /Mac/.test(navigator.userAgent);
-document.documentElement.classList.toggle('mac', mac);
+page?.documentElement.classList.toggle('mac', mac);
 /** Sayı, tarih ve saat biçimi. */
 export const locale = lang === 'tr' ? 'tr-TR' : 'en-GB';
 const EN = lang === 'en' ? (await import('./en.js')).default : {};
@@ -35,7 +39,7 @@ export function heard(text) {
 }
 
 /** index.html'deki yazılar. */
-if (lang === 'en') {
+if (page && lang === 'en') {
   for (const node of document.querySelectorAll('[title], [aria-label]')) for (const name of ['title', 'aria-label']) if (node.hasAttribute(name)) node.setAttribute(name, tx(node.getAttribute(name)));
   for (const node of document.querySelectorAll('span, button')) if (!node.children.length && node.textContent.trim()) node.textContent = tx(node.textContent.trim());
 }

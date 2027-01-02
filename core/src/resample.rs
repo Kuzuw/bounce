@@ -2,9 +2,19 @@
 
 use std::f64::consts::PI;
 
-const PHASES: usize = 256;
-
 pub fn resample(input: &[f32], from: u32, to: u32, crossings: usize) -> Vec<f32> {
+    resample_fine(input, from, to, crossings, 256)
+}
+
+/// `phases`: iki örneğin arası kaç yere bölünür. Oran sade değilse (şarkı yavaşlatma) 256 yer
+/// duyulur bir hışırtı bırakır.
+pub fn resample_fine(
+    input: &[f32],
+    from: u32,
+    to: u32,
+    crossings: usize,
+    phases: usize,
+) -> Vec<f32> {
     if from == to || input.is_empty() {
         return input.to_vec();
     }
@@ -14,9 +24,9 @@ pub fn resample(input: &[f32], from: u32, to: u32, crossings: usize) -> Vec<f32>
     let reach = (crossings as f64 / cutoff).ceil() as usize;
     let taps = reach * 2;
 
-    let mut table = vec![0f32; PHASES * taps];
-    for phase in 0..PHASES {
-        let offset = phase as f64 / PHASES as f64;
+    let mut table = vec![0f32; phases * taps];
+    for phase in 0..phases {
+        let offset = phase as f64 / phases as f64;
         let row = &mut table[phase * taps..(phase + 1) * taps];
         let mut sum = 0.0;
         for (i, tap) in row.iter_mut().enumerate() {
@@ -37,7 +47,7 @@ pub fn resample(input: &[f32], from: u32, to: u32, crossings: usize) -> Vec<f32>
         .map(|n| {
             let position = n as f64 * ratio;
             let base = position.floor();
-            let phase = (((position - base) * PHASES as f64) as usize).min(PHASES - 1);
+            let phase = (((position - base) * phases as f64) as usize).min(phases - 1);
             let row = &table[phase * taps..(phase + 1) * taps];
             let start = base as isize - (reach as isize - 1);
             if start >= 0 && start as usize + taps <= input.len() {

@@ -10,6 +10,7 @@ use bounce_core::{
     id3::{tag, Tags},
     render::{render, wav, Clip},
     resample::resample,
+    sound::{apply, level, Sound},
     Audio,
 };
 use tauri::{AppHandle, Manager, State};
@@ -98,6 +99,31 @@ pub fn free_name(folder: &Path, name: &str) -> Result<PathBuf, String> {
         .ok_or("Bu adda çok fazla dosya var".into())
 }
 
+#[derive(serde::Serialize)]
+pub struct Level {
+    gain_db: f64,
+    lufs: Option<f32>,
+    peak_db: f32,
+}
+
+/// Dışa aktarılacak sesin yüksekliği. `target` verilirse ona ulaştıran düzeyi de bulur.
+#[tauri::command(async)]
+pub fn sound_level(
+    cache: State<'_, Cache>,
+    path: PathBuf,
+    clips: Vec<Clip>,
+    sound: Option<Sound>,
+    target: Option<f64>,
+) -> Result<Level, String> {
+    let cut = render(&*cache.get(&path)?, &clips);
+    let found = level(&cut, &sound.unwrap_or_default(), target);
+    Ok(Level {
+        gain_db: found.gain_db,
+        lufs: found.loudness.lufs,
+        peak_db: found.loudness.peak_db,
+    })
+}
+
 /// Kaydedilen yolu döndürür; kullanıcı vazgeçerse `None`. `format`: "wav16", "wav24" ya
 /// da MP3 kalitesi. `folder` verilirse yer sorulmaz (toplu çıkarma).
 #[tauri::command(async)]
@@ -107,6 +133,7 @@ pub fn track_export(
     cache: State<'_, Cache>,
     path: PathBuf,
     clips: Option<Vec<Clip>>,
+    sound: Option<Sound>,
     format: String,
     name: String,
     tags: Option<Tags>,
@@ -143,6 +170,8 @@ pub fn track_export(
     let audio = cache.get(&path)?;
     let cut = clips.map(|clips| render(&audio, &clips));
     let audio = cut.as_ref().unwrap_or(&audio);
+    let shaped = sound.map(|sound| apply(audio, &sound));
+    let audio = shaped.as_ref().unwrap_or(audio);
     if audio.samples.is_empty() {
         return Err("Dışa aktarılacak ses kalmamış".into());
     }

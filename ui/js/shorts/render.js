@@ -1,13 +1,14 @@
 /** Bir sürümün tek karesi ve baştan sona MP4'ü. Önizleme ile dosya aynı çizimi kullanır. */
+import { breathe } from '../breath.js';
 import { drawExtras } from './visual.js';
 import { drawCaption, drawInfo, drawLabel, fontsReady } from './captions.js';
 import { LANES, fullShots } from './footage.js';
 import { drawFootage, motion } from './look.js';
+import { mixdown } from './mix.js';
 import { writeMp4 } from './mp4.js';
 import { drawCard, drawCount } from './viral.js';
 
 export const [WIDTH, HEIGHT, FPS] = [1080, 1920, 30];
-const RATE = 48000;
 
 /** Hazır sahnelerin çizildiği yükseklik: duvarda küçük, dosyada büyük. */
 const [SMALL, LARGE] = [216, 540];
@@ -23,18 +24,6 @@ export function drawFrame(g, W, H, version, t, scene, shot, detail = SMALL) {
   drawLabel(g, W, H, scene.label, band, version.hook);
   drawInfo(g, W, H, scene.info, band);
   return band;
-}
-
-/** Yapımcı etiketi: verilen anlarda beat'in üstüne biner, beat o sırada biraz kısılır. */
-export function layTag(ctx, target, volume, { buffer, times, gain = 1 }, length) {
-  for (const at of times) {
-    if (at + 0.2 > length) continue;
-    const source = new AudioBufferSourceNode(ctx, { buffer });
-    source.connect(new GainNode(ctx, { gain })).connect(target);
-    source.start(at);
-    volume.gain.setTargetAtTime(0.6, at, 0.03);
-    volume.gain.setTargetAtTime(1, at + buffer.duration, 0.12);
-  }
 }
 
 /** Bitmiş sesi MP4'e girecek hâle getirir. */
@@ -73,24 +62,6 @@ export async function encodeSound(sound) {
   return track;
 }
 
-
-async function encodeAudio({ buffer, part, tag, fade }) {
-  const length = part.end - part.start;
-  const ctx = new OfflineAudioContext(2, Math.ceil(length * RATE), RATE);
-  const volume = new GainNode(ctx, { gain: 0 });
-  // Şarkının ortasından başlayıp bittiği için uçlarda kısa geçiş; ilk vuruşun atağı yumuşamasın diye başta çok kısa.
-  const rise = Math.max(0.004, fade?.in ?? 0), fall = Math.max(0.004, fade?.out ?? 0.35);
-  volume.gain.linearRampToValueAtTime(1, rise);
-  volume.gain.setValueAtTime(1, Math.max(rise, length - fall));
-  volume.gain.linearRampToValueAtTime(0, length);
-  const source = new AudioBufferSourceNode(ctx, { buffer });
-  const duck = new GainNode(ctx);
-  source.connect(duck).connect(volume).connect(ctx.destination);
-  if (tag) layTag(ctx, volume, duck, tag, length);
-  source.start(0, part.start, length);
-  return encodeSound(await ctx.startRendering());
-}
-
 /** Kodlanmış parçaları biriktirir; büyüyünce Blob'a çevirir, tarayıcı onu diske alabilir. */
 export function shelf() {
   const parts = [];
@@ -112,10 +83,12 @@ export function shelf() {
 /** `signal` iptal edilince null döner. */
 export async function exportVersion(original, scene, clips, { progress = () => {}, signal, size: [width, height] = [WIDTH, HEIGHT], bitrate, fps = FPS } = {}) {
   await fontsReady;
-  const sound = await encodeAudio(scene);
-  const total = Math.round((scene.part.end - scene.part.start) * fps);
+  const sound = await encodeSound(await mixdown(scene));
+  // Yavaşlatılan ya da hızlandırılan videoda sahnenin saati sesle birlikte akar; kesim, söz ve dudak kaymaz.
+  const speed = scene.mix?.speed ?? 1, clock = (i) => (i / fps) * speed;
+  const total = Math.round(((scene.part.end - scene.part.start) / speed) * fps);
   // Kesim tam bir karenin başına oturur, en yakınına; ses görüntüden önce gelirse göz fark eder, bu yüzden az erkene yuvarlanır.
-  const version = { ...original, cuts: original.cuts.map((cut) => ({ ...cut, at: Math.max(0, Math.round(cut.at * fps - 0.15) / fps) })) };
+  const version = { ...original, cuts: original.cuts.map((cut) => ({ ...cut, at: clock(Math.max(0, Math.round((cut.at / speed) * fps - 0.15))) })) };
   const canvas = new OffscreenCanvas(width, height);
   const g = canvas.getContext('2d', { alpha: false });
   const track = { scale: fps, samples: [], store: shelf(), video: { width, height } };
@@ -141,7 +114,7 @@ export async function exportVersion(original, scene, clips, { progress = () => {
   /** Çizim ve kodlama sürerken sonraki karelerin görüntüsü arkadan hazırlanır. */
   const ahead = [];
   const ask = (i) => {
-    const move = motion(version, i / fps, scene, i);
+    const move = motion(version, clock(i), scene, i);
     const shot = shots.prepare(version.cuts[move.index], move.time, move.t, i % LANES);
     // Hata sırası gelince işlenir; önceden "yakalanmamış" sayılmasın.
     shot.catch(() => {});
@@ -152,7 +125,7 @@ export async function exportVersion(original, scene, clips, { progress = () => {
       if (signal?.aborted) return null;
       if (failure) throw failure;
       while (ahead.length < LANES && i + ahead.length < total) ahead.push(ask(i + ahead.length));
-      drawFrame(g, width, height, version, i / fps, scene, await ahead.shift(), LARGE);
+      drawFrame(g, width, height, version, clock(i), scene, await ahead.shift(), LARGE);
       const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
       encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();
@@ -160,7 +133,7 @@ export async function exportVersion(original, scene, clips, { progress = () => {
       while (encoder.encodeQueueSize > 6) await new Promise((resolve) => encoder.addEventListener('dequeue', resolve, { once: true }));
       if (i % 5 === 0) progress((i + 1) / total);
       // Klip yokken hiç beklenmez; arayüz donmasın diye ara verilir.
-      if (i % 10 === 0) await new Promise((resolve) => setTimeout(resolve));
+      if (i % 10 === 0) await breathe();
     }
     await encoder.flush();
     if (failure) throw failure;

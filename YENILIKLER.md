@@ -4,6 +4,19 @@ Her sürümün notu Bounce'un içinde de görünür. Yeni sürüm çıkarmak iç
 `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki sürümü artır, buraya aynı numarayla başlık aç,
 derlemeyi başlat. Denemeler geçerse yayın kendiliğinden çıkar.
 
+## 2.5.0
+
+- Üç yeni sayfa: **Fotoğraf** (PhotoCraft), **Renk** (LightCraft) ve **Efekt** (EffectCraft). Her biri istediğinde bir kez iniyor, Bounce'un içinde çalışıyor. Kapak sayfasından Fotoğraf'a tek düğmeyle geçiliyor.
+- Editörde **Şarkının sesi**: bas, orta, tiz, reverb, hız ve düzey. Slowed, Slowed + reverb ve Sped up tek tık; -14, -11 ve -9 LUFS düğmeleri var. Çalarken duyuyorsun, dışa aktarınca dosyaya da işliyor.
+- Editörde döngü (L), çoğaltma (Ctrl+D), yerinde susturma (M), köşeden çekilen yumuşak giriş ve çıkış.
+- **Dört parçaya ayır**: vokal, davul, bas ve melodi ayrı dosya oluyor.
+- Uzun işler sayfadan çıkınca da sürüyor. Sol menüden ilerlemesini görüyor, durdurabiliyorsun.
+- Shorts'ta bölümü kenarından sürükleyerek ya da saniyesini yazarak seçiyorsun, 1 saniyeden bütün şarkıya kadar.
+- Shorts'a ses ayarları geldi. Önizlemede duyduğun, kaydedilen videodakinin aynısı.
+- Shorts'tan montaja gönderince görüntüler de gidiyor.
+- Uzun videolardan daha çok klip çıkıyor.
+- İndirici bağlantıda ne olduğunu önceden gösteriyor. Listeden seçtiklerini ya da yalnızca istediğin aralığı indiriyor, BPM ve tonu yazıyor.
+
 ## 2.4.0
 
 - Yeni sayfa: **İndirici**. YouTube, Instagram, Twitter, TikTok, SoundCloud ve benzerlerinden MP3, WAV ya da MP4 indiriyor. Herkese açık gönderilerde çalışıyor.

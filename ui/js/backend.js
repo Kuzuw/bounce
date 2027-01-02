@@ -2,7 +2,7 @@ import { tx } from './words.js';
 const core = globalThis.__TAURI_INTERNALS__;
 
 /** Dosyanın kendisini getiren komutlar: Rust'ta `Response` döndürenlerin hepsi. Yalnızca okurlar. */
-const FILES = new Set(['track_audio', 'montage_read', 'sc_bytes', 'file_read', 'cover_load', 'font_read']);
+const FILES = new Set(['track_audio', 'montage_read', 'craft_read', 'sc_bytes', 'file_read', 'cover_load', 'font_read']);
 
 /**
  * Tauri her komutu http://ipc.localhost/<komut> adresine istekle gönderir. Tek bir istek bile düşerse sayfa
@@ -18,10 +18,10 @@ function broke(name, error) {
 export const onSlow = (handler) => { tell = handler; if (slow) handler(slow); };
 
 const HOME = /^(?:https?:\/\/ipc\.|ipc:\/\/)localhost\//;
-const send = window.fetch.bind(window);
+const send = globalThis.fetch.bind(globalThis);
 /** Uzantıların süzgeçleri komut adına takılmasın diye adın her harfi %XX yazılır; Tauri Rust'ta çözer. Mac'te uzantı yok, orada düz gider. */
 const hidden = (home, name) => (home.startsWith('ipc:') ? home + encodeURIComponent(name) : home + Array.from(new TextEncoder().encode(name), (byte) => `%${byte.toString(16).padStart(2, '0')}`).join(''));
-window.fetch = async (address, options) => {
+globalThis.fetch = async (address, options) => {
   const home = typeof address === 'string' && HOME.exec(address)?.[0];
   if (!home) return send(address, options);
   const name = decodeURIComponent(address.slice(home.length));

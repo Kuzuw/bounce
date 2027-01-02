@@ -5,6 +5,7 @@ mod audio;
 mod browsers;
 mod bubble;
 mod chrome;
+mod craft;
 mod diary;
 mod disk;
 mod downloads;
@@ -446,6 +447,9 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .register_asynchronous_uri_scheme_protocol("montaj", montage::serve)
+        .register_asynchronous_uri_scheme_protocol("photocraft", craft::photocraft)
+        .register_asynchronous_uri_scheme_protocol("lightcraft", craft::lightcraft)
+        .register_asynchronous_uri_scheme_protocol("effectcraft", craft::effectcraft)
         .manage(audio::Cache::default())
         .manage(library::Watch::default())
         .manage(accounts::Accounts::default())
@@ -497,6 +501,7 @@ fn main() {
             library::project_load,
             library::project_save,
             mp3::track_export,
+            mp3::sound_level,
             library::track_reveal,
             library::file_read,
             library::file_save,
@@ -526,6 +531,7 @@ fn main() {
             lyrics::lyrics_align,
             lyrics::lyrics_cancel,
             lyrics::stems_export,
+            lyrics::parts_export,
             lyrics::engine_check,
             disk::storage_get,
             disk::storage_set,
@@ -534,6 +540,7 @@ fn main() {
             media::media_setup,
             media::media_stop,
             media::media_choose,
+            media::media_look,
             media::media_make,
             montage::montage_status,
             montage::montage_download,
@@ -544,6 +551,12 @@ fn main() {
             montage::montage_open,
             montage::montage_save,
             montage::montage_export,
+            craft::craft_status,
+            craft::craft_download,
+            craft::craft_remove,
+            craft::craft_media,
+            craft::craft_read,
+            craft::craft_folder,
             library::page_open,
             library::cover_save,
             library::cover_load,

@@ -70,6 +70,8 @@ export class Stage {
   }
 
   fit() {
+    // A render keeps its size: leaving the page would shrink the stage to nothing. Its end fits again.
+    if (this.recScale) return;
     const a = ASPECTS[this.scene.aspect] || 16 / 9;
     const perform = document.getElementById('app').classList.contains('perform');
     const pad = perform ? 0 : 32;

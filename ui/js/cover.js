@@ -193,7 +193,8 @@ async function addImage(blob, name = tx('Görsel')) {
   if (covers && small > 1.8) toast(tx('Bu görsel kapak için küçük, bulanık görünebilir. Daha büyüğünü bulursan iyi olur.'));
 }
 
-export function show(view, picked) {
+/** `retouch`: kapağı PhotoCraft'a gönderir; yoksa düğmesi çıkmaz. */
+export function show(view, picked, retouch) {
   const canvas = el('canvas', { tabIndex: 0, ariaLabel: tx('Kapak. Sürükleyerek taşı, fare tekerleğiyle büyüt.') });
   const side = el('aside');
   const file = el('input', {
@@ -385,6 +386,12 @@ export function show(view, picked) {
     if (saved) toast(tx`Kapak kaydedildi, ${(blob.size / 1e6).toFixed(1)} MB`, { action: tx('Klasörde göster'), run: () => attempt(() => call('track_reveal', { path: saved })) });
   }
 
+  const inPhotoCraft = () => attempt(async () => {
+    const out = new OffscreenCanvas(SIZE, SIZE);
+    paint(out.getContext('2d'), SIZE);
+    await retouch(new File([await out.convertToBlob({ type: 'image/png' })], tx`kapak.${'png'}`, { type: 'image/png' }));
+  });
+
   /** Kapağı kütüphanedeki bir şarkıya takar: MP3'e çıkarken ve SoundCloud'a giderken onunla gider. */
   function giveTo() {
     const songs = library.all();
@@ -414,7 +421,7 @@ export function show(view, picked) {
       slider(tx('Gren'), effects.grain, [0, 60], (grain) => { effects = { ...effects, grain }; save(); }),
       slider(tx('Kenar karartma'), effects.vignette, [0, 100], (vignette) => { effects = { ...effects, vignette }; save(); }),
       el('div.row.wrap', {}, undoButton, redoButton),
-      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak'))),
+      el('div.row.wrap', {}, el('button.main', { onclick: () => exportCover('jpeg'), disabled: !layers.length }, tx('JPG kaydet')), el('button', { onclick: () => exportCover('png'), disabled: !layers.length }, tx('PNG kaydet')), el('button', { onclick: giveTo, disabled: !layers.length }, tx('Şarkıya tak')), retouch && el('button', { onclick: inPhotoCraft, disabled: !layers.length }, tx('Fotoğraf sayfasında aç'))),
       el('p.dim', {}, tx`${SIZE} × ${SIZE} piksel. Başkasının görselini kapakta kullanmak için iznin olduğundan emin ol.`));
     draw();
   };

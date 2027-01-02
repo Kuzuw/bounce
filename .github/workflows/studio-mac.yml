@@ -48,7 +48,7 @@ jobs:
       - name: Keep the results
         if: always()
         run: |
-          mkdir -p sonuc && cd sonuc && git init -q && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit --allow-empty -qm "mac ${{ github.run_id }}"
+          mkdir -p sonuc && cd sonuc && git init -q && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit --allow-empty -qm "mac ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/studio-mac-${{ matrix.name }}
       - uses: actions/upload-artifact@v7
         if: always()

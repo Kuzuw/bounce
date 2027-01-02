@@ -44,7 +44,7 @@ On Windows, pages are shown by Microsoft's WebView2, which is part of Windows. B
 | Connect YouTube or upload a video | Your access key, the video, its details and cover | Google (YouTube) |
 | Search for stock clips | Your search words, and your own key for Pixabay and Pexels | Pixabay, Pexels or Wikimedia Commons |
 | Paste a link in the downloader | A request for that link | The website in the link |
-| Use lyrics, the downloader or the editing desk for the first time | A download request | Hugging Face or GitHub |
+| Use lyrics, the downloader, the editing desk, PhotoCraft, LightCraft or EffectCraft for the first time | A download request | Hugging Face or GitHub |
 | Add an extension | A download request | GitHub |
 
 Lyrics, vocal separation and song analysis run on your own computer. Your audio is not sent anywhere for them.
@@ -130,7 +130,7 @@ Windows'ta sayfaları Microsoft'un WebView2'si gösterir, Windows'un bir parças
 | YouTube'u bağlarsan ya da video yüklersen | Erişim anahtarın, video, bilgileri ve kapağı | Google (YouTube) |
 | Hazır klip ararsan | Aradığın kelimeler, Pixabay ve Pexels için kendi anahtarın | Pixabay, Pexels ya da Wikimedia Commons |
 | İndiriciye bağlantı yapıştırırsan | O bağlantı için istek | Bağlantıdaki site |
-| Sözleri, indiriciyi ya da montaj masasını ilk kez kullanırsan | İndirme isteği | Hugging Face ya da GitHub |
+| Sözleri, indiriciyi, montaj masasını, PhotoCraft'ı, LightCraft'ı ya da EffectCraft'ı ilk kez kullanırsan | İndirme isteği | Hugging Face ya da GitHub |
 | Uzantı eklersen | İndirme isteği | GitHub |
 
 Söz çıkarma, vokal ayırma ve şarkı analizi kendi bilgisayarında çalışır. Bunlar için sesin hiçbir yere gönderilmez.

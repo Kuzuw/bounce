@@ -86,34 +86,66 @@ pub fn montage_download(app: AppHandle, job: State<'_, Job>) -> Result<(), Strin
     let fresh = folder.join("montaj-aciliyor");
     let _ = fs::remove_dir_all(&fresh);
     fs::create_dir_all(fresh.join("web")).map_err(|error| error.to_string())?;
-    // Klasörün içinden, göreli adlarla çalışır: Windows'un arşiv açıcısı yolda "ş" ve "ı" görünce dosyayı bulamıyor.
-    let unpack = |archive: &str, to: &str, only: Option<&str>| {
-        let mut command = hidden(system("tar.exe"));
-        command
-            .current_dir(&folder)
-            .args(["-xf", archive, "-C", to])
-            .args(["--strip-components", "1"])
-            .args(only);
-        job.run(&mut command, || Ok(()))
-            .map_err(|error| match error.as_str() {
-                STOPPED => error,
-                _ => "Montaj masası açılamadı. Diskte yer olduğuna bakıp tekrar dene.".into(),
-            })
-    };
-    unpack(WEB.file, "montaj-aciliyor/web", None)?;
-    unpack(TOOLS.file, "montaj-aciliyor", Some("*/filmcraft-cli.exe"))?;
-    let _ = fs::remove_dir_all(&home);
-    // Virüs programı yeni açılan dosyaları bir süre tutabilir.
-    let mut tries = 0;
-    while let Err(error) = fs::rename(&fresh, &home) {
-        tries += 1;
-        if tries > 40 {
-            return Err(format!("Montaj masası kurulamadı: {error}"));
-        }
-        std::thread::sleep(std::time::Duration::from_millis(250));
-    }
+    let failed = "Montaj masası açılamadı. Diskte yer olduğuna bakıp tekrar dene.";
+    unpack(
+        &job,
+        &folder,
+        WEB.file,
+        "montaj-aciliyor/web",
+        &[],
+        &[],
+        failed,
+    )?;
+    unpack(
+        &job,
+        &folder,
+        TOOLS.file,
+        "montaj-aciliyor",
+        &[],
+        &["*/filmcraft-cli.exe"],
+        failed,
+    )?;
+    settle(&fresh, &home).map_err(|error| format!("Montaj masası kurulamadı: {error}"))?;
     for model in [&WEB, &TOOLS] {
         let _ = fs::remove_file(folder.join(model.file));
+    }
+    Ok(())
+}
+
+/// İnen arşivi en dıştaki klasörünü atarak açar; `to` ve arşiv `folder` içindedir.
+/// Klasörün içinden, göreli adlarla çalışır: Windows'un arşiv açıcısı yolda "ş" ve "ı" görünce dosyayı bulamıyor.
+pub(crate) fn unpack(
+    job: &Job,
+    folder: &Path,
+    archive: &str,
+    to: &str,
+    options: &[&str],
+    only: &[&str],
+    failed: &str,
+) -> Result<(), String> {
+    let mut command = hidden(system("tar.exe"));
+    command
+        .current_dir(folder)
+        .args(["-xf", archive, "-C", to, "--strip-components", "1"])
+        .args(options)
+        .args(only);
+    job.run(&mut command, || Ok(()))
+        .map_err(|error| match error.as_str() {
+            STOPPED => error,
+            _ => failed.into(),
+        })
+}
+
+/// Açılmış klasörü yerine koyar. Virüs programı yeni açılan dosyaları bir süre tutabilir.
+pub(crate) fn settle(fresh: &Path, home: &Path) -> std::io::Result<()> {
+    let _ = fs::remove_dir_all(home);
+    let mut tries = 0;
+    while let Err(error) = fs::rename(fresh, home) {
+        tries += 1;
+        if tries > 40 {
+            return Err(error);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
     }
     Ok(())
 }
@@ -245,18 +277,23 @@ fn known(path: &Path) -> bool {
 /// Dosyayı masaya parça parça taşır; koca bir film belleğe tek seferde alınmaz.
 #[tauri::command(async)]
 pub fn montage_read(path: PathBuf, at: u64, length: u64) -> Result<tauri::ipc::Response, String> {
-    use std::io::{Read, Seek, SeekFrom};
     if !known(&path) {
         return Err("Bu dosya masaya konamaz".into());
     }
+    slice(&path, at, length).map(tauri::ipc::Response::new)
+}
+
+/// Dosyanın `at` baytından sonraki parçası, en çok 32 MB.
+pub(crate) fn slice(path: &Path, at: u64, length: u64) -> Result<Vec<u8>, String> {
+    use std::io::{Read, Seek, SeekFrom};
     let said = |error: std::io::Error| format!("Dosya okunamadı: {error}");
-    let mut file = fs::File::open(&path).map_err(said)?;
+    let mut file = fs::File::open(path).map_err(said)?;
     file.seek(SeekFrom::Start(at)).map_err(said)?;
     let mut bytes = Vec::new();
     file.take(length.min(32 << 20))
         .read_to_end(&mut bytes)
         .map_err(said)?;
-    Ok(tauri::ipc::Response::new(bytes))
+    Ok(bytes)
 }
 
 /// Kurulu bir proje dosyasını okur; `None`: kullanıcı vazgeçti.
